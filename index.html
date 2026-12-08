@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="填好假期，摇一下，随机掉出一个目的地，并直接给出交通方案、逐日行程和预算。">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="stats-endpoint" content="">
+<meta name="stats-endpoint" content="https://shake-travel-stats.app.workbuddy.host/api/hit?sharecode=2I5WKQNTUK">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="摇一摇去旅行">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -4835,6 +4835,7 @@ function renderResult(s){
   drawQR($('#qrMini'), shareUrl, 132, 8);
   $('#cardBtn').addEventListener('click', () => {
     const c = buildShareCard(d, tr.best, budget);
+    if(!c){ toast(lang === 'en' ? 'This browser cannot draw the card' : '这个浏览器不支持生成图片'); return; }
     $('#shareImg').src = c.toDataURL('image/png');
     $('#sharePreview').hidden = false;
     $('#sharePreview').querySelector('#saveBtn').onclick = () => {
@@ -4853,7 +4854,7 @@ function renderResult(s){
 /* ---------------- 访问统计 ---------------- */
 function statsEndpoint(){
   const m = document.querySelector('meta[name="stats-endpoint"]');
-  return (m && m.content || '').replace(/\/$/, '');
+  return (m && m.content || '').trim();
 }
 function track(type, extra){
   const base = statsEndpoint();
@@ -4863,9 +4864,9 @@ function track(type, extra){
       t: type, p: location.pathname, l: lang, r: document.referrer || ''
     }, extra || {}));
     if(navigator.sendBeacon){
-      navigator.sendBeacon(base + '/api/hit', new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+      navigator.sendBeacon(base, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
     } else {
-      fetch(base + '/api/hit', { method:'POST', body, keepalive:true, mode:'cors' }).catch(()=>{});
+      fetch(base, { method:'POST', body, keepalive:true, mode:'cors' }).catch(()=>{});
     }
   }catch(e){ /* 统计失败不影响使用 */ }
 }
@@ -4882,7 +4883,8 @@ function drawQR(canvas, text, size, margin){
   const k = 4;                                   // 超采样，保证截图和打印清晰
   canvas.width = total*k; canvas.height = total*k;
   canvas.style.width = total + 'px'; canvas.style.height = total + 'px';
-  const g = canvas.getContext('2d');
+  const g = canvas.getContext && canvas.getContext('2d');
+  if(!g) return null;
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = '#182730';
   for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c))
@@ -4938,7 +4940,8 @@ function buildShareCard(dest, tr, budget){
   const W = 1080, H = 1440;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const g = c.getContext('2d');
+  const g = c.getContext && c.getContext('2d');
+  if(!g) return null;
   const serif = '"Songti SC","STSong","Noto Serif SC",Georgia,serif';
   const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif';
   const SH = SHARE[lang];
