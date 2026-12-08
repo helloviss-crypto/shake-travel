@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="填好假期，摇一下，随机掉出一个目的地，并直接给出交通方案、逐日行程和预算。">
+<meta name="theme-color" content="#FAF6EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="摇一摇去旅行">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23C9603C'/%3E%3Cpath d='M32 13l5.2 13.8L51 32l-13.8 5.2L32 51l-5.2-13.8L13 32l13.8-5.2z' fill='%23FFF6E8'/%3E%3C/svg%3E">
+<title>摇一摇去旅行 · 假期盲盒</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --paper:#FAF6EE; --paper2:#FFFDF8; --ink:#182730; --ink2:#4F5F66; --ink3:#8B938F;
+  --line:#E4DCCB; --line2:#F0E9DA;
+  --accent:#C9603C; --accent-soft:#F3DCCF; --sage:#6F8A6E; --sage-soft:#E7EDE4; --gold:#B08A3E;
+  --shadow:0 22px 46px -28px rgba(24,39,48,.5);
+  --shadow-sm:0 10px 24px -18px rgba(24,39,48,.45);
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--paper);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, #FFF7E8 0%, rgba(255,247,232,0) 62%),
+    radial-gradient(760px 460px at 92% 4%, #F2E7D6 0%, rgba(242,231,214,0) 58%),
+    radial-gradient(700px 520px at 50% 108%, #F4EEE0 0%, rgba(244,238,224,0) 60%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.7;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 96px}
+a{color:inherit}
+
+/* ---------- header ---------- */
+.top{padding:54px 0 4px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;font-size:10.5px;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--ink3);font-weight:600
+}
+.eyebrow .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px rgba(201,96,60,.13)
+}
+h1{
+  font-family:var(--serif);font-weight:600;font-size:clamp(31px,8.3vw,49px);
+  line-height:1.27;margin:20px 0 0;letter-spacing:-.005em;
+  position:relative;isolation:isolate
+}
+h1 .mark{position:relative;white-space:nowrap}
+h1 .mark::after{
+  content:"";position:absolute;left:-3px;right:-3px;bottom:.07em;height:.36em;
+  background:linear-gradient(90deg,#F2D9C6,#F8E8D6);border-radius:3px;z-index:-1
+}
+.lede{margin:18px 0 0;color:var(--ink2);font-size:15px;line-height:1.82;max-width:48ch}
+.top-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;font-size:12.5px;color:var(--ink3);letter-spacing:.02em}
+.top-meta span{display:inline-flex;align-items:baseline;gap:5px}
+.top-meta b{font-family:var(--serif);font-size:16.5px;color:var(--ink2);font-weight:600}
+
+/* ---------- panels ---------- */
+.card{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--radius,22px);
+  box-shadow:var(--shadow-sm)
+}
+.setup{margin-top:30px;padding:24px 22px 20px}
+.setup-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.setup-head h2{font-family:var(--serif);font-size:19px;margin:0;font-weight:600;letter-spacing:.01em}
+.setup-head span{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:4px}
+.label{font-size:12.5px;color:var(--ink3);letter-spacing:.06em;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.label b{color:var(--ink2);font-weight:500;letter-spacing:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 0;min-width:0}
+input[type=date],select{
+  width:100%;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  font-family:var(--sans);font-size:16px;color:var(--ink);
+}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer}
+select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238B938F' stroke-width='1.6' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px
+}
+.pool-note{font-size:11.5px;color:var(--ink3);text-align:center;letter-spacing:.04em;margin:-6px 0 0;min-height:17px}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.65}
+.chip em{font-style:normal;opacity:.5;font-size:10.5px;letter-spacing:.05em;margin-left:3px}
+.hub-chip{font-size:13px}
+.ports{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #DED2BB}
+.ports-k{font-size:11.5px;color:var(--ink3);letter-spacing:.08em;margin-right:2px}
+.port{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;
+  padding:5px 12px;font-size:12.5px;font-family:var(--sans);cursor:pointer;transition:.16s;line-height:1.5
+}
+.port:hover{border-color:#CFC3AC}
+.port.on{background:var(--ink);border-color:var(--ink);color:#FFF8EC}
+.port em{font-style:normal;opacity:.55;font-size:10.5px;margin-left:4px;letter-spacing:.05em}
+.port.on em{opacity:.75}
+input[type=date]:focus,select:focus{outline:2px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;
+  font-family:var(--sans);transition:.16s ease;user-select:none;line-height:1.4
+}
+.chip:hover{border-color:#CFC3AC}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#FFF8EC}
+.chip.tone-sage[aria-pressed=true]{background:var(--sage);border-color:var(--sage)}
+.chip.tone-accent[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+
+.seg{display:flex;background:#F2ECDF;border-radius:12px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border:0;background:transparent;padding:8px 6px;border-radius:9px;cursor:pointer;
+  font-family:var(--sans);font-size:13.5px;color:var(--ink2);transition:.16s
+}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(24,39,48,.4);font-weight:600}
+
+/* ---------- orb ---------- */
+.shake-zone{display:flex;flex-direction:column;align-items:center;padding:40px 0 8px}
+.orb{
+  position:relative;width:172px;height:172px;border-radius:50%;border:0;cursor:pointer;
+  background:
+    radial-gradient(circle at 32% 26%, #F6E0CB 0%, #D98763 34%, #B4522F 68%, #8C3C22 100%);
+  box-shadow:
+    0 26px 44px -22px rgba(140,60,34,.62),
+    inset 0 2px 10px rgba(255,255,255,.42),
+    inset 0 -14px 30px rgba(84,32,16,.5);
+  display:grid;place-items:center;padding:0;transition:transform .18s ease;
+  touch-action:manipulation;
+}
+.orb:active{transform:scale(.965)}
+.orb .ring{
+  position:absolute;inset:11px;border-radius:50%;
+  border:1px dashed rgba(255,244,226,.44);
+}
+.orb .ring2{
+  position:absolute;inset:22px;border-radius:50%;
+  border:1px solid rgba(255,244,226,.18);
+}
+.orb-label{
+  color:#FFF6E8;font-family:var(--serif);font-size:26px;letter-spacing:.12em;
+  text-shadow:0 2px 12px rgba(80,28,12,.5);line-height:1.2;position:relative;z-index:2
+}
+.orb-sub{
+  color:rgba(255,244,226,.8);font-size:11.5px;letter-spacing:.12em;margin-top:6px;
+  position:relative;z-index:2
+}
+.orb-hint{margin:18px 0 0;font-size:12.5px;color:var(--ink3);text-align:center;letter-spacing:.02em;max-width:36ch}
+.orb-hint b{color:var(--ink2);font-weight:500}
+
+.rolling .orb{animation:wob .38s linear infinite;transform-origin:50% 92%}
+@keyframes wob{
+  0%{transform:rotate(-7deg) scale(.99)} 25%{transform:rotate(0deg) scale(1.02)}
+  50%{transform:rotate(7deg) scale(.99)} 75%{transform:rotate(0deg) scale(1.02)}
+  100%{transform:rotate(-7deg) scale(.99)}
+}
+.rolling .orb .ring{animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.rollline{
+  min-height:76px;display:flex;align-items:center;justify-content:center;margin-top:16px;
+  font-family:var(--serif);font-size:24px;color:var(--accent);letter-spacing:.06em;
+  text-align:center;padding:0 10px;transition:opacity .2s
+}
+.rollline.empty{color:var(--ink3);font-size:14px;font-family:var(--sans);letter-spacing:.02em}
+
+/* ---------- result ---------- */
+.result{margin-top:26px;scroll-margin-top:18px}
+.dest{padding:26px 22px 22px;border-radius:24px;background:var(--paper2);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.dest::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--accent),#DD9D6C,var(--sage))
+}
+.dest-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:6px}
+.dest-kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+.dest-name{font-family:var(--serif);font-size:clamp(34px,9.4vw,54px);line-height:1.05;margin:0;letter-spacing:.01em;font-weight:600}
+.dest-name small{font-size:.42em;color:var(--ink3);letter-spacing:.14em;margin-left:8px;font-family:var(--sans)}
+.score{
+  flex:0 0 auto;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+  background:var(--sage-soft);border:1px solid #D3E0CF;text-align:center;line-height:1.05
+}
+.score b{font-family:var(--serif);font-size:25px;color:#3F5B41;display:block}
+.score span{font-size:9.5px;letter-spacing:.14em;color:#6B8568}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.meta i{font-style:normal;color:var(--ink3);margin-right:4px}
+.blurb{margin:16px 0 0;font-size:15px;color:var(--ink2);line-height:1.85}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-size:12px;color:#5C6B58;background:var(--sage-soft);border-radius:999px;padding:3px 11px;letter-spacing:.04em}
+.tier-badge{display:inline-block;margin-left:9px;padding:2px 8px 1px;border-radius:999px;font-size:9.5px;letter-spacing:.14em;vertical-align:2px;font-weight:600}
+.tier-badge.hot{background:#F6E3D6;color:#9A4F30}
+.tier-badge.hidden{background:#E5EDE3;color:#4C6A49}
+.tierline{margin:12px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.68}
+
+.sec{margin-top:28px}
+.sec-h{display:flex;align-items:center;gap:10px;margin:0 0 13px}
+.sec-h h3{font-family:var(--serif);font-size:16.5px;margin:0;font-weight:600;letter-spacing:.06em}
+.sec-h::after{content:"";flex:1;height:1px;background:var(--line2)}
+.sec-h em{font-style:normal;font-size:11px;color:var(--ink3);letter-spacing:.14em;text-transform:uppercase}
+
+.reasons{display:grid;gap:9px}
+.reason{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:start;font-size:13.5px;color:var(--ink2)}
+.reason .k{font-size:11.5px;color:var(--ink3);letter-spacing:.1em;padding-top:2px}
+.bar{height:3px;border-radius:2px;background:#EDE6D7;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--sage),#A5BC9B)}
+.reason.hot .bar i{background:linear-gradient(90deg,var(--accent),#DD9D6C)}
+
+.route{background:#FBF6EC;border:1px solid var(--line2);border-radius:14px;padding:16px 16px 14px}
+.route-main{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.route-main .from,.route-main .to{font-weight:600}
+.route-main .to{font-family:var(--serif);font-size:17px}
+.route-main .mid{
+  flex:1;min-width:60px;border-top:1px dashed #C9BCA4;position:relative;text-align:center;font-size:11px;color:var(--ink3);
+  padding-top:0;height:1px;margin:0 4px
+}
+.route-main .mid span{position:relative;top:-11px;background:#FBF6EC;padding:0 6px}
+.route-rows{margin-top:12px;display:grid;gap:6px;font-size:13px;color:var(--ink2)}
+.route-rows div{display:flex;gap:8px}
+.route-rows b{flex:0 0 auto;font-weight:500;color:var(--ink3);font-size:12px;padding-top:2px;min-width:52px}
+.compass{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed #DED2BB}
+.dial{width:44px;height:44px;border-radius:50%;border:1px solid #D8CBB2;position:relative;background:#fff;flex:0 0 auto}
+.dial::before,.dial::after{content:"";position:absolute;background:#E0D5BF}
+.dial::before{left:50%;top:4px;bottom:4px;width:1px;transform:translateX(-.5px)}
+.dial::after{top:50%;left:4px;right:4px;height:1px;transform:translateY(-.5px)}
+.dial i{position:absolute;left:50%;top:50%;width:2px;height:15px;background:var(--accent);transform-origin:50% 100%;border-radius:2px;margin-left:-1px;margin-top:-15px}
+.dial b{position:absolute;font-size:8px;color:var(--ink3);font-weight:500}
+.dial b.n{left:50%;top:1px;transform:translateX(-50%)}
+.dial b.s{left:50%;bottom:1px;transform:translateX(-50%)}
+.dial b.e{right:2px;top:50%;transform:translateY(-50%)}
+.dial b.w{left:2px;top:50%;transform:translateY(-50%)}
+.coord{font-size:12px;color:var(--ink3);line-height:1.6}
+.coord strong{color:var(--ink2);font-weight:500;font-size:13px}
+
+.days{list-style:none;padding:0;margin:0;position:relative}
+.days::before{content:"";position:absolute;left:7px;top:8px;bottom:10px;width:1px;background:linear-gradient(180deg,var(--accent-soft),var(--line2))}
+.day{position:relative;padding:0 0 18px 26px}
+.day:last-child{padding-bottom:0}
+.day::before{
+  content:"";position:absolute;left:3px;top:9px;width:9px;height:9px;border-radius:50%;
+  background:var(--paper2);border:1.5px solid var(--accent)
+}
+.day.first::before{background:var(--accent)}
+.day h4{margin:0 0 7px;font-size:14.5px;font-weight:600;letter-spacing:.02em}
+.day ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.day li{font-size:13.5px;color:var(--ink2);display:grid;grid-template-columns:44px 1fr;gap:8px;line-height:1.65}
+.day li b{font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:.06em;padding-top:3px}
+
+.budget{border-collapse:collapse;width:100%;font-size:13.5px}
+.budget td{padding:8px 0;border-bottom:1px dashed var(--line2);color:var(--ink2)}
+.budget td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.budget tr.total td{border-bottom:0;border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--ink);font-weight:600}
+.budget tr.total td:last-child{font-family:var(--serif);font-size:22px;color:var(--accent)}
+.budget .pct{font-size:11px;color:var(--ink3);margin-left:6px}
+
+.notes{display:grid;gap:9px;list-style:none;padding:0;margin:0}
+.notes li{font-size:13.5px;color:var(--ink2);padding-left:16px;position:relative;line-height:1.7}
+.notes li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.65}
+
+.actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{
+  flex:1 1 140px;border:1px solid var(--ink);background:var(--ink);color:#FFF8EC;
+  border-radius:13px;padding:13px 16px;font-size:14px;font-family:var(--sans);cursor:pointer;
+  letter-spacing:.03em;transition:.16s;min-height:46px
+}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:#C6B79E}
+.btn.small{flex:0 0 auto;font-size:13px;padding:10px 14px;min-height:40px}
+
+/* favorites */
+.favs{margin-top:34px}
+.fav-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line2);font-size:14px}
+.fav-item b{font-family:var(--serif);font-size:16px;font-weight:600}
+.fav-item span{font-size:12px;color:var(--ink3)}
+.empty-note{font-size:13px;color:var(--ink3);padding:10px 0}
+
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink3);line-height:1.9}
+footer b{color:var(--ink2);font-weight:500}
+
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);
+  background:var(--ink);color:#FFF8EC;padding:11px 20px;border-radius:999px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.24s ease;z-index:50;white-space:nowrap;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.5)
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.fade-up{animation:fadeUp .5s cubic-bezier(.22,.8,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stagger>*{animation:fadeUp .45s cubic-bezier(.22,.8,.3,1) both}
+.stagger>*:nth-child(1){animation-delay:.04s}
+.stagger>*:nth-child(2){animation-delay:.09s}
+.stagger>*:nth-child(3){animation-delay:.14s}
+.stagger>*:nth-child(4){animation-delay:.19s}
+.stagger>*:nth-child(5){animation-delay:.24s}
+
+@media (max-width:520px){
+  .wrap{padding:0 16px 88px}
+  .top{padding-top:38px}
+  .dest{padding:22px 18px 18px}
+  .reason{grid-template-columns:64px 1fr}
+  .orb{width:156px;height:156px}
+  .rollline{font-size:21px;min-height:70px}
+}
+
+@media print{
+  @page{size:A4;margin:14mm 13mm}
+  body{background:#fff}
+  .setup,.shake-zone,.actions,.favs,footer,.toast,.top .lede,.eyebrow,.top-meta{display:none!important}
+  .dest{box-shadow:none;border:0;padding:0}
+  .dest::before{display:none}
+  .sec{break-inside:avoid}
+  .day{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow"><span class="dot"></span>Shake to Wander</div>
+    <h1>摇一个<span class="mark">没想过的地方</span><br>然后好好待几天</h1>
+    <p class="lede">选好假期和出发门户，摇一下——掉出一个你没主动想过去、但此刻刚好合适的地方，连怎么去、每天怎么过、大概花多少都算给你。</p>
+    <div class="top-meta">
+      <span><b id="statDest">60</b>个目的地</span>
+      <span><b id="statCity">22</b>个出发城市</span>
+      <span><b>2027</b>年假期已收录</span>
+    </div>
+  </header>
+
+  <section class="card setup" id="setup">
+    <div class="setup-head">
+      <h2>先说说你的假期</h2>
+      <span>先定条件，再摇</span>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>这是什么假</span><b>决定拥挤程度和价格</b></div>
+      <div class="seg" id="leaveType" role="group" aria-label="假期类型">
+        <button data-leave="年假" aria-pressed="true">年假</button>
+        <button data-leave="调休" aria-pressed="false">调休</button>
+        <button data-leave="法定节假日" aria-pressed="false">法定节假日</button>
+      </div>
+      <div class="chips" id="holidayChips" style="margin-top:10px" hidden></div>
+      <div class="hint" id="leaveHint"></div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>出发与返回</span><b id="dayCount">5 天</b></div>
+      <div class="row">
+        <input type="date" id="startDate" aria-label="出发日期">
+        <input type="date" id="endDate" aria-label="返回日期">
+      </div>
+      <div class="chips" style="margin-top:10px">
+        <button class="chip" data-days="2">2 天</button>
+        <button class="chip" data-days="3">3 天</button>
+        <button class="chip" data-days="5">5 天</button>
+        <button class="chip" data-days="7">7 天</button>
+        <button class="chip" data-days="10">10 天</button>
+        <button class="chip" data-days="14">14 天</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>从哪个城市出发</span><b>具体到机场 / 车站</b></div>
+      <select id="origin" aria-label="出发城市"></select>
+      <div class="chips" id="hub" style="margin-top:10px" role="group" aria-label="出发机场或车站"></div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>想去的感觉（可多选，也可以不选）</span></div>
+      <div class="chips" id="themes"></div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>范围</span></div>
+      <div class="seg" id="scope" role="group" aria-label="范围">
+        <button data-scope="all" aria-pressed="true">都行</button>
+        <button data-scope="d" aria-pressed="false">国内</button>
+        <button data-scope="a" aria-pressed="false">出境</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>热度</span><b>热门省心，小众安静</b></div>
+      <div class="seg" id="fame" role="group" aria-label="热度">
+        <button data-fame="all" aria-pressed="true">都行</button>
+        <button data-fame="hot" aria-pressed="false">热门</button>
+        <button data-fame="hidden" aria-pressed="false">小众</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label"><span>花钱方式</span></div>
+      <div class="seg" id="level" role="group" aria-label="预算档位">
+        <button data-level="经济" aria-pressed="false">能省就省</button>
+        <button data-level="舒适" aria-pressed="true">舒适不浪费</button>
+        <button data-level="品质" aria-pressed="false">舒服最重要</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="shake-zone">
+    <button class="orb" id="orb" aria-label="摇一摇，随机匹配一个目的地">
+      <span class="ring"></span><span class="ring2"></span>
+      <span class="orb-label" id="orbLabel">摇一摇</span>
+      <span class="orb-sub" id="orbSub">SHAKE</span>
+    </button>
+    <p class="orb-hint" id="orbHint">手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b></p>
+    <div class="rollline empty" id="rollLine" aria-live="polite">还什么都没摇。先确认上面的假期，再动手。</div>
+    <div class="pool-note" id="poolNote"></div>
+  </section>
+
+  <section id="result" class="result" hidden></section>
+
+  <section class="favs" id="favs" hidden>
+    <div class="sec-h"><h3>收着的</h3><em>Saved</em></div>
+    <div id="favList"></div>
+  </section>
+
+  <footer>
+    <b>关于匹配</b>：所有结果来自本地加权算法——按季节、天数、偏好、预算、交通五项打分，再按分数加权随机抽取。所以同样的条件每次摇出来的不一样，但不会离谱到你根本去不了。<br>
+    <b>关于数据</b>：票价、时长、花销均为按出发地距离估算的参考值，不含实时航班与酒店报价；出行前请自己核实班次、签证与天气。<br>
+    <span id="storeNote"></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   摇一摇去旅行 —— 单文件应用
+   结构：CITIES（出发地） → DESTS（目的地库） → 匹配打分
+        → 交通推算 → 逐日行程生成 → 预算测算 → 渲染
+   ========================================================= */
+
+const CITIES = [
+  {n:'北京', lat:39.90, lon:116.41, hubs:[
+    {t:'air', n:'首都机场', c:'PEK', lat:40.08, lon:116.58},
+    {t:'air', n:'大兴机场', c:'PKX', lat:39.51, lon:116.41},
+    {t:'rail', n:'北京南站', c:'', lat:39.87, lon:116.38}
+  ]},
+  {n:'上海', lat:31.23, lon:121.47, hubs:[
+    {t:'air', n:'虹桥机场', c:'SHA', lat:31.20, lon:121.34},
+    {t:'air', n:'浦东机场', c:'PVG', lat:31.14, lon:121.81},
+    {t:'rail', n:'上海虹桥站', c:'', lat:31.20, lon:121.32}
+  ]},
+  {n:'广州', lat:23.13, lon:113.26, hubs:[
+    {t:'air', n:'白云机场', c:'CAN', lat:23.39, lon:113.30},
+    {t:'rail', n:'广州南站', c:'', lat:22.99, lon:113.27}
+  ]},
+  {n:'深圳', lat:22.54, lon:114.06, hubs:[
+    {t:'air', n:'宝安机场', c:'SZX', lat:22.64, lon:113.81},
+    {t:'rail', n:'深圳北站', c:'', lat:22.61, lon:114.03}
+  ]},
+  {n:'成都', lat:30.57, lon:104.07, hubs:[
+    {t:'air', n:'天府机场', c:'TFU', lat:30.31, lon:104.44},
+    {t:'air', n:'双流机场', c:'CTU', lat:30.58, lon:103.95},
+    {t:'rail', n:'成都东站', c:'', lat:30.63, lon:104.14}
+  ]},
+  {n:'杭州', lat:30.27, lon:120.16, hubs:[
+    {t:'air', n:'萧山机场', c:'HGH', lat:30.23, lon:120.43},
+    {t:'rail', n:'杭州东站', c:'', lat:30.29, lon:120.21}
+  ]},
+  {n:'南京', lat:32.06, lon:118.80, hubs:[
+    {t:'air', n:'禄口机场', c:'NKG', lat:31.74, lon:118.86},
+    {t:'rail', n:'南京南站', c:'', lat:31.97, lon:118.80}
+  ]},
+  {n:'武汉', lat:30.59, lon:114.31, hubs:[
+    {t:'air', n:'天河机场', c:'WUH', lat:30.78, lon:114.21},
+    {t:'rail', n:'武汉站', c:'', lat:30.61, lon:114.42}
+  ]},
+  {n:'西安', lat:34.34, lon:108.94, hubs:[
+    {t:'air', n:'咸阳机场', c:'XIY', lat:34.44, lon:108.75},
+    {t:'rail', n:'西安北站', c:'', lat:34.38, lon:108.94}
+  ]},
+  {n:'重庆', lat:29.56, lon:106.55, hubs:[
+    {t:'air', n:'江北机场', c:'CKG', lat:29.72, lon:106.64},
+    {t:'rail', n:'重庆西站', c:'', lat:29.50, lon:106.44}
+  ]},
+  {n:'天津', lat:39.08, lon:117.20, hubs:[
+    {t:'air', n:'滨海机场', c:'TSN', lat:39.12, lon:117.35},
+    {t:'rail', n:'天津站', c:'', lat:39.14, lon:117.21}
+  ]},
+  {n:'长沙', lat:28.23, lon:112.94, hubs:[
+    {t:'air', n:'黄花机场', c:'CSX', lat:28.19, lon:113.22},
+    {t:'rail', n:'长沙南站', c:'', lat:28.15, lon:113.07}
+  ]},
+  {n:'青岛', lat:36.07, lon:120.38, hubs:[
+    {t:'air', n:'胶东机场', c:'TAO', lat:36.36, lon:120.09},
+    {t:'rail', n:'青岛北站', c:'', lat:36.17, lon:120.37}
+  ]},
+  {n:'厦门', lat:24.48, lon:118.09, hubs:[
+    {t:'air', n:'高崎机场', c:'XMN', lat:24.54, lon:118.13},
+    {t:'rail', n:'厦门北站', c:'', lat:24.61, lon:118.07}
+  ]},
+  {n:'昆明', lat:25.04, lon:102.71, hubs:[
+    {t:'air', n:'长水机场', c:'KMG', lat:25.10, lon:102.93},
+    {t:'rail', n:'昆明南站', c:'', lat:24.87, lon:102.87}
+  ]},
+  {n:'郑州', lat:34.75, lon:113.62, hubs:[
+    {t:'air', n:'新郑机场', c:'CGO', lat:34.52, lon:113.84},
+    {t:'rail', n:'郑州东站', c:'', lat:34.76, lon:113.78}
+  ]},
+  {n:'沈阳', lat:41.81, lon:123.43, hubs:[
+    {t:'air', n:'桃仙机场', c:'SHE', lat:41.64, lon:123.48},
+    {t:'rail', n:'沈阳北站', c:'', lat:41.82, lon:123.43}
+  ]},
+  {n:'哈尔滨', lat:45.80, lon:126.53, hubs:[
+    {t:'air', n:'太平机场', c:'HRB', lat:45.62, lon:126.25},
+    {t:'rail', n:'哈尔滨西站', c:'', lat:45.70, lon:126.57}
+  ]},
+  {n:'合肥', lat:31.82, lon:117.23, hubs:[
+    {t:'air', n:'新桥机场', c:'HFE', lat:31.99, lon:116.98},
+    {t:'rail', n:'合肥南站', c:'', lat:31.79, lon:117.32}
+  ]},
+  {n:'福州', lat:26.07, lon:119.30, hubs:[
+    {t:'air', n:'长乐机场', c:'FOC', lat:25.93, lon:119.66},
+    {t:'rail', n:'福州站', c:'', lat:26.11, lon:119.32}
+  ]},
+  {n:'济南', lat:36.65, lon:117.12, hubs:[
+    {t:'air', n:'遥墙机场', c:'TNA', lat:36.86, lon:117.22},
+    {t:'rail', n:'济南西站', c:'', lat:36.67, lon:116.89}
+  ]},
+  {n:'乌鲁木齐', lat:43.83, lon:87.62, hubs:[
+    {t:'air', n:'地窝堡机场', c:'URC', lat:43.91, lon:87.47},
+    {t:'rail', n:'乌鲁木齐站', c:'', lat:43.78, lon:87.60}
+  ]}
+];
+
+/* 目的地库
+   name 名称 / region 省或国家 / scope d=国内 a=出境
+   tags 主题（与界面选项一致） / months 最佳月份 / minDays-maxDays 常规天数
+   perDay 舒适档人均每日（住宿+吃+当地交通+门票，CNY） / rail 是否有可用高铁
+   gateway 门户 / stay 住哪片 / food 吃什么 / highlights 亮点 / tip 实用提醒 / visa 签证
+*/
+const DESTS = [
+{name:'大理', region:'云南', scope:'d', lat:25.61, lon:100.27, tags:['自然','古城','文艺'], months:[3,4,5,9,10,11], minDays:3, maxDays:5, perDay:400, rail:true, gateway:'大理机场（落地 30 分钟到古城）/ 大理站', stay:'才村到龙龛一线的海景民宿，别住古城中心', food:'酸辣鱼、乳扇、豌豆粉，早饭来一碗饵丝',
+ blurb:'苍山十九峰挡着风，洱海把光留在盆地里。古城早就商业得差不多了，但往北到喜洲、往东到双廊，白族村子还按自己的节奏过日子。',
+ highlights:['环洱海骑行或包车走一整圈','喜洲古镇的田埂和早市','苍山洗马潭索道看云','双廊等一次完整的日落','沙溪古镇住一晚（车程 2 小时）'],
+ tip:'紫外线强到阴天也能晒伤，防晒别省；环海路周末车多，尽量早出发。'},
+
+{name:'丽江', region:'云南', scope:'d', lat:26.87, lon:100.23, tags:['古城','雪山','文艺'], months:[3,4,5,9,10,11], minDays:3, maxDays:5, perDay:420, rail:true, gateway:'丽江三义机场（40 分钟到古城）/ 丽江站', stay:'束河或白沙，别住大研古城中心', food:'腊排骨火锅、鸡豆凉粉、纳西烤鱼',
+ blurb:'大研古城的酒吧街早不是它最好的部分。真正的丽江在束河往北的白沙，早上有集市，抬头就是玉龙雪山。',
+ highlights:['玉龙雪山与蓝月谷（最早一班进）','白沙古镇和白沙壁画','束河古镇的午后','拉市海骑行或划船','泸沽湖两日往返（车程 4 小时）'],
+ tip:'海拔 2400 米，第一晚别喝酒；古城维护费和景区门票分开收，别重复买。'},
+
+{name:'香格里拉', region:'云南', scope:'d', lat:27.83, lon:99.70, tags:['雪山','自然','徒步'], months:[5,6,7,9,10], minDays:4, maxDays:6, perDay:450, rail:true, gateway:'迪庆香格里拉机场（15 分钟）/ 香格里拉站', stay:'独克宗古城外围，避开坡上的客栈', food:'牦牛肉火锅、酥油茶、青稞饼',
+ blurb:'从丽江往北三个小时，海拔升到 3300，房子变成土掌房，天变得很近。普达措的湖和牧场是那种照片拍不出层次的地方。',
+ highlights:['普达措国家公园走一段栈道','松赞林寺看晨光','独克宗古城转经筒','纳帕海依拉草原看候鸟','梅里雪山飞来寺住一晚'],
+ tip:'高反概率不低，前两天别爬升太快；十点以后夜里接近零度，冲锋衣要带。'},
+
+{name:'西双版纳', region:'云南', scope:'d', lat:22.01, lon:100.80, tags:['自然','亲子','美食'], months:[11,12,1,2,3], minDays:4, maxDays:6, perDay:420, rail:true, gateway:'西双版纳嘎洒机场（20 分钟）/ 西双版纳站', stay:'告庄西双景（方便）或勐仑（安静）', food:'菠萝饭、香茅草烤鱼、傣味烤鸡',
+ blurb:'中国唯一成片的热带雨林。十一月到三月最舒服，北方在穿羽绒服，这里晚上还能穿短袖吃烧烤。',
+ highlights:['中科院热带植物园逛一整天','望天树空中走廊','野象谷（早上去）','曼听公园与总佛寺','澜沧江边夜市'],
+ tip:'雨林蚊虫多，长袖长裤比驱蚊水有用；不买野生动物制品。'},
+
+{name:'腾冲', region:'云南', scope:'d', lat:25.02, lon:98.49, tags:['温泉','古城','自然'], months:[10,11,12,1,2,3], minDays:4, maxDays:5, perDay:430, rail:false, gateway:'腾冲驼峰机场（25 分钟）', stay:'和顺古镇外的温泉客栈', food:'大救驾、土锅子、稀豆粉',
+ blurb:'火山、热海、银杏村挤在一个县里，中间还有一座被稻田围着的和顺古镇。十一月银杏黄的时候人最多，其余时候安静得不像景区。',
+ highlights:['热海大滚锅泡温泉','和顺古镇的图书馆和巷子','火山地质公园坐热气球','银杏村（11 月中到 12 月初）','北海湿地踩草排'],
+ tip:'温泉别空腹泡，泡完补水；从保山转车要 2 小时，别订太晚的航班。'},
+
+{name:'阳朔', region:'广西', scope:'d', lat:24.78, lon:110.49, tags:['自然','徒步','亲子'], months:[4,5,6,9,10], minDays:3, maxDays:5, perDay:380, rail:true, gateway:'桂林两江机场（1.5 小时）/ 阳朔站', stay:'遇龙河边上的民宿，别住西街', food:'啤酒鱼、田螺酿、桂林米粉',
+ blurb:'漓江最好的一段在兴坪到杨堤，但真正舒服的是遇龙河——骑一段车，撑一段竹筏，一天就过去了。',
+ highlights:['遇龙河竹筏漂流','十里画廊骑行','兴坪老寨山看漓江拐弯','月亮山看人攀岩','相公山看日出'],
+ tip:'西街晚上很吵，住河边；竹筏认准官方码头，别信路边拉客的低价票。'},
+
+{name:'涠洲岛', region:'广西', scope:'d', lat:21.03, lon:109.11, tags:['海岛','自然'], months:[3,4,5,9,10,11], minDays:3, maxDays:4, perDay:400, rail:false, gateway:'北海福成机场 → 北海港坐船 70 分钟', stay:'滴水丹屏或石螺口一带', food:'海鲜市场买料加工、香蕉猪',
+ blurb:'火山岩堆出来的岛，晴天海水能见到底。岛不大，租辆电驴半天绕一圈，剩下的时间就泡在水里。',
+ highlights:['五彩滩看日出','滴水丹屏看日落','鳄鱼山火山口栈道','石螺口浮潜','南湾市场买海鲜找店加工'],
+ tip:'船票提前订，风大停航是常事，回程别卡在最后一天；岛上电驴是必需品。'},
+
+{name:'厦门', region:'福建', scope:'d', lat:24.45, lon:118.08, tags:['海岛','文艺','美食'], months:[3,4,5,10,11], minDays:3, maxDays:4, perDay:400, rail:true, gateway:'厦门高崎机场（20 分钟）/ 厦门站', stay:'沙坡尾或曾厝垵背后的巷子', food:'沙茶面、海蛎煎、土笋冻',
+ blurb:'一座把日子过得很轻的城市。鼓浪屿值得去，但要挑清早；剩下的时间留给沙坡尾、八市和环岛路。',
+ highlights:['鼓浪屿清晨的巷子','八市买菜顺便吃海鲜','沙坡尾看船和咖啡馆','环岛路骑行','集美学村'],
+ tip:'鼓浪屿限流，船票提前买；七到九月看台风，行程留弹性。'},
+
+{name:'泉州', region:'福建', scope:'d', lat:24.87, lon:118.68, tags:['古城','历史','美食'], months:[3,4,5,10,11,12], minDays:3, maxDays:4, perDay:350, rail:true, gateway:'泉州晋江机场（30 分钟）/ 泉州站', stay:'西街附近，步行就能进老城', food:'面线糊、牛肉羹、润饼菜、四果汤',
+ blurb:'世界遗产城市里最不摆架子的一个。开元寺、清净寺、关帝庙挨着几百米，香火和市井混在一起，走两步就能坐下吃一碗面线糊。',
+ highlights:['开元寺双塔与西街','蟳埔村簪花围','洛阳桥看潮','清净寺与关帝庙','中山路骑楼'],
+ tip:'老城停车极难，直接打车；簪花围拍照先问清价格和加项。'},
+
+{name:'平潭', region:'福建', scope:'d', lat:25.50, lon:119.79, tags:['海岛','文艺'], months:[4,5,6,7,8,9], minDays:2, maxDays:4, perDay:360, rail:true, gateway:'福州长乐机场（1.5 小时）/ 平潭站', stay:'北港村或坛南湾', food:'海蛎饼、天长地久、海鲜面',
+ blurb:'大陆离台湾最近的地方，风大、石头房子白、海是深蓝色。四月到六月运气好能碰上蓝眼泪。',
+ highlights:['北港村石头厝','坛南湾看海','长江澳风车田','蓝眼泪（4–6 月夜间）','东庠岛半日'],
+ tip:'风大到能吹跑帽子；蓝眼泪要看风向和月相，别当成必然事件。'},
+
+{name:'杭州', region:'浙江', scope:'d', lat:30.25, lon:120.16, tags:['自然','文艺','历史'], months:[3,4,5,9,10,11], minDays:2, maxDays:4, perDay:400, rail:true, gateway:'杭州萧山机场（40 分钟）/ 杭州东站', stay:'茅家埠或满觉陇的民宿', food:'片儿川、龙井虾仁、葱包烩',
+ blurb:'西湖是必须看的，但更好的杭州在西湖西边的山里——茅家埠、九溪、满觉陇，走一整天也碰不到几个游客。',
+ highlights:['清晨环西湖走一段','九溪十八涧徒步','龙井村喝茶','灵隐寺与永福寺','京杭大运河夜游'],
+ tip:'节假日西湖边人挤人，早上七点前是另一座城市；景区停车极难。'},
+
+{name:'莫干山', region:'浙江', scope:'d', lat:30.60, lon:119.87, tags:['自然','温泉','亲子'], months:[4,5,6,9,10], minDays:2, maxDays:4, perDay:550, rail:false, gateway:'杭州或湖州 → 车程 1.5 小时', stay:'庾村或劳岭的民宿', food:'笋干烧肉、竹林鸡、青团',
+ blurb:'一百年前上海人就到这里避暑，现在轮到长三角的人来过周末。竹海、老别墅、新民宿，什么都不做也待得住。',
+ highlights:['竹海徒步','庾村 1932 文创园','山下水库边骑行','夏季溪涧玩水','在民宿里泡一整天'],
+ tip:'周末房价翻倍，提前两周订；山路窄，自驾慢一点。'},
+
+{name:'东极岛', region:'浙江', scope:'d', lat:30.19, lon:122.68, tags:['海岛','自然','徒步'], months:[5,6,7,8,9,10], minDays:3, maxDays:4, perDay:420, rail:false, gateway:'舟山普陀山机场 → 沈家门半升洞码头坐船 2 小时', stay:'庙子湖或东福山岛的民宿', food:'海鲜面、淡菜、佛手',
+ blurb:'真正意义上的最东边。船开两小时，手机信号开始飘，岛上是石头房子和晒着的鱼干，夜里除了渔火没有别的光。',
+ highlights:['东福山岛环岛徒步','庙子湖看日出','大树湾石屋群','跟船出海或海钓','夜里看银河'],
+ tip:'船班受风浪影响大，行程留一天弹性；岛上物资靠船运，物价偏高。'},
+
+{name:'苏州', region:'江苏', scope:'d', lat:31.30, lon:120.62, tags:['古城','历史','文艺'], months:[3,4,5,10,11], minDays:2, maxDays:3, perDay:400, rail:true, gateway:'上海虹桥机场（转高铁 25 分钟到苏州）/ 苏州站', stay:'平江路外围或十全街', food:'苏式汤面、松鼠鳜鱼、生煎',
+ blurb:'园林是把山水压缩进几十米的本事。拙政园看人，网师园看夜，沧浪亭看安静，选一个就够。',
+ highlights:['拙政园或留园（开园即进）','网师园夜花园','平江路与钮家巷','苏州博物馆','山塘街坐船'],
+ tip:'园林早上和傍晚是两个世界；苏博要提前预约，周一闭馆。'},
+
+{name:'南京', region:'江苏', scope:'d', lat:32.06, lon:118.80, tags:['历史','古城','美食'], months:[3,4,5,10,11], minDays:2, maxDays:4, perDay:380, rail:true, gateway:'南京禄口机场（50 分钟）/ 南京南站', stay:'老门东外或颐和路', food:'鸭血粉丝汤、盐水鸭、皮肚面',
+ blurb:'一座把历史摊在街面上的城市。明城墙、梧桐道、颐和路的民国小楼，走一天不用买一张票。',
+ highlights:['明城墙台城段走到鸡鸣寺','颐和路民国建筑群','先锋书店五台山店','中山陵与音乐台','老门东吃一圈'],
+ tip:'夏天极热、冬天湿冷，春秋最舒服；景点之间不近，地铁加打车混着用。'},
+
+{name:'青岛', region:'山东', scope:'d', lat:36.07, lon:120.38, tags:['海岛','美食','历史'], months:[5,6,9,10], minDays:3, maxDays:4, perDay:420, rail:true, gateway:'青岛胶东机场（1 小时）/ 青岛北站', stay:'市南老城或八大关一带', food:'蛤蜊、鲅鱼水饺、原浆啤酒',
+ blurb:'红瓦绿树是真的，海也是真的。老城的坡路随便走都有景，走到累了就找家小馆喝一扎原浆。',
+ highlights:['八大关走一圈','小鱼山看老城全景','啤酒博物馆喝原浆','栈桥到团岛的市场','崂山半日'],
+ tip:'夏天海边人极多，五月和九月最舒服；原浆啤酒当天喝，别带走。'},
+
+{name:'威海', region:'山东', scope:'d', lat:37.51, lon:122.12, tags:['海岛','自然'], months:[5,6,7,8,9,10], minDays:3, maxDays:4, perDay:380, rail:true, gateway:'威海大水泊机场（40 分钟）/ 威海站', stay:'环海路沿线或火炬八街附近', food:'鲅鱼水饺、海肠、清蒸海鲜',
+ blurb:'比青岛安静一整档的海边城市。环海路一边是松林一边是海，开车或骑车都好看，路上没什么人。',
+ highlights:['环海路自驾或骑行','猫头山看海','火炬八街拍照','刘公岛','成山头看日出'],
+ tip:'海边风大，五月底还要外套；海鲜按斤称，先问价再点。'},
+
+{name:'长白山', region:'吉林', scope:'d', lat:42.02, lon:128.06, tags:['雪山','自然','温泉'], months:[6,7,8,9,12,1,2], minDays:3, maxDays:5, perDay:450, rail:true, gateway:'长白山机场（30 分钟）/ 长白山站', stay:'二道白河镇，北坡最近', food:'朝鲜族冷面、狗肉汤、山野菜',
+ blurb:'一座火山口积成了天池，能不能看到全看云。山下的二道白河是座森林小镇，晚上安静得只听见风。',
+ highlights:['北坡上主峰看天池','长白瀑布与温泉鸡蛋','地下森林栈道','魔界看雾凇（冬季）','锦江大峡谷'],
+ tip:'天池常年有云，上山前先看山顶实时画面；六月山上还得穿薄羽绒。'},
+
+{name:'哈尔滨', region:'黑龙江', scope:'d', lat:45.80, lon:126.53, tags:['历史','美食','亲子'], months:[12,1,2,6,7,8], minDays:3, maxDays:4, perDay:420, rail:true, gateway:'哈尔滨太平机场（40 分钟）/ 哈尔滨站', stay:'中央大街外围或道外', food:'锅包肉、红肠、铁锅炖、马迭尔冰棍',
+ blurb:'冬天它是一座冰雪搭的城，夏天它是一座有俄式立面的东北城市，两个版本都值得看。中央大街往北走到江边，松花江冻住的时候能走人。',
+ highlights:['中央大街与圣索菲亚教堂','冰雪大世界（12 月底开放）','松花江上走一段（冬季）','老道外中华巴洛克','早市吃一顿大碴粥'],
+ tip:'零下二十度是常态，羽绒服、雪地靴、暖宝宝三件套；手机在户外会冻关机。'},
+
+{name:'阿尔山', region:'内蒙古', scope:'d', lat:47.18, lon:119.94, tags:['自然','温泉','徒步'], months:[6,7,8,9], minDays:3, maxDays:5, perDay:450, rail:false, gateway:'阿尔山伊尔施机场（25 分钟）', stay:'阿尔山市或森林公园内', food:'手把肉、奶茶、山野菜',
+ blurb:'火山、森林、温泉挤在一个小城周围，秋天白桦林黄得发亮。人不多，空气干净得像被洗过。',
+ highlights:['阿尔山国家森林公园','驼峰岭天池','不冻河看晨雾','火车站那座日式老楼','泡一次温泉'],
+ tip:'九月昼夜温差二十度，抓绒加冲锋衣；景点分散，包车比公共交通现实。'},
+
+{name:'呼伦贝尔', region:'内蒙古', scope:'d', lat:49.21, lon:119.77, tags:['自然','亲子','徒步'], months:[6,7,8,9], minDays:5, maxDays:9, perDay:500, rail:false, gateway:'海拉尔机场（20 分钟）', stay:'草原蒙古包一晚 + 额尔古纳民宿', food:'手把肉、锅茶、烤羊排',
+ blurb:'草原的尺度要亲自站上去才明白。从海拉尔往北到额尔古纳、恩和、室韦，一路都是地平线和云影，一天开三百公里不觉得累。',
+ highlights:['莫日格勒河看曲水','额尔古纳湿地','恩和与室韦的俄罗斯族村子','黑山头骑马','满洲里套娃广场（可选）'],
+ tip:'草原上加油站少，进草原前加满；七月中到八月中蚊子最凶。'},
+
+{name:'敦煌', region:'甘肃', scope:'d', lat:40.14, lon:94.66, tags:['历史','自然'], months:[5,6,9,10], minDays:3, maxDays:4, perDay:450, rail:false, gateway:'敦煌机场（20 分钟）/ 敦煌站', stay:'市区沙洲夜市附近', food:'驴肉黄面、杏皮水、胡羊焖饼',
+ blurb:'沙漠、石窟、汉长城挤在三十公里之内。莫高窟是要提前一个月抢票的地方，鸣沙山则是傍晚去最好。',
+ highlights:['莫高窟（提前预约，含数字影院）','鸣沙山月牙泉看日落','雅丹魔鬼城','玉门关与汉长城','沙洲夜市'],
+ tip:'莫高窟旺季票要抢，B 类应急票看不到重点窟；四月沙尘多，口罩有用。'},
+
+{name:'张掖', region:'甘肃', scope:'d', lat:38.93, lon:100.45, tags:['自然','历史'], months:[6,7,8,9,10], minDays:2, maxDays:4, perDay:380, rail:true, gateway:'张掖甘州机场（30 分钟）/ 张掖西站', stay:'市区鼓楼附近', food:'搓鱼面、羊肉粉汤、临泽小枣',
+ blurb:'丹霞是把地层摊开给人看的地方，日落时颜色最狠。往南一小时是祁连山下的马蹄寺，往西是嘉峪关，很适合当河西走廊的中点。',
+ highlights:['七彩丹霞看日落','马蹄寺石窟','平山湖大峡谷','大佛寺','祁连山草原（夏季）'],
+ tip:'丹霞最美是日落前一小时，别中午去；景区里禁止踩踏彩色岩层。'},
+
+{name:'青海湖', region:'青海', scope:'d', lat:36.62, lon:100.78, tags:['自然','徒步'], months:[6,7,8,9], minDays:4, maxDays:7, perDay:450, rail:false, gateway:'西宁曹家堡机场 → 车程 2.5 小时', stay:'黑马河看日出 / 刚察', food:'手抓羊肉、酸奶、酿皮',
+ blurb:'湖大到看不见对岸，七月的油菜花一直铺到水边。环湖一圈三百多公里，开车两天，骑车要四天。',
+ highlights:['黑马河看日出','环湖西路骑行一段','茶卡盐湖（人多，早去）','刚察湟鱼洄游（夏季）','祁连卓尔山'],
+ tip:'海拔 3200，头一天别剧烈运动；湖边昼夜温差大，七月也要外套。'},
+
+{name:'稻城亚丁', region:'四川', scope:'d', lat:28.43, lon:100.31, tags:['雪山','徒步','自然'], months:[5,6,9,10], minDays:4, maxDays:7, perDay:480, rail:false, gateway:'稻城亚丁机场（世界最高民用机场，1.5 小时到景区）', stay:'香格里拉镇（日瓦）', food:'牦牛肉、酥油茶、青稞饼',
+ blurb:'三座神山围着一片草甸和两个海子，走进去要爬升四百米，但站到牛奶海边上那一刻会觉得值。',
+ highlights:['洛绒牛场到牛奶海徒步','珍珠海看仙乃日','冲古寺草甸','傍河与色拉看日照金山','理塘半日（返程顺路）'],
+ tip:'海拔 4000 以上，徒步前一晚睡好；骑马只能到半路，剩下必须自己走。'},
+
+{name:'成都', region:'四川', scope:'d', lat:30.57, lon:104.07, tags:['美食','文艺','历史'], months:[3,4,5,9,10,11], minDays:3, maxDays:5, perDay:400, rail:true, gateway:'成都天府/双流机场（40 分钟）/ 成都东站', stay:'玉林或望平街一带', food:'火锅、钵钵鸡、甜水面、蛋烘糕',
+ blurb:'一座把闲当正经事的城市。人民公园的茶桌、玉林的苍蝇馆子、凌晨还开着的面店，比景点更值得花时间。',
+ highlights:['人民公园喝茶掏耳朵','玉林路一带乱走','成都博物馆或川博','青城山半日','大熊猫基地（清早）'],
+ tip:'火锅点微辣就是外地辣；去熊猫基地要七点半到，九点后熊猫就睡了。'},
+
+{name:'重庆', region:'重庆', scope:'d', lat:29.56, lon:106.55, tags:['美食','历史','文艺'], months:[3,4,5,10,11], minDays:3, maxDays:4, perDay:380, rail:true, gateway:'重庆江北机场（40 分钟）/ 重庆北站', stay:'渝中半岛，靠轻轨站', food:'小面、毛血旺、烤鱼、冰粉',
+ blurb:'立体到会迷路的城市。轻轨穿楼、电梯当马路、一楼和二十二楼都是地面，走一天像在解谜。',
+ highlights:['李子坝看轻轨穿楼','山城步道走到十八梯','南山一棵树看夜景','长江索道','黄桷坪涂鸦街'],
+ tip:'导航在这里经常失效，认路靠轻轨站；夏天四十度，别中午出门。'},
+
+{name:'西安', region:'陕西', scope:'d', lat:34.34, lon:108.94, tags:['历史','美食','古城'], months:[3,4,5,9,10], minDays:3, maxDays:4, perDay:380, rail:true, gateway:'西安咸阳机场（50 分钟）/ 西安北站', stay:'城墙内，靠地铁 2 号线', food:'肉夹馍、biangbiang 面、胡辣汤、甑糕',
+ blurb:'十三朝古都，但最动人的是城墙根下的日常。早上在回民街后巷吃碗胡辣汤，下午骑车绕城墙一圈，历史就在脚底下。',
+ highlights:['城墙骑车绕一圈','兵马俑（早去，避开团）','陕西历史博物馆','大唐不夜城（夜里）','碑林与书院门'],
+ tip:'陕博要提前抢票，周一闭馆；兵马俑请讲解比租语音器值。'},
+
+{name:'拉萨', region:'西藏', scope:'d', lat:29.65, lon:91.14, tags:['历史','雪山','徒步'], months:[5,6,7,8,9,10], minDays:5, maxDays:9, perDay:550, rail:false, gateway:'拉萨贡嘎机场（1 小时）', stay:'八廓街外围，避开太靠里的巷子', food:'藏面、甜茶、牦牛酸奶',
+ blurb:'海拔 3650 米，第一晚头痛是正常的。适应之后，清晨的八廓街是最好的拉萨——转经的人流按顺时针走，甜茶馆里一坐一下午。',
+ highlights:['布达拉宫（预约，爬坡慢走）','大昭寺与八廓街转经','色拉寺辩经（下午）','甜茶馆坐一下午','羊卓雍措一日'],
+ tip:'头两天别洗澡别跑跳，感冒了立刻去医院；布宫门票要提前一天预约，旺季靠抢。'},
+
+{name:'喀纳斯', region:'新疆', scope:'d', lat:48.70, lon:87.02, tags:['自然','徒步','雪山'], months:[6,7,8,9,10], minDays:5, maxDays:9, perDay:550, rail:false, gateway:'喀纳斯机场（1 小时）/ 乌鲁木齐转机或火车到北屯', stay:'禾木村或贾登峪', food:'手抓肉、奶疙瘩、马奶酒',
+ blurb:'九月下旬白桦林全黄，湖水是那种不真实的蓝绿色。禾木的清晨有炊烟和雾，是中国最像明信片的地方之一。',
+ highlights:['禾木村看晨雾','喀纳斯湖三道湾','观鱼台俯瞰','白哈巴村（需边防证）','五彩滩日落'],
+ tip:'九月是最挤也最美的时候，住宿要提前一个月订；早晚零度以下。'},
+
+{name:'伊犁', region:'新疆', scope:'d', lat:43.92, lon:81.32, tags:['自然','亲子','徒步'], months:[5,6,7,8,9], minDays:5, maxDays:10, perDay:500, rail:true, gateway:'伊宁机场（20 分钟）/ 伊宁站', stay:'那拉提或特克斯的民宿', food:'大盘鸡、烤包子、马肠子、酸奶疙瘩',
+ blurb:'六月的伊犁是草原和花海的代名词。赛里木湖的蓝、那拉提的绿、独库公路的四季，一条线能串起三种风景。',
+ highlights:['赛里木湖环湖','那拉提空中草原','独库公路（6–10 月开放）','喀拉峻人体草原','特克斯八卦城'],
+ tip:'独库公路只在夏秋开放，出发前查路况；草原上温差大，长袖长裤必备。'},
+
+{name:'婺源', region:'江西', scope:'d', lat:29.25, lon:117.86, tags:['自然','古城','文艺'], months:[3,4,11], minDays:2, maxDays:4, perDay:350, rail:true, gateway:'婺源站（高铁直达）/ 景德镇机场 1.5 小时', stay:'篁岭或思溪延村', food:'荷包红鲤鱼、粉蒸菜、清明果',
+ blurb:'三月油菜花、十一月晒秋，其余时候是一座安静的徽州村落群。避开旺季来，白墙黑瓦和水口树才是主角。',
+ highlights:['篁岭晒秋/花海','江岭看油菜花梯田','思溪延村的老宅','月亮湾','理坑或虹关'],
+ tip:'油菜花期就两三周，三月中下旬最稳；村里住宿条件差异大，先看实拍。'},
+
+{name:'景德镇', region:'江西', scope:'d', lat:29.27, lon:117.18, tags:['文艺','古城','亲子'], months:[3,4,5,10,11], minDays:2, maxDays:4, perDay:380, rail:true, gateway:'景德镇罗家机场（20 分钟）/ 景德镇北站', stay:'陶溪川或三宝村', food:'冷粉、碱水粑、瓷泥煨鸡',
+ blurb:'一座靠手艺活着的城市。陶溪川的周末市集、三宝村的作坊、老厂区的窑，处处能待。想学拉坯，两天就能上手。',
+ highlights:['陶溪川周末市集','三宝村逛作坊','古窑民俗博览区','御窑厂遗址','自己拉一次坯'],
+ tip:'市集只在周末，别扑空；瓷器托运要打包，快递比手提靠谱。'},
+
+{name:'三亚', region:'海南', scope:'d', lat:18.25, lon:109.51, tags:['海岛','亲子','温泉'], months:[10,11,12,1,2,3,4], minDays:4, maxDays:6, perDay:600, rail:false, gateway:'三亚凤凰机场（20 分钟）', stay:'亚龙湾（安静）/ 大东海（方便）', food:'清补凉、文昌鸡、和乐蟹',
+ blurb:'国内最省事的海。不用做攻略，找片沙滩躺下就行。房价和物价在春节会失控，其余时候还行。',
+ highlights:['亚龙湾泡海','蜈支洲岛浮潜','后海村看冲浪','第一市场买海鲜','南山或天涯海角（可选）'],
+ tip:'春节前后价格翻三倍，尽量避开；紫外线强，下午三点前别硬晒。'},
+
+{name:'万宁', region:'海南', scope:'d', lat:18.80, lon:110.39, tags:['海岛','自然','文艺'], months:[10,11,12,1,2,3,4], minDays:3, maxDays:5, perDay:450, rail:true, gateway:'海口美兰机场（1.5 小时）/ 万宁站', stay:'日月湾或石梅湾', food:'后安粉、和乐蟹、椰子鸡',
+ blurb:'三亚的替代选项，冲浪的人把它当据点。日月湾一整条街都是板店和咖啡馆，早上浪好，下午躺着。',
+ highlights:['日月湾冲浪（有教练）','石梅湾海边公路','东山岭','兴隆热带植物园','大花角看礁石'],
+ tip:'浪季是十月到次年四月；学冲浪至少留三天，一天学不会。'},
+
+{name:'甘南', region:'甘肃', scope:'d', lat:35.00, lon:102.91, tags:['自然','历史','徒步'], months:[6,7,8,9], minDays:5, maxDays:8, perDay:420, rail:false, gateway:'兰州中川机场 → 车程 4 小时到夏河', stay:'夏河或郎木寺', food:'藏包、酸奶、手抓羊肉',
+ blurb:'海拔三千米的草原和寺庙，比西藏容易抵达得多。拉卜楞寺的转经廊走一圈要一小时，郎木寺的清晨有雾和桑烟。',
+ highlights:['拉卜楞寺转经廊','桑科草原','郎木寺看晨雾','扎尕那石城','黄河九曲第一湾'],
+ tip:'海拔 3000 左右，别急着赶路；寺庙内拍照先问，转经按顺时针。'},
+
+{name:'大同', region:'山西', scope:'d', lat:40.09, lon:113.30, tags:['历史','古城'], months:[5,6,7,9,10], minDays:2, maxDays:4, perDay:350, rail:true, gateway:'大同云冈机场（30 分钟）/ 大同南站', stay:'古城墙内', food:'刀削面、羊杂、浑源凉粉',
+ blurb:'被低估的古建之城。云冈石窟的大佛、悬空寺贴在崖壁上、应县木塔站了九百年，一天能看完三样国宝。',
+ highlights:['云冈石窟（请讲解）','悬空寺','应县木塔','华严寺与善化寺','古城墙骑车'],
+ tip:'悬空寺限流，早上第一批最稳；石窟内禁止闪光灯。'},
+
+{name:'宏村', region:'安徽', scope:'d', lat:29.99, lon:117.99, tags:['古城','文艺','自然'], months:[3,4,10,11], minDays:2, maxDays:3, perDay:380, rail:false, gateway:'黄山北站 → 车程 1 小时', stay:'村内老宅民宿（早订）', food:'臭鳜鱼、毛豆腐、腊八豆腐',
+ blurb:'南湖和月沼把整座村子照成了对称的样子，清晨没有游客的时候最好看。周边西递、塔川可以串起来走。',
+ highlights:['南湖清晨','月沼与承志堂','塔川秋色（11 月）','西递古村','骑行走黟县乡道'],
+ tip:'白天团客多，住村里才能看到清晨和夜晚；门票多日有效记得登记。'},
+
+{name:'黄山', region:'安徽', scope:'d', lat:30.13, lon:118.17, tags:['自然','徒步','雪山'], months:[3,4,5,9,10,11], minDays:2, maxDays:4, perDay:500, rail:true, gateway:'黄山北站（40 分钟到景区）/ 屯溪机场', stay:'山上住一晚（看日出）+ 山下汤口', food:'臭鳜鱼、徽州毛豆腐、挞粿',
+ blurb:'花岗岩加松树加云的组合，中国山水画的原始素材。走路上去四小时，索道二十分钟，但山顶那一晚值得多花钱。',
+ highlights:['光明顶或始信峰看日出','西海大峡谷','迎客松与玉屏楼','排云亭看晚霞','山下宏村半日'],
+ tip:'山顶住宿贵且难订，提前两周；雨雾天什么都看不见，出发前查天气。'},
+
+{name:'京都', region:'日本', scope:'a', lat:35.01, lon:135.77, tags:['古城','历史','文艺'], months:[3,4,10,11], minDays:4, maxDays:6, perDay:900, rail:false, gateway:'关西机场 → 电车 75 分钟到京都站', stay:'五条或祇园外围的町屋', food:'汤豆腐、怀石便当、抹茶甜品、锦市场小吃',
+ blurb:'一千年的都城，把美做成了一套规矩。清晨的哲学之道、傍晚的鸭川、雨里的南禅寺，节奏慢下来才对。',
+ highlights:['伏见稻荷千本鸟居（清早）','清水寺与二年坂','岚山竹林与天龙寺','南禅寺水路阁','锦市场吃一圈'],
+ tip:'樱花季和红叶季房价翻倍，提前三个月；市内巴士挤，地铁加步行更快。', visa:'需签证（日本个人旅游签，建议提前 1 个月办理）'},
+
+{name:'东京', region:'日本', scope:'a', lat:35.68, lon:139.69, tags:['美食','文艺','亲子'], months:[3,4,10,11,12], minDays:4, maxDays:6, perDay:1000, rail:false, gateway:'成田机场 → 电车 60 分钟到市区 / 羽田机场 → 电车 30 分钟', stay:'涩谷、中目黑或浅草', food:'寿司、拉面、天妇罗、居酒屋烧鸟',
+ blurb:'大到没有中心，但每个街区都能自成一个世界。中目黑的河岸、下北泽的旧货店、筑地的早市，选两个方向深挖就够。',
+ highlights:['筑地场外市场吃早饭','中目黑到代官山的散步','teamLab 或森美术馆','浅草寺与隅田川','下北泽淘旧货'],
+ tip:'地铁一日券不一定划算，按行程算；餐厅多数不收小费，别给。', visa:'需签证（日本个人旅游签）'},
+
+{name:'札幌', region:'日本', scope:'a', lat:43.06, lon:141.35, tags:['雪山','美食','自然'], months:[12,1,2,7,8], minDays:4, maxDays:6, perDay:950, rail:false, gateway:'新千岁机场 → 快速列车 40 分钟', stay:'大通公园或薄野外围', food:'汤咖喱、成吉思汗烤肉、海鲜丼、味噌拉面',
+ blurb:'冬天是雪的城市，夏天是花和凉风的地方。往南到小樽看运河，往东到富良野看花田，都当天能回。',
+ highlights:['大通公园与札幌电视塔','小樽运河半日','二条市场海鲜丼','定山溪泡温泉','富良野花田（夏季）/ 滑雪场（冬季）'],
+ tip:'二月雪祭人极多，房价最高；冬天路面结冰，鞋底要防滑。', visa:'需签证（日本个人旅游签）'},
+
+{name:'首尔', region:'韩国', scope:'a', lat:37.57, lon:126.98, tags:['美食','文艺','历史'], months:[4,5,9,10,11], minDays:3, maxDays:5, perDay:800, rail:false, gateway:'仁川机场 → 机场快线 45 分钟', stay:'弘大或圣水洞', food:'烤肉、部队锅、炸鸡、参鸡汤、咖啡',
+ blurb:'白天看宫殿和市场，晚上泡在咖啡馆和酒馆里。城市密度高，地铁能到几乎任何地方，走路也舒服。',
+ highlights:['景福宫穿韩服（免门票）','北村韩屋村','广藏市场吃一圈','圣水洞咖啡馆','南山塔看夜景'],
+ tip:'韩服租借当天穿进宫殿免门票；地铁末班车早，夜里打车贵。', visa:'需签证（韩国个人旅游签，济州岛除外）'},
+
+{name:'济州岛', region:'韩国', scope:'a', lat:33.50, lon:126.53, tags:['海岛','自然','亲子'], months:[4,5,6,9,10], minDays:3, maxDays:4, perDay:750, rail:false, gateway:'济州机场（免签入境，需直飞）', stay:'西归浦或涯月邑海边', food:'黑猪肉、海鲜锅、橘子、鲍鱼粥',
+ blurb:'火山岛，海岸线全是黑色礁石和白浪。岛不大，租车两天能绕一圈，四月油菜花、十月芒草。',
+ highlights:['城山日出峰','汉拿山短程步道','涯月邑海边咖啡馆','涉地可支','东门市场'],
+ tip:'免签但必须直飞，经首尔转机不算；岛上公交少，租车或包车更现实。', visa:'免签（济州岛免签入境，须直飞济州）'},
+
+{name:'曼谷', region:'泰国', scope:'a', lat:13.76, lon:100.50, tags:['美食','历史','文艺'], months:[11,12,1,2], minDays:4, maxDays:5, perDay:650, rail:false, gateway:'素万那普机场 → 机场快线 30 分钟 / 廊曼机场 → 打车 40 分钟', stay:'素坤逸或老城区', food:'冬阴功、船面、芒果糯米饭、路边烤串',
+ blurb:'一座把混乱变成魅力的城市。白天躲在商场和咖啡馆里避热，傍晚坐船游湄南河，夜里在路边摊吃到两点。',
+ highlights:['大皇宫与卧佛寺','湄南河坐船到郑王庙','恰图恰周末市场','素坤逸巷子里的按摩','唐人街夜市'],
+ tip:'泼水节（4 月中）全城交通瘫，别那几天去；打车认准打表，或直接用 App。', visa:'免签（中国公民免签停留 30 天，以最新政策为准）'},
+
+{name:'清迈', region:'泰国', scope:'a', lat:18.79, lon:98.99, tags:['古城','文艺','美食'], months:[11,12,1,2], minDays:4, maxDays:6, perDay:550, rail:false, gateway:'清迈机场 → 古城 15 分钟', stay:'古城内或宁曼路', food:'咖喱面、烤猪颈肉、芒果冰、手冲咖啡',
+ blurb:'一座被咖啡馆和寺庙填满的小城。古城墙围着三十多座寺，城外是山和村子，节奏慢到会让人想多住几天。',
+ highlights:['契迪龙寺与帕辛寺','宁曼路咖啡馆','素贴山双龙寺','周日夜市','大象保护营（选正规的）'],
+ tip:'三月烧山季空气极差，避开；双条车先讲价。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'普吉岛', region:'泰国', scope:'a', lat:7.88, lon:98.39, tags:['海岛','亲子','自然'], months:[11,12,1,2,3,4], minDays:5, maxDays:7, perDay:800, rail:false, gateway:'普吉机场 → 各海滩 30–60 分钟', stay:'卡塔或奈涵（比芭东安静）', food:'海鲜、冬阴功、椰子冰淇淋',
+ blurb:'安达曼海的门户。本岛适合躺，真正好看的水在皮皮岛和斯米兰——后者只在十一月到四月开放。',
+ highlights:['斯米兰群岛一日（11–4 月）','皮皮岛跳岛','卡塔海滩看日落','老城区葡式建筑','查龙寺'],
+ tip:'季风季（5–10 月）浪大很多船停航；跳岛团选小船小团，别挤大船。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'新加坡', region:'新加坡', scope:'a', lat:1.35, lon:103.82, tags:['亲子','美食','文艺'], months:[3,4,7,8], minDays:3, maxDays:4, perDay:1100, rail:false, gateway:'樟宜机场 → 地铁 30 分钟', stay:'武吉士或牛车水', food:'海南鸡饭、辣椒蟹、肉骨茶、咖椰吐司',
+ blurb:'一座被管理得很好的热带城市。干净、方便、贵，三天能看完主要的地方，适合带孩子或第一次出境。',
+ highlights:['滨海湾花园夜景','牛车水与小印度','植物园（免费）','圣淘沙','樟宜机场星耀樟宜'],
+ tip:'地铁卡直接刷银联/Visa 感应即可；室内空调极冷，带件薄外套。', visa:'免签（30 天，入境前填电子入境卡）'},
+
+{name:'巴厘岛', region:'印尼', scope:'a', lat:-8.51, lon:115.26, tags:['海岛','自然','文艺'], months:[4,5,6,7,8,9], minDays:5, maxDays:7, perDay:700, rail:false, gateway:'登巴萨机场 → 乌布 1.5 小时 / 水明漾 40 分钟', stay:'乌布（稻田）+ 水明漾（海边）各住一半', food:'脏鸭餐、烤猪饭、沙嗲、鲜榨果汁',
+ blurb:'岛够大，能同时装下稻田、火山和浪。乌布是梯田和瑜伽，南边是海滩和酒吧，两边气质完全不同。',
+ highlights:['德格拉朗梯田','圣泉寺','乌鲁瓦图看日落与凯卡克舞','金巴兰海滩吃海鲜','巴图尔火山看日出（凌晨出发）'],
+ tip:'摩托出租事故率高，包车更稳；进寺庙要围纱笼，门口可租。', visa:'落地签（可提前办电子落地签，停留 30 天）'},
+
+{name:'会安', region:'越南', scope:'a', lat:15.88, lon:108.33, tags:['古城','美食','文艺'], months:[2,3,4,9,10], minDays:4, maxDays:6, perDay:500, rail:false, gateway:'岘港机场 → 车程 45 分钟', stay:'会安古城外围（河边）', food:'白玫瑰、高楼面、越南法棍、滴漏咖啡',
+ blurb:'灯笼挂满的旧港口，晚上整条街亮成暖黄色。往北四十分钟是岘港的海，往西是美山圣地，一天能串起来。',
+ highlights:['古城夜景与灯笼','清晨的菜市场','美山圣地半日','岘港海边与山茶半岛','定制一双鞋（两天可取）'],
+ tip:'十到十二月雨季，河水会漫上街；古城内步行区晚上禁车。', visa:'需签证（越南电子签，约 3–5 个工作日出）'},
+
+{name:'仙本那', region:'马来西亚', scope:'a', lat:4.48, lon:118.61, tags:['海岛','自然'], months:[3,4,5,6,7,8,9], minDays:5, maxDays:6, perDay:650, rail:false, gateway:'斗湖机场 → 车程 1.5 小时到仙本那镇', stay:'镇上客栈 + 离岛水屋各几晚', food:'海鲜、老虎虾、椰子饭',
+ blurb:'潜水员的目的地。诗巴丹的水下是另一个世界，镇上很破，但船一开出去就是玻璃海。',
+ highlights:['诗巴丹潜水（需提前配额）','马布岛或卡帕莱水屋','敦沙卡兰海洋公园跳岛','巴瑶族村落','镇上夜市吃海鲜'],
+ tip:'诗巴丹每天限名额，必须提前找潜店订；镇上卫生一般，备好常用药。', visa:'需签证（马来西亚电子签/免签政策以最新为准）'},
+
+{name:'暹粒', region:'柬埔寨', scope:'a', lat:13.36, lon:103.86, tags:['历史','自然'], months:[11,12,1,2,3], minDays:3, maxDays:4, perDay:550, rail:false, gateway:'暹粒机场 → 市区 20 分钟', stay:'老市场附近', food:'阿莫克鱼、高棉红咖喱、法棍',
+ blurb:'吴哥窟就在城边，骑车二十分钟进神庙。小圈、大圈、外圈各一天，剩下时间坐在老市场喝一杯。',
+ highlights:['小吴哥看日出','巴戎寺的高棉微笑','塔布茏寺（树根缠住庙）','洞里萨湖浮村','老市场夜市'],
+ tip:'三日票按周内任意三天用；寺庙台阶陡，穿长裤和防滑鞋。', visa:'落地签（亦可提前办电子签）'},
+
+{name:'博卡拉', region:'尼泊尔', scope:'a', lat:28.21, lon:83.99, tags:['雪山','徒步','自然'], months:[10,11,12,2,3,4], minDays:7, maxDays:10, perDay:450, rail:false, gateway:'加德满都 → 车程 7 小时或 25 分钟小飞机', stay:'费瓦湖边', food:'达尔巴特、馍馍、奶茶',
+ blurb:'喜马拉雅南麓的徒步起点。费瓦湖上划船能看见鱼尾峰，进山走几天，山就在头顶。',
+ highlights:['费瓦湖划船','萨朗科看日出','安纳普尔纳大本营徒步（ABC，8–10 天）','世界和平塔','滑翔伞'],
+ tip:'徒步要办 TIMS 和 ACAP 许可证，进山前在博卡拉办；小飞机常延误，留一天余量。', visa:'落地签（尼泊尔对中国公民免费落地签，需在线填表）'},
+
+{name:'伊斯坦布尔', region:'土耳其', scope:'a', lat:41.01, lon:28.98, tags:['历史','美食','古城'], months:[4,5,9,10], minDays:5, maxDays:7, perDay:800, rail:false, gateway:'伊斯坦布尔机场 → 地铁 40 分钟', stay:'苏丹艾哈迈德或加拉达', food:'烤肉、鱼三明治、土耳其软糖、红茶',
+ blurb:'一座横跨两个大洲的城市，清真寺、教堂、市集和轮渡挤在金角湾边上。早上去地下水宫，傍晚坐船看日落。',
+ highlights:['圣索菲亚与蓝色清真寺','托普卡帕宫','大市集与香料市场','博斯普鲁斯坐船','加拉达塔看老城'],
+ tip:'进清真寺要脱鞋、女性戴头巾；市集砍价从六折开始。', visa:'需签证（土耳其电子签，持有效申根/美签可在线申请）'},
+
+{name:'里斯本', region:'葡萄牙', scope:'a', lat:38.72, lon:-9.14, tags:['古城','美食','文艺'], months:[4,5,6,9,10], minDays:5, maxDays:7, perDay:1100, rail:false, gateway:'里斯本机场 → 地铁 25 分钟', stay:'阿尔法玛或普林西比雷亚尔', food:'葡式蛋挞、烤沙丁鱼、鳕鱼、绿酒',
+ blurb:'建在七座山上的旧城，电车叮叮当当地爬坡。便宜的酒、好看的光、到处都是瓷砖墙，很适合慢慢走。',
+ highlights:['28 路电车穿过阿尔法玛','贝伦塔与热罗尼莫斯修道院','蛋挞老店排队','LX Factory 市集','辛特拉一日往返'],
+ tip:'坡路多，穿好走的鞋；扒手集中在电车和地铁，包往前背。', visa:'需签证（申根签证）'},
+
+{name:'雷克雅未克', region:'冰岛', scope:'a', lat:64.15, lon:-21.94, tags:['自然','雪山'], months:[6,7,8,9,2,3], minDays:6, maxDays:8, perDay:1600, rail:false, gateway:'凯夫拉维克机场 → 巴士 45 分钟', stay:'市中心 + 南岸民宿', food:'羊肉汤、热狗、海鲜、黑麦冰淇淋',
+ blurb:'火山、冰川、瀑布、黑沙滩挤在一个岛国上。夏天有极昼，冬天有极光，代价是天气一天变四次。',
+ highlights:['黄金圈（间歇泉、黄金瀑布、议会旧址）','南岸黑沙滩与瀑布群','杰古沙龙冰河湖','蓝湖或天空温泉','追极光（9 月到 3 月）'],
+ tip:'租车要买砂石险和风险；天气说变就变，每天查 road.is 路况。', visa:'需签证（申根签证）'},
+
+{name:'皇后镇', region:'新西兰', scope:'a', lat:-45.03, lon:168.66, tags:['雪山','自然','亲子'], months:[12,1,2,3,6,7,8,9], minDays:7, maxDays:10, perDay:1300, rail:false, gateway:'皇后镇机场 → 市区 15 分钟', stay:'湖边或箭镇', food:'汉堡、羊排、青口、冰淇淋',
+ blurb:'雪山围着湖，湖围着小镇，出门就是风景。冬天滑雪，夏天徒步，自驾一圈南岛要十天。',
+ highlights:['皇后镇天空缆车','格林诺奇（指环王取景地）','米尔福德峡湾一日','箭镇秋色','瓦纳卡湖边'],
+ tip:'右舵左行，山路多，第一天别开太远；米尔福德峡湾路况看天气。', visa:'需签证（新西兰访客签，建议提前 1 个月）'},
+
+{name:'因特拉肯', region:'瑞士', scope:'a', lat:46.69, lon:7.86, tags:['雪山','徒步','自然'], months:[5,6,7,8,9], minDays:5, maxDays:7, perDay:1500, rail:false, gateway:'苏黎世/日内瓦 → 火车 2–3 小时', stay:'因特拉肯或格林德瓦', food:'奶酪火锅、土豆饼、巧克力',
+ blurb:'两湖之间的小镇，抬头是少女峰。火车和缆车修到山顶，最经典的瑞士风景是坐火车看出来的。',
+ highlights:['少女峰或雪朗峰登顶','格林德瓦第一悬崖步道','劳特布龙嫩瀑布','图恩湖坐船','因特拉肯滑翔伞'],
+ tip:'瑞士通票按天算，坐三四趟长途就回本；超市买吃的能省一半。', visa:'需签证（申根签证）'},
+
+{name:'巴黎', region:'法国', scope:'a', lat:48.86, lon:2.35, tags:['历史','文艺','美食'], months:[4,5,6,9,10], minDays:4, maxDays:6, perDay:1300, rail:false, gateway:'戴高乐机场 → RER B 线 35 分钟', stay:'玛黑区或拉丁区', food:'可颂、鹅肝、牛排薯条、马卡龙',
+ blurb:'被说烂了还是值得去一次的城市。博物馆看不完，就选两个；剩下的时间在塞纳河边走，看人。',
+ highlights:['卢浮宫（选一条线看）','奥赛博物馆','埃菲尔铁塔与战神广场','蒙马特高地','塞纳河畔散步与旧书摊'],
+ tip:'博物馆多数周一或周二闭馆，先查；地铁扒手多，手机别放外侧口袋。', visa:'需签证（申根签证）'},
+
+{name:'巴塞罗那', region:'西班牙', scope:'a', lat:41.39, lon:2.17, tags:['历史','文艺','美食'], months:[4,5,6,9,10], minDays:4, maxDays:6, perDay:1100, rail:false, gateway:'巴塞罗那机场 → 机场巴士 35 分钟', stay:'格拉西亚区或哥特区', food:'海鲜饭、火腿、小食 tapas、桑格利亚',
+ blurb:'高迪把一座城市变成了曲线实验场。圣家堂进去要抬头看很久，哥特区的巷子晚上有另一种味道。',
+ highlights:['圣家堂（提前买票，选日落时段）','巴特罗之家与米拉之家','古埃尔公园','博盖利亚市场','巴塞罗内塔海滩'],
+ tip:'小偷全欧最猖狂，包一定前背；午休时间很多店关门，别按中国时间找饭。', visa:'需签证（申根签证）'},
+
+
+{name:'丹巴', region:'四川', scope:'d', lat:30.88, lon:101.89, tags:['雪山','自然','古城'], months:[4,5,9,10,11], minDays:3, maxDays:5, perDay:380, gateway:'成都天府机场 → 车程 7 小时（经四姑娘山）/ 成都东站', stay:'甲居藏寨内的民宿', food:'藏式火锅、酥油茶、酸菜面块',
+ blurb:'甲居藏寨的碉楼顺着山坡铺开，秋天梨树和杨树一起黄。游客比稻城少一个数量级，路也难走一个数量级。',
+ highlights:['甲居藏寨住一晚','中路藏寨看日出','党岭葫芦海徒步','莫斯卡看土拨鼠','丹巴到四姑娘山沿途'],
+ tip:'山路弯多，晕车药备好；藏寨住宿条件朴素，别按酒店标准期待。'},
+
+{name:'若尔盖', region:'四川', scope:'d', lat:33.58, lon:102.96, tags:['自然','徒步'], months:[6,7,8,9], minDays:4, maxDays:6, perDay:420, gateway:'成都天府机场 → 车程 8 小时 / 红原机场 2 小时', stay:'唐克镇或若尔盖县城', food:'牦牛肉、酸奶、糌粑',
+ blurb:'黄河在这里拐出第一个大弯，草原一直铺到天边。花湖七八月开满水草花，人少得能听见风。',
+ highlights:['黄河九曲第一湾看日落','花湖栈道','郎木寺（四川侧）','唐克草原骑马','扎尕那（车程 4 小时）'],
+ tip:'海拔 3400，别第一天就骑马；草原一天四季，雨具随身。'},
+
+{name:'元阳', region:'云南', scope:'d', lat:23.22, lon:102.83, tags:['自然','徒步','文艺'], months:[11,12,1,2,3], minDays:3, maxDays:4, perDay:380, gateway:'昆明长水机场 → 车程 6 小时到新街镇 / 昆明南站', stay:'新街镇或多依树村民宿', food:'哈尼蘸水鸡、竹筒饭、红米饭',
+ blurb:'梯田是哈尼人用一千三百年刻出来的地形。十一月到三月灌水期，日出时整面山坡都是镜子。',
+ highlights:['多依树看日出','老虎嘴看日落','坝达梯田','阿者科村蘑菇房','赶一次胜村集市'],
+ tip:'看日出要四点半起，包车师傅比闹钟可靠；雾大，别自驾夜路。'},
+
+{name:'丙中洛', region:'云南', scope:'d', lat:28.02, lon:98.62, tags:['自然','徒步','雪山'], months:[3,4,5,9,10,11], minDays:5, maxDays:7, perDay:450, gateway:'大理机场 → 车程 7 小时（怒江大峡谷）', stay:'丙中洛镇', food:'漆油鸡、石板粑粑、侠辣',
+ blurb:'怒江大峡谷最北端的一块平地，怒族、傈僳族、藏族和天主教在这里共存。路一直贴着江，山一直在头顶。',
+ highlights:['怒江第一湾','雾里村茶马古道徒步','秋那桶村','石门关','独龙江（需另办通行）'],
+ tip:'雨季塌方封路是常事，出发前问当地路况；部分区域需边防证。'},
+
+{name:'肇兴侗寨', region:'贵州', scope:'d', lat:25.90, lon:109.18, tags:['古城','自然','文艺'], months:[3,4,5,9,10], minDays:3, maxDays:4, perDay:330, gateway:'从江站（贵广高铁）→ 车程 20 分钟', stay:'寨内客栈，靠河边安静', food:'牛瘪、腌鱼、油茶',
+ blurb:'五座鼓楼对应五个族系，晚上侗族大歌在鼓楼底下唱。比西江千户苗寨安静，商业还没吃掉生活。',
+ highlights:['肇兴五座鼓楼','堂安梯田徒步','侗族大歌表演','岜沙苗寨（车程 1.5 小时）','加榜梯田（车程 2 小时）'],
+ tip:'高铁站到寨子有摆渡车；表演时间随季节变，进寨先问。'},
+
+{name:'荔波', region:'贵州', scope:'d', lat:25.41, lon:107.88, tags:['自然','亲子'], months:[5,6,7,8,9], minDays:3, maxDays:4, perDay:380, gateway:'荔波站（贵南高铁）→ 车程 20 分钟 / 贵阳龙洞堡机场 3.5 小时', stay:'荔波县城或小七孔东门', food:'酸汤鱼、樟江烤鱼、米豆腐',
+ blurb:'小七孔的溪水是那种不真实的蓝绿色，一路走一路潭。夏天来最舒服，水凉得刚好。',
+ highlights:['小七孔景区走全程','大七孔天生桥','茂兰喀斯特森林','水春河漂流','瑶山古寨'],
+ tip:'小七孔一天走两万步，穿凉鞋更实用；旺季门票提前预约。'},
+
+{name:'霞浦', region:'福建', scope:'d', lat:26.89, lon:120.01, tags:['自然','文艺'], months:[4,5,6,9,10,11], minDays:3, maxDays:4, perDay:380, gateway:'霞浦站（温福高铁）→ 车程 20 分钟 / 福州长乐机场 2.5 小时', stay:'东壁村或县城', food:'海带苗、剑蛏、糊汤',
+ blurb:'中国最著名的滩涂，摄影师的据点。潮水退下去，竹竿、渔船和光一起排成线条。',
+ highlights:['北岐看日出','小皓海滩日落','东壁村看 S 湾','杨家溪榕树群','嵛山岛（船 40 分钟）'],
+ tip:'拍滩涂要看潮汐表，涨落每天不同；当地向导能省一半时间。'},
+
+{name:'松阳', region:'浙江', scope:'d', lat:28.45, lon:119.48, tags:['自然','古城','文艺'], months:[3,4,5,9,10,11], minDays:2, maxDays:4, perDay:420, gateway:'松阳站（衢宁铁路）→ 车程 15 分钟 / 杭州萧山机场 3 小时', stay:'陈家铺或平田村的民宿', food:'松阳薄饼、煨盐鸡、端午茶',
+ blurb:'被叫作江南最后的秘境，一百多座保存完好的古村落散在山坳里。黄土墙、梯田、云海，适合什么都不做。',
+ highlights:['杨家堂村黄土墙','陈家铺村先锋书店','大木山茶园骑行','松阳老街','云和梯田（车程 1.5 小时）'],
+ tip:'村子分散，自驾或包车最省事；周末民宿紧张，提前订。'},
+
+{name:'小东江', region:'湖南', scope:'d', lat:25.90, lon:113.40, tags:['自然','文艺'], months:[4,5,6,7,8,9], minDays:2, maxDays:3, perDay:350, gateway:'郴州西站（高铁）→ 车程 50 分钟 / 长沙黄花机场 3 小时', stay:'东江湖景区门口或资兴市区', food:'东江鱼、临武鸭、米粉',
+ blurb:'夏天的清晨，江水起雾，渔夫撒网，整条江像一幅水墨。七点后雾散，它就变回一条普通的江。',
+ highlights:['小东江看晨雾（5:30–7:00）','东江湖兜率岛','高椅岭丹霞','飞天山','莽山（车程 2 小时）'],
+ tip:'雾要看天气和水温，连住两晚命中率更高；撒网是表演，需另付。'},
+
+{name:'碛口', region:'山西', scope:'d', lat:37.53, lon:110.80, tags:['古城','历史'], months:[4,5,6,9,10], minDays:2, maxDays:3, perDay:320, gateway:'太原武宿机场 → 车程 3.5 小时 / 吕梁站 1.5 小时', stay:'碛口古镇客栈', food:'碗托、黄河鲤鱼、莜面',
+ blurb:'黄河边的旧商埠，明清的货栈还立在坡上。李家山村的窑洞层层叠叠，像被时间按了暂停。',
+ highlights:['碛口古镇老街','李家山村窑洞群','西湾村','黄河画廊坐船','黑龙庙看黄河'],
+ tip:'黄土高原风大干燥，保湿和口罩备好；村里住宿简单。'},
+
+{name:'波浪谷', region:'陕西', scope:'d', lat:37.60, lon:108.80, tags:['自然','徒步'], months:[4,5,6,9,10], minDays:2, maxDays:3, perDay:330, gateway:'榆林榆阳机场 → 车程 2 小时 / 靖边站 40 分钟', stay:'靖边县城', food:'羊肉面、洋芋擦擦、油馍馍',
+ blurb:'红砂岩被水和风刻成一层层波纹，像冻住的海浪。比张掖丹霞人少，线条也更锋利。',
+ highlights:['波浪谷一号景区','阎家寨子','统万城遗址','龙洲丹霞看日落','榆林古城'],
+ tip:'岩面禁止踩踏刻画；日晒强，帽子和水必备。'},
+
+{name:'林芝', region:'西藏', scope:'d', lat:29.65, lon:94.36, tags:['雪山','自然','徒步'], months:[3,4,5,9,10], minDays:5, maxDays:7, perDay:520, gateway:'林芝米林机场 → 车程 1 小时', stay:'八一镇或索松村', food:'石锅鸡、藏香猪、酥油茶',
+ blurb:'西藏海拔最低的地方，三月底桃花开满雅鲁藏布江谷地。雪山、森林、江水同时出现，高反却比拉萨轻。',
+ highlights:['雅鲁藏布大峡谷','南迦巴瓦看日照金山','索松村桃花（3–4 月）','鲁朗林海','巴松措'],
+ tip:'南迦巴瓦常年藏在云里，住两晚才有机会；桃花季房价翻倍。'},
+
+{name:'南澳岛', region:'广东', scope:'d', lat:23.42, lon:117.10, tags:['海岛','自然'], months:[4,5,6,9,10,11], minDays:2, maxDays:3, perDay:400, gateway:'汕头潮汕机场 → 车程 1.5 小时（过南澳大桥）/ 汕头站', stay:'青澳湾或后宅镇', food:'生蚝、紫菜、蚝烙',
+ blurb:'广东少见的干净海岛，环岛公路一边是山一边是海。风车、灯塔、渔村，两天能绕完。',
+ highlights:['环岛公路自驾','青澳湾沙滩','三囱崖灯塔','总兵府','后宅镇吃海鲜'],
+ tip:'节假日南澳大桥堵车严重；岛上住宿旺季涨价明显。'},
+
+{name:'金泽', region:'日本', scope:'a', lat:36.56, lon:136.66, tags:['古城','历史','文艺'], months:[3,4,5,10,11], minDays:3, maxDays:4, perDay:850, gateway:'小松机场 → 巴士 40 分钟 / 关西机场 → 特急 2.5 小时', stay:'金泽站或片町', food:'金箔冰淇淋、海鲜丼、加贺料理',
+ blurb:'没被游客淹没的旧城。兼六园、东茶屋街、21 世纪美术馆挤在步行范围里，金箔和海鲜都便宜。',
+ highlights:['兼六园','东茶屋街','21 世纪美术馆','近江町市场吃海鲜','白川乡一日（巴士 1.5 小时）'],
+ tip:'冬季雪大，1–2 月兼六园的雪吊很出名；巴士班次少，先查时刻。', visa:'需签证（日本个人旅游签）'},
+
+{name:'直岛', region:'日本', scope:'a', lat:34.46, lon:133.99, tags:['文艺','海岛','自然'], months:[4,5,6,9,10,11], minDays:3, maxDays:4, perDay:900, gateway:'高松机场 → 码头坐船 1 小时', stay:'高松市区当天往返，或直岛民宿', food:'赞岐乌冬、海鲜、柠檬甜品',
+ blurb:'一座靠艺术活着的岛。草间弥生的南瓜、地中美术馆、丰岛的心跳档案馆，船班决定你的一天。',
+ highlights:['地中美术馆（需预约）','草间弥生黄南瓜','丰岛美术馆','家计划','高松栗林公园'],
+ tip:'地中美术馆必须提前网上预约；岛上周一多数闭馆。', visa:'需签证（日本个人旅游签）'},
+
+{name:'拜县', region:'泰国', scope:'a', lat:19.36, lon:98.44, tags:['自然','文艺','亲子'], months:[11,12,1,2], minDays:4, maxDays:5, perDay:500, gateway:'清迈机场 → 车程 3 小时（762 个弯）', stay:'拜县镇外围的独栋小屋', food:'泰北咖喱面、芒果糯米饭、手冲咖啡',
+ blurb:'山谷里的小镇，咖啡馆、温泉、夜市都小小的。适合待着不动，不适合赶景点。',
+ highlights:['拜县峡谷看日落','云来观景台','温泉泡汤','夜市步行街','骑摩托去二站桥'],
+ tip:'山路 762 弯，晕车药必吃；租摩托要带国际驾照。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'大叻', region:'越南', scope:'a', lat:11.94, lon:108.44, tags:['自然','文艺','亲子'], months:[11,12,1,2,3], minDays:4, maxDays:5, perDay:450, gateway:'大叻莲姜机场 → 市区 40 分钟', stay:'春香湖附近', food:'越南火锅、牛油果冰淇淋、滴漏咖啡',
+ blurb:'法国人留下的避暑山城，昼夜温差大，早上要穿外套。松林、湖泊、疯狂的房子，气质不像越南。',
+ highlights:['疯狂的房子','春香湖','大叻火车站坐一段老火车','达坦拉瀑布','夜市喝豆浆'],
+ tip:'早晚十度左右，长袖要带；坡多，打车便宜直接打。', visa:'需签证（越南电子签）'},
+
+{name:'日惹', region:'印尼', scope:'a', lat:-7.80, lon:110.36, tags:['历史','自然'], months:[5,6,7,8,9], minDays:4, maxDays:6, perDay:500, gateway:'日惹机场 → 市区 40 分钟', stay:'马里奥波罗街附近', food:'印尼炒饭、加多加多、猫屎咖啡',
+ blurb:'婆罗浮屠和普兰巴南两座世界遗产在半小时车程内。凌晨爬上去看日出，云海从火山之间漫过来。',
+ highlights:['婆罗浮屠日出','普兰巴南日落','默拉皮火山吉普车','苏丹皇宫','马里奥波罗街'],
+ tip:'婆罗浮屠日出票单独买且限量；旱季 5–9 月能见度最好。', visa:'落地签（印尼，可提前办电子落地签）'},
+
+{name:'怡保', region:'马来西亚', scope:'a', lat:4.60, lon:101.08, tags:['古城','美食','文艺'], months:[5,6,7,12,1], minDays:2, maxDays:3, perDay:450, gateway:'吉隆坡机场 → 火车 2.5 小时', stay:'旧街场附近', food:'芽菜鸡、白咖啡、盐焗鸡',
+ blurb:'被吉隆坡盖住的老城。骑楼、壁画、白咖啡，火车站是摩尔式的。适合当作去槟城路上的两天停靠。',
+ highlights:['二奶巷与旧街场','凯利古堡','极乐洞','怡保火车站','白咖啡老店'],
+ tip:'午后常有雷阵雨，出门带伞；老城步行就能逛完。', visa:'免签（中马互免，政策以最新为准）'},
+
+{name:'爱妮岛', region:'菲律宾', scope:'a', lat:11.18, lon:119.39, tags:['海岛','自然'], months:[11,12,1,2,3,4,5], minDays:6, maxDays:8, perDay:650, gateway:'公主港机场 → 车程 5 小时（或小飞机 45 分钟）', stay:'爱妮岛镇', food:'烤鱼、芒果冰沙、椰汁',
+ blurb:'巴拉望北端的群岛，跳岛是唯一正经事。潟湖、礁石、白沙，水清得能看见船影。',
+ highlights:['A/B/C/D 四条跳岛线','大潟湖','秘密海滩','纳克潘海滩','潜水看沉船'],
+ tip:'跳岛线要买环保费；雨季 6–10 月浪大，很多线停。', visa:'需签证（菲律宾，持有效美签等可有条件免签，以最新为准）'},
+
+{name:'加勒', region:'斯里兰卡', scope:'a', lat:6.03, lon:80.22, tags:['古城','历史','海岛'], months:[12,1,2,3,4], minDays:5, maxDays:7, perDay:480, gateway:'科伦坡机场 → 海滨火车 2 小时', stay:'古堡内或乌纳瓦图纳', food:'咖喱蟹、椰浆薄饼、锡兰红茶',
+ blurb:'荷兰人修的海边要塞，城墙直接对着印度洋。往东是一串海滩，往北是茶园小火车。',
+ highlights:['加勒古堡城墙看日落','海边火车（科伦坡—加勒）','乌纳瓦图纳海滩','美蕊沙看鲸（11–4 月）','康提佛牙寺'],
+ tip:'火车二等座比一等更有味道但很挤；突突车先讲价。', visa:'电子签（ETA，出发前在线申请）'},
+
+{name:'第比利斯', region:'格鲁吉亚', scope:'a', lat:41.72, lon:44.78, tags:['古城','历史','美食'], months:[4,5,6,9,10], minDays:6, maxDays:8, perDay:550, gateway:'第比利斯机场 → 地铁 30 分钟', stay:'老城或鲁斯塔维利大道', food:'欣卡利、哈恰普里、格鲁吉亚红酒',
+ blurb:'高加索的旧城，硫磺浴、木阳台、教堂混在东正教和苏联建筑之间。物价低，酒好，人慢。',
+ highlights:['老城硫磺浴','纳里卡拉要塞看夜景','圣三一大教堂','干桥市场淘旧货','卡兹别吉一日（军事公路）'],
+ tip:'红酒便宜但度数不低；山区路况差，包车比自驾稳。', visa:'需签证（持有效申根/美签等可免签，以最新为准）'},
+
+{name:'波尔图', region:'葡萄牙', scope:'a', lat:41.15, lon:-8.61, tags:['古城','美食','文艺'], months:[4,5,6,9,10], minDays:5, maxDays:7, perDay:1000, gateway:'波尔图机场 → 地铁 30 分钟', stay:'里贝拉或同盟大道', food:'法兰西三明治、烤沙丁鱼、波特酒',
+ blurb:'比里斯本更小更旧，也更便宜。杜罗河两岸全是酒窖，路易一世大桥上层走人、下层通车。',
+ highlights:['路易一世大桥','里贝拉河岸','波特酒酒窖品酒','莱罗书店','杜罗河谷一日（火车）'],
+ tip:'莱罗书店要预约且人多；酒窖品酒别开车。', visa:'需签证（申根签证）'},
+
+{name:'杜布罗夫尼克', region:'克罗地亚', scope:'a', lat:42.65, lon:18.09, tags:['古城','历史','海岛'], months:[5,6,9,10], minDays:4, maxDays:6, perDay:900, gateway:'杜布罗夫尼克机场 → 车程 30 分钟', stay:'老城内（贵）或拉帕德', food:'黑烩饭、生蚝、达尔马提亚红酒',
+ blurb:'整座老城是一圈城墙围起来的石头，红屋顶对着亚得里亚海。夏天邮轮一到就挤爆，五月和九月最好。',
+ highlights:['老城城墙走一圈','斯特拉顿大街','缆车看全景','洛克鲁姆岛','斯普利特一日（车程 3 小时）'],
+ tip:'7–8 月邮轮日人极多，先查邮轮时刻避开；城墙要买单独票。', visa:'需签证（申根签证）'},
+
+// __TIER_MARK__
+];
+
+/* 目的地可落地的门户：air=机场（c 为 IATA 代码），rail=高铁/动车站
+   只收录真正能当入口用的，普速小站不算，避免给出不成立的高铁方案 */
+const PORTS = {
+  '大理':[{t:'air',n:'大理机场',c:'DLU'},{t:'rail',n:'大理站'}],
+  '丽江':[{t:'air',n:'丽江三义机场',c:'LJG'},{t:'rail',n:'丽江站'}],
+  '香格里拉':[{t:'air',n:'迪庆香格里拉机场',c:'DIG'},{t:'rail',n:'香格里拉站'}],
+  '西双版纳':[{t:'air',n:'西双版纳嘎洒机场',c:'JHG'},{t:'rail',n:'西双版纳站'}],
+  '腾冲':[{t:'air',n:'腾冲驼峰机场',c:'TCZ'}],
+  '阳朔':[{t:'air',n:'桂林两江机场',c:'KWL'},{t:'rail',n:'阳朔站'}],
+  '涠洲岛':[{t:'air',n:'北海福成机场',c:'BHY'}],
+  '厦门':[{t:'air',n:'厦门高崎机场',c:'XMN'},{t:'rail',n:'厦门北站'}],
+  '泉州':[{t:'air',n:'泉州晋江机场',c:'JJN'},{t:'rail',n:'泉州站'}],
+  '平潭':[{t:'air',n:'福州长乐机场',c:'FOC'},{t:'rail',n:'平潭站'}],
+  '杭州':[{t:'air',n:'杭州萧山机场',c:'HGH'},{t:'rail',n:'杭州东站'}],
+  '莫干山':[{t:'air',n:'杭州萧山机场',c:'HGH'},{t:'rail',n:'德清站'}],
+  '东极岛':[{t:'air',n:'舟山普陀山机场',c:'HSN'}],
+  '苏州':[{t:'air',n:'上海虹桥机场',c:'SHA'},{t:'rail',n:'苏州站'}],
+  '南京':[{t:'air',n:'南京禄口机场',c:'NKG'},{t:'rail',n:'南京南站'}],
+  '青岛':[{t:'air',n:'青岛胶东机场',c:'TAO'},{t:'rail',n:'青岛北站'}],
+  '威海':[{t:'air',n:'威海大水泊机场',c:'WEH'},{t:'rail',n:'威海站'}],
+  '长白山':[{t:'air',n:'长白山机场',c:'NBS'},{t:'rail',n:'长白山站'}],
+  '哈尔滨':[{t:'air',n:'哈尔滨太平机场',c:'HRB'},{t:'rail',n:'哈尔滨西站'}],
+  '阿尔山':[{t:'air',n:'阿尔山伊尔施机场',c:'YIE'}],
+  '呼伦贝尔':[{t:'air',n:'海拉尔东山机场',c:'HLD'},{t:'rail',n:'海拉尔站'}],
+  '敦煌':[{t:'air',n:'敦煌莫高机场',c:'DNH'}],
+  '张掖':[{t:'air',n:'张掖甘州机场',c:'YZY'},{t:'rail',n:'张掖西站'}],
+  '青海湖':[{t:'air',n:'西宁曹家堡机场',c:'XNN'},{t:'rail',n:'西宁站'}],
+  '稻城亚丁':[{t:'air',n:'稻城亚丁机场',c:'DCY'}],
+  '成都':[{t:'air',n:'成都天府机场',c:'TFU'},{t:'air',n:'成都双流机场',c:'CTU'},{t:'rail',n:'成都东站'}],
+  '重庆':[{t:'air',n:'重庆江北机场',c:'CKG'},{t:'rail',n:'重庆西站'}],
+  '西安':[{t:'air',n:'西安咸阳机场',c:'XIY'},{t:'rail',n:'西安北站'}],
+  '拉萨':[{t:'air',n:'拉萨贡嘎机场',c:'LXA'}],
+  '喀纳斯':[{t:'air',n:'喀纳斯机场',c:'KJI'}],
+  '伊犁':[{t:'air',n:'伊宁机场',c:'YIN'},{t:'rail',n:'伊宁站'}],
+  '婺源':[{t:'air',n:'景德镇罗家机场',c:'JDZ'},{t:'rail',n:'婺源站'}],
+  '景德镇':[{t:'air',n:'景德镇罗家机场',c:'JDZ'},{t:'rail',n:'景德镇北站'}],
+  '三亚':[{t:'air',n:'三亚凤凰机场',c:'SYX'},{t:'rail',n:'三亚站'}],
+  '万宁':[{t:'air',n:'海口美兰机场',c:'HAK'},{t:'rail',n:'万宁站'}],
+  '甘南':[{t:'air',n:'兰州中川机场',c:'LHW'},{t:'rail',n:'兰州站'}],
+  '大同':[{t:'air',n:'大同云冈机场',c:'DAT'},{t:'rail',n:'大同南站'}],
+  '宏村':[{t:'air',n:'黄山屯溪机场',c:'TXN'},{t:'rail',n:'黄山北站'}],
+  '黄山':[{t:'air',n:'黄山屯溪机场',c:'TXN'},{t:'rail',n:'黄山北站'}],
+  '京都':[{t:'air',n:'关西国际机场',c:'KIX'}],
+  '东京':[{t:'air',n:'成田机场',c:'NRT'},{t:'air',n:'羽田机场',c:'HND'}],
+  '札幌':[{t:'air',n:'新千岁机场',c:'CTS'}],
+  '首尔':[{t:'air',n:'仁川机场',c:'ICN'},{t:'air',n:'金浦机场',c:'GMP'}],
+  '济州岛':[{t:'air',n:'济州机场',c:'CJU'}],
+  '曼谷':[{t:'air',n:'素万那普机场',c:'BKK'},{t:'air',n:'廊曼机场',c:'DMK'}],
+  '清迈':[{t:'air',n:'清迈机场',c:'CNX'}],
+  '普吉岛':[{t:'air',n:'普吉机场',c:'HKT'}],
+  '新加坡':[{t:'air',n:'樟宜机场',c:'SIN'}],
+  '巴厘岛':[{t:'air',n:'登巴萨机场',c:'DPS'}],
+  '会安':[{t:'air',n:'岘港机场',c:'DAD'}],
+  '仙本那':[{t:'air',n:'斗湖机场',c:'TWU'}],
+  '暹粒':[{t:'air',n:'暹粒机场',c:'REP'}],
+  '博卡拉':[{t:'air',n:'加德满都机场',c:'KTM'},{t:'air',n:'博卡拉机场',c:'PKR'}],
+  '伊斯坦布尔':[{t:'air',n:'伊斯坦布尔机场',c:'IST'}],
+  '里斯本':[{t:'air',n:'里斯本机场',c:'LIS'}],
+  '雷克雅未克':[{t:'air',n:'凯夫拉维克机场',c:'KEF'}],
+  '皇后镇':[{t:'air',n:'皇后镇机场',c:'ZQN'}],
+  '因特拉肯':[{t:'air',n:'苏黎世机场',c:'ZRH'}],
+  '巴黎':[{t:'air',n:'戴高乐机场',c:'CDG'}],
+  '巴塞罗那':[{t:'air',n:'巴塞罗那机场',c:'BCN'}],
+  '丹巴':[{t:'air',n:'成都天府机场',c:'TFU'},{t:'rail',n:'成都东站'}],
+  '若尔盖':[{t:'air',n:'成都天府机场',c:'TFU'},{t:'rail',n:'成都东站'}],
+  '元阳':[{t:'air',n:'昆明长水机场',c:'KMG'},{t:'rail',n:'昆明南站'}],
+  '丙中洛':[{t:'air',n:'大理机场',c:'DLU'}],
+  '肇兴侗寨':[{t:'air',n:'贵阳龙洞堡机场',c:'KWE'},{t:'rail',n:'从江站'}],
+  '荔波':[{t:'air',n:'贵阳龙洞堡机场',c:'KWE'},{t:'rail',n:'荔波站'}],
+  '霞浦':[{t:'air',n:'福州长乐机场',c:'FOC'},{t:'rail',n:'霞浦站'}],
+  '松阳':[{t:'air',n:'杭州萧山机场',c:'HGH'},{t:'rail',n:'松阳站'}],
+  '小东江':[{t:'air',n:'长沙黄花机场',c:'CSX'},{t:'rail',n:'郴州西站'}],
+  '碛口':[{t:'air',n:'太原武宿机场',c:'TYN'},{t:'rail',n:'吕梁站'}],
+  '波浪谷':[{t:'air',n:'榆林榆阳机场',c:'UYN'},{t:'rail',n:'靖边站'}],
+  '林芝':[{t:'air',n:'林芝米林机场',c:'LZY'}],
+  '南澳岛':[{t:'air',n:'汕头潮汕机场',c:'SWA'},{t:'rail',n:'汕头站'}],
+  '金泽':[{t:'air',n:'小松机场',c:'KMQ'}],
+  '直岛':[{t:'air',n:'高松机场',c:'TAK'}],
+  '拜县':[{t:'air',n:'清迈机场',c:'CNX'}],
+  '大叻':[{t:'air',n:'大叻莲姜机场',c:'DLI'}],
+  '日惹':[{t:'air',n:'日惹机场',c:'YIA'}],
+  '怡保':[{t:'air',n:'吉隆坡机场',c:'KUL'}],
+  '爱妮岛':[{t:'air',n:'公主港机场',c:'PPS'}],
+  '加勒':[{t:'air',n:'科伦坡机场',c:'CMB'}],
+  '第比利斯':[{t:'air',n:'第比利斯机场',c:'TBS'}],
+  '波尔图':[{t:'air',n:'波尔图机场',c:'OPO'}],
+  '杜布罗夫尼克':[{t:'air',n:'杜布罗夫尼克机场',c:'DBV'}]
+};
+DESTS.forEach(d => { d.ports = PORTS[d.name] || []; });
+
+/* 热度分层：默认热门，列出的小众
+   热门 = 中文攻略铺满、节假日人挤人；小众 = 需要专门了解、游客密度明显低 */
+const HIDDEN = [
+  '腾冲','东极岛','阿尔山','甘南','喀纳斯','大同','万宁',
+  '会安','仙本那','暹粒','博卡拉','里斯本','雷克雅未克','皇后镇','因特拉肯','伊斯坦布尔',
+  '丹巴','若尔盖','元阳','丙中洛','肇兴侗寨','荔波','霞浦','松阳','小东江','碛口','波浪谷','林芝','南澳岛',
+  '金泽','直岛','拜县','大叻','日惹','怡保','爱妮岛','加勒','第比利斯','波尔图','杜布罗夫尼克'
+];
+DESTS.forEach(d => { d.tier = HIDDEN.includes(d.name) ? 'hidden' : 'hot'; });
+
+/* 2027 年法定节假日与调休上班日
+   来源：国务院办公厅《关于 2027 年部分节假日安排的通知》（2026 年 11 月 5 日发布） */
+const HOLIDAYS = [
+  {name:'元旦', s:'2027-01-01', e:'2027-01-03'},
+  {name:'春节', s:'2027-02-05', e:'2027-02-13'},
+  {name:'清明', s:'2027-04-03', e:'2027-04-05'},
+  {name:'劳动节', s:'2027-05-01', e:'2027-05-05'},
+  {name:'端午', s:'2027-06-09', e:'2027-06-09'},
+  {name:'中秋', s:'2027-09-15', e:'2027-09-15'},
+  {name:'国庆', s:'2027-10-01', e:'2027-10-07'}
+];
+const MAKEUP_WORKDAYS = ['2027-01-31','2027-02-14','2027-05-08','2027-09-26','2027-10-09'];
+
+/* ---------------- 状态 ---------------- */
+const LEVEL_MULT = {'经济':0.72, '舒适':1.0, '品质':1.5};
+const LEVEL_IDEAL = {'经济':320, '舒适':560, '品质':1050};
+const THEMES = ['自然','古城','海岛','雪山','美食','文艺','温泉','徒步','历史','亲子'];
+
+const state = {
+  origin:'深圳', hub:null, start:'', end:'', days:5, leaveType:'年假',
+  themes:new Set(), level:'舒适', scope:'all', fame:'all',
+  current:null, prefPort:{}, recent:[], rolling:false, favorites:[]
+};
+
+const store = (()=>{
+  let ok = true;
+  try { localStorage.setItem('__probe','1'); localStorage.removeItem('__probe'); } catch(e){ ok = false; }
+  const mem = {};
+  return {
+    persistent: ok,
+    get(k,d){
+      if(ok){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){} }
+      return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : d;
+    },
+    set(k,v){
+      if(ok){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+      mem[k] = v;
+    }
+  };
+})();
+
+/* ---------------- 工具 ---------------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const fmtDate = d => `${d.getMonth()+1}月${d.getDate()}日`;
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const money = n => '¥' + Math.round(n).toLocaleString('en-US');
+const fmtMD = iso => { const t = parseISO(iso); return `${t.getMonth()+1}月${t.getDate()}日`; };
+const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+
+function haversine(a,b){
+  const R = 6371, rad = x => x*Math.PI/180;
+  const dLat = rad(b.lat-a.lat), dLon = rad(b.lon-a.lon);
+  const s = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.min(1, Math.sqrt(s)));
+}
+function bearing(a,b){
+  const rad = x => x*Math.PI/180, deg = x => x*180/Math.PI;
+  const y = Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat))*Math.sin(rad(b.lat)) - Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));
+  return (deg(Math.atan2(y,x)) + 360) % 360;
+}
+const DIRS = ['北','东北偏北','东北','东偏北','东','东偏南','东南','南偏东','南','南偏西','西南','西偏南','西','西偏北','西北','北偏西'];
+const dirName = deg => DIRS[Math.round(deg/22.5) % 16];
+
+function hoursText(h){
+  if(h < 1) return `${Math.round(h*60)} 分钟`;
+  const v = Math.round(h*10)/10;
+  return `${v} 小时`;
+}
+function monthsText(ms){
+  const s = ms.slice().sort((a,b)=>a-b);
+  const groups = [];
+  let st = s[0], prev = s[0];
+  for(let i=1;i<s.length;i++){
+    if(s[i] === prev+1){ prev = s[i]; continue; }
+    groups.push([st,prev]); st = s[i]; prev = s[i];
+  }
+  groups.push([st,prev]);
+  return groups.map(([a,b]) => a===b ? `${a} 月` : `${a}–${b} 月`).join('、');
+}
+function monthSpanHint(ms, m){
+  const d = (x,m0) => Math.min(Math.abs(x-m0), 12-Math.abs(x-m0));
+  return Math.min(...ms.map(x => d(x,m)));
+}
+
+/* ---------------- 交通推算 ---------------- */
+function transportOptions(dest, hub, prefType){
+  const dist = haversine(hub, dest);
+  const railPort = (dest.ports || []).find(p => p.t === 'rail') || null;
+  const airPort  = (dest.ports || []).find(p => p.t === 'air') || null;
+  const out = [];
+
+  if(dest.scope === 'a'){
+    const h = dist/720 + 2.2;
+    const price = Math.min(9800, 2*(680 + dist*0.44));
+    out.push({mode:'飞机', type:'air', hours:h, price, transfer:dist>6200,
+      note: dist>6200 ? '长途，通常一程中转' : '直飞为主', port:airPort});
+    return {dist, opts:out, best:out[0], railPort, airPort};
+  }
+
+  if(railPort){
+    const h = dist/235 + 0.7;
+    out.push({mode:'高铁/动车', type:'rail', hours:h, price:2*dist*0.44, transfer:false,
+      note:'有直达或一次换乘', port:railPort});
+  }
+  if(airPort){
+    const h = dist/680 + 1.4;
+    out.push({mode:'飞机', type:'air', hours:h, price:2*(280 + dist*0.5), transfer:dist>2600,
+      note: dist>2600 ? '可能需要中转' : '多为直飞', port:airPort});
+  }
+  if(!out.length){
+    const h = dist/200 + 0.6;
+    out.push({mode:'高铁/动车', type:'rail', hours:h, price:2*dist*0.42, transfer:false,
+      note:'短途，班次密集', port:railPort});
+  }
+
+  let best;
+  if(prefType === 'rail') best = out.find(o => o.type === 'rail') || out[0];
+  else if(prefType === 'air') best = out.find(o => o.type === 'air') || out[0];
+  else if(hub.t === 'rail') best = out.find(o => o.type === 'rail') || out.slice().sort((a,b)=>a.hours-b.hours)[0];
+  else best = out.slice().sort((a,b)=>a.hours-b.hours)[0];
+
+  return {dist, opts:out, best, railPort, airPort};
+}
+
+/* ---------------- 匹配打分 ---------------- */
+function currentMonth(){
+  const d = state.start ? parseISO(state.start) : new Date();
+  return d.getMonth()+1;
+}
+
+function scoreDest(dest){
+  const m = currentMonth();
+  let season;
+  if(dest.months.includes(m)) season = 1;
+  else if(monthSpanHint(dest.months, m) === 1) season = 0.74;
+  else season = 0.44;
+
+  let span;
+  if(state.days >= dest.minDays && state.days <= dest.maxDays) span = 1;
+  else if(state.days < dest.minDays) span = clamp(0.42 + (state.days/dest.minDays)*0.25, 0.3, 0.72);
+  else span = clamp(0.8 - (state.days - dest.maxDays - 1)*0.12, 0.3, 0.8);
+
+  const th = [...state.themes];
+  const hit = th.filter(t => dest.tags.includes(t));
+  const theme = th.length ? (hit.length/th.length)*0.82 + (hit.length ? 0.18 : 0) : 0.74;
+
+  const ideal = LEVEL_IDEAL[state.level];
+  const budget = clamp(1 - Math.abs(dest.perDay*LEVEL_MULT[state.level] - ideal)/(ideal*1.5), 0.15, 1);
+
+  const dist = haversine(state.hub || CITIES[0].hubs[0], dest);
+  let access;
+  if(dest.scope === 'a') access = clamp(1 - Math.max(0, dist-3500)/14000, 0.35, 1);
+  else access = clamp(1 - Math.max(0, dist-1200)/6500, 0.4, 1);
+
+  const total = season*0.30 + span*0.24 + theme*0.24 + budget*0.12 + access*0.10;
+  return {dest, total, parts:{season, span, theme, budget, access}, hit, dist};
+}
+
+function buildPool(){
+  const base = DESTS.filter(d => {
+    if(state.scope === 'd' && d.scope !== 'd') return false;
+    if(state.scope === 'a' && d.scope !== 'a') return false;
+    if(state.fame === 'hot' && d.tier !== 'hot') return false;
+    if(state.fame === 'hidden' && d.tier !== 'hidden') return false;
+    if(state.days < d.minDays - 1) return false;
+    if(d.scope === 'a' && state.days < d.minDays) return false;
+    if(state.days > d.maxDays + 5) return false;
+    return true;
+  });
+  const scored = base.map(scoreDest);
+  const strict = scored.filter(s => s.total >= 0.52);
+  const list = strict.length >= 4 ? strict : scored;
+  const fresh = list.filter(s => !state.recent.includes(s.dest.name));
+  return fresh.length >= 3 ? fresh : list;
+}
+
+/* ---------------- 选一个 ---------------- */
+function pickOne(pool){
+  const weights = pool.map(s => Math.pow(s.total, 4) * (0.55 + Math.random()*0.9));
+  const sum = weights.reduce((a,b)=>a+b, 0);
+  let r = Math.random() * sum;
+  for(let i=0;i<pool.length;i++){
+    r -= weights[i];
+    if(r <= 0) return pool[i];
+  }
+  return pool[pool.length-1];
+}
+
+/* ---------------- 逐日行程 ---------------- */
+function buildDays(dest, days, tr, fromName, portName, legText){
+  const hl = dest.highlights.slice();
+  let idx = 0;
+  const take = () => (idx < hl.length ? hl[idx++] : null);
+  const out = [];
+  const arriveLine = `${fromName} → ${dest.name}，${tr.mode}约 ${hoursText(tr.hours)}${tr.transfer ? '（含中转）' : ''}`;
+
+  if(days === 1){
+    out.push({t:`一日往返 · ${dest.name}`, slots:[
+      ['清早', arriveLine + '。赶第一班，别安排托运。'],
+      ['上午', (take() || '直奔最想去的那一处') + '，趁人少。'],
+      ['下午', (take() || '在城里挑一条街走到底') + '；留一小时坐下来吃点东西。'],
+      ['傍晚', `回到 ${portName}，返程 ${fromName}。当天来回只适合一两个点，别贪。`]
+    ]});
+    return out;
+  }
+
+  out.push({t:`Day 1 · 抵达，先把速度降下来`, first:true, slots:[
+    ['在路上', arriveLine + `。${legText || dest.gateway}`],
+    ['安顿', `住 ${dest.stay}。行李放下，鞋换了，别急。`],
+    ['傍晚', (take() || '住处附近随便走走') + '——用它当落地后的第一个锚点。'],
+    ['吃', dest.food]
+  ]});
+
+  const hasReturn = days >= 2;
+  const middle = Math.max(0, days - 1 - (hasReturn ? 1 : 0));
+  for(let i=0;i<middle;i++){
+    const a = take(), b = take();
+    const blank = middle >= 3 && i === middle - 1;
+    out.push({t:`Day ${i+2} · ${blank ? 'blank day 留白' : '往深处走一点'}`, slots:[
+      ['上午', blank ? '睡到自然醒。去菜市场、社区公园、旧书店，看本地人怎么过周末' : (a || '沿着最舒服的那条路慢慢走，不设终点')],
+      ['下午', blank ? '找一家能坐很久的咖啡馆，把这几天的照片整理一遍' : (b || `${dest.name} 周边随便挑一个方向，走到没游客的地方`)],
+      ['晚上', i === 0 ? '找一家本地人多的小馆，点两个没听过的菜' : '早点回去，把明天的路线看一眼就够了']
+    ]});
+  }
+
+  if(hasReturn){
+    out.push({t:`Day ${days} · 收尾，返程`, slots:[
+      ['上午', (take() || '最后一次绕回喜欢的那条街') + '，顺手买点带得走的东西。'],
+      ['下午', `退房，回到 ${portName}，返程 ${fromName}。`],
+      ['提醒', '机场/车站留 2 小时缓冲，别把回程卡在最后一班车上。']
+    ]});
+  }
+  return out;
+}
+
+/* 从一个混合的门户描述里，挑出与当前落地门户匹配的那段 */
+function legFor(dest, port){
+  if(!port) return dest.gateway;
+  const parts = dest.gateway.split('/').map(x => x.trim()).filter(Boolean);
+  if(parts.length < 2){
+    if(port.t === 'rail' && !/站/.test(dest.gateway)) return `到${port.n}后转乘当地交通进入景区，具体时长以当地为准`;
+    return dest.gateway;
+  }
+  const key = port.n.replace(/机场|国际|站/g, '').slice(0, 2);
+  const kw = port.t === 'air' ? '机场' : '站';
+  let best = null, bestScore = -1;
+  parts.forEach(p => {
+    let sc = 0;
+    if(key && p.includes(key)) sc += 2;
+    if(p.includes(kw)) sc += 1;
+    if(sc > bestScore){ bestScore = sc; best = p; }
+  });
+  const out = best || dest.gateway;
+  return out === port.n ? '出站后打车或公交进市区，约 15–40 分钟' : out;
+}
+
+/* ---------------- 假期溢价 ---------------- */
+function peakInfo(){
+  if(!state.start || !state.end) return {holiday:null, factor:1, makeup:[]};
+  const st = state.start, en = state.end;
+  const holiday = HOLIDAYS.find(h => st <= h.e && en >= h.s) || null;
+  const factor = holiday ? (holiday.name === '春节' ? 1.45 : 1.3) : 1;
+  const makeup = MAKEUP_WORKDAYS.filter(x => x >= st && x <= en);
+  return {holiday, factor, makeup};
+}
+
+/* ---------------- 预算 ---------------- */
+function buildBudget(dest, days, tr, peak){
+  const mult = LEVEL_MULT[state.level];
+  const f = peak && peak.factor ? peak.factor : 1;
+  const daily = dest.perDay * mult * days * f;
+  const rows = [
+    ['往返交通（人均）', tr.price * f, null],
+    ['住宿', daily*0.45, daily],
+    ['餐饮', daily*0.25, daily],
+    ['当地交通与门票', daily*0.22, daily],
+    ['机动 / 杂费', daily*0.08, daily]
+  ];
+  const extra = dest.scope === 'a' ? 320 : 60;
+  const total = rows.reduce((a,r)=>a+r[1],0) + extra;
+  return {rows, extra, total, dailyTotal: daily, factor: f};
+}
+
+/* ---------------- 渲染 ---------------- */
+function renderResult(s){
+  const d = s.dest;
+  const city = CITIES.find(c => c.n === state.origin) || CITIES[0];
+  let hub = state.hub || city.hubs[0];
+  if(d.scope === 'a' && hub.t !== 'air') hub = city.hubs.find(h => h.t === 'air') || hub;
+  const prefIdx = state.prefPort[d.name];
+  const prefPortObj = (prefIdx !== undefined) ? d.ports[prefIdx] : null;
+  const prefType = (prefPortObj && prefPortObj.t === hub.t) ? prefPortObj.t : null;
+  const tr = transportOptions(d, hub, prefType);
+  const port = tr.best.port || null;
+  const portName = port ? port.n : d.name;
+  const legText = legFor(d, port);
+  const days = state.days;
+  const peak = peakInfo();
+  const budget = buildBudget(d, days, tr.best, peak);
+  const start = parseISO(state.start), end = parseISO(state.end);
+  const bearingDeg = bearing(hub, d);
+  const scorePct = clamp(Math.round(56 + s.total*44), 58, 99);
+
+  const reasons = [
+    ['季节', s.parts.season, d.months.includes(currentMonth())
+      ? `${currentMonth()} 月正落在它的最佳季（${monthsText(d.months)}），天气和景色都在状态上`
+      : `最佳季是 ${monthsText(d.months)}，你去的时候算淡季——人少、价低，天气得碰一点运气`],
+    ['天数', s.parts.span, days >= d.minDays && days <= d.maxDays
+      ? `${days} 天正好落在它的常规节奏里（${d.minDays}–${d.maxDays} 天），不用赶`
+      : days < d.minDays
+        ? `${days} 天比常规少一些，得砍掉一半想去的地方，只保一两片区域`
+        : days > d.maxDays + 2
+          ? `${days} 天比它的常规（${d.minDays}–${d.maxDays} 天）宽不少，建议把它当据点，往周边辐射，别死守一座城`
+          : `${days} 天比常规略多，正好可以留一两天什么都不干`],
+    ['偏好', s.parts.theme, s.hit.length
+      ? `对上了你选中的「${s.hit.join('、')}」，这是它最擅长的部分`
+      : state.themes.size ? '不是你勾的主题，但换个口味有时候更值' : '你没设偏好，那它就是纯随机掉出来的'],
+    ['花销', s.parts.budget, `按「${state.level}」档估，人均每天约 ${money(d.perDay*LEVEL_MULT[state.level])}，整趟 ${money(budget.total)}`],
+    ['假期', peak.factor > 1 ? 0.86 : 0.94, peak.holiday
+      ? `${peak.holiday.name}（${fmtMD(peak.holiday.s)}–${fmtMD(peak.holiday.e)}）是全民放假的窗口，不用请假，但人多价高`
+      : state.leaveType === '法定节假日'
+        ? `选的是法定节假日，但这几天不在 2027 年任何一段假期里，实际要额外请假`
+        : `${state.leaveType} ${days} 天，避开法定假期出行，人流和价格都更友好`],
+    ['抵达', s.parts.access, `从${hub.n}过去 ${Math.round(tr.dist)} 公里，${tr.best.mode} ${hoursText(tr.best.hours)}${portName ? '，落 '+portName : ''}`]
+  ];
+
+  const daysHtml = buildDays(d, days, tr.best, state.origin, portName, legText).map(day => `
+    <li class="day ${day.first?'first':''}">
+      <h4>${day.t}</h4>
+      <ul>${day.slots.map(([k,v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul>
+    </li>`).join('');
+
+  const altOpt = tr.opts.find(o => o !== tr.best);
+  const hasLeg = /机场|船|车程|→/.test(legText) && /分钟|小时|→/.test(legText);
+  const modeLabel = tr.best.mode + (hasLeg ? ' + 接驳' : '');
+  const portsHtml = (d.ports && d.ports.length > 1) ? `
+    <div class="ports">
+      <span class="ports-k">落地在</span>
+      ${d.ports.map((p,i) => {
+        const on = port && p.n === port.n ? ' on' : '';
+        return `<button class="port${on}" data-port="${i}">${p.t === 'rail' ? '高铁 · ' : ''}${p.n}${p.c ? `<em>${p.c}</em>` : ''}</button>`;
+      }).join('')}
+    </div>` : '';
+  const budgetRows = budget.rows.map(([label, val, daily]) => `
+    <tr><td>${label}${daily ? `<span class="pct">${Math.round(val/budget.total*100)}%</span>` : ''}</td><td>${money(val)}</td></tr>`).join('');
+
+  const notes = [];
+  if(peak.holiday) notes.push(`${peak.holiday.name}（${fmtMD(peak.holiday.s)}–${fmtMD(peak.holiday.e)}）期间出行：机票和住宿按上浮 ${Math.round((peak.factor-1)*100)}% 估算，提前一个月订能省一大截。`);
+  if(peak.makeup.length) notes.push(`注意：${peak.makeup.map(fmtMD).join('、')} 是调休上班日，实际不休息，别把它们算进假期。`);
+  if(state.leaveType === '法定节假日' && !peak.holiday) notes.push('你选的是法定节假日，但这几天不在 2027 年任何一段法定假期内，属于额外请假。');
+  notes.push(d.tip);
+  if(d.scope === 'a') notes.push(`签证/入境：${d.visa}。护照有效期留足 6 个月以上，返程机票和住宿订单提前存离线。`);
+  notes.push(`汇率与支付：${d.scope === 'a' ? '提前换少量现金，主要靠卡和移动支付，小摊多半只收现金' : '全程移动支付就够，偏远地区备 200 元现金'}`);
+  if(days < d.minDays) notes.push(`时间偏紧：${d.minDays} 天是舒服的下限，你只有 ${days} 天，建议只玩 ${d.stay.split('/')[0]} 一带，别跨区。`);
+  if(days > d.maxDays) notes.push(`时间宽裕：可以把其中一天完全空出来，或者加一个周边一日往返。`);
+  notes.push('以上班次、票价、开放时间均为按距离与季节估算的参考值，出发前请再核实一次。');
+
+  const html = `
+  <article class="dest fade-up">
+    <div class="dest-top">
+      <div>
+        <div class="dest-kicker">你的盲盒目的地<span class="tier-badge ${d.tier}">${d.tier === 'hidden' ? '小众' : '热门'}</span></div>
+        <h2 class="dest-name">${d.name}<small>${d.region}</small></h2>
+      </div>
+      <div class="score" title="匹配度由季节、天数、偏好、花销、抵达五项加权得出">
+        <div><b>${scorePct}</b><span>匹配度</span></div>
+      </div>
+    </div>
+
+    <div class="meta">
+      <span><i>假期</i>${fmtDate(start)} – ${fmtDate(end)} · ${days} 天</span>
+      <span><i>出发</i>${hub.n}</span>
+      <span><i>人均</i>${money(budget.total)}</span>
+    </div>
+
+    <p class="blurb">${d.blurb}</p>
+    <ul class="tags">${d.tags.map(t=>`<li>${t}</li>`).join('')}<li>${d.scope==='a'?'出境':'国内'}</li></ul>
+    <p class="tierline">${d.tier === 'hidden'
+      ? '小众目的地：游客密度明显低，代价是班次少、住宿选择有限，车和房要提前定死。'
+      : '热门目的地：交通住宿成熟，说走就走；代价是节假日人挤人，价格也跟着涨。'}</p>
+
+    <div class="sec">
+      <div class="sec-h"><h3>为什么是这里</h3><em>Why here</em></div>
+      <div class="reasons stagger">
+        ${reasons.map(([k,v,text]) => `
+          <div class="reason ${v>=0.85?'hot':''}">
+            <div class="k">${k}</div>
+            <div>${text}<div class="bar"><i style="width:${Math.round(v*100)}%"></i></div></div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h3>怎么去</h3><em>Getting there</em></div>
+      <div class="route">
+        <div class="route-main">
+          <span class="from">${state.origin}</span>
+          <span class="mid"><span>${modeLabel} ${hoursText(tr.best.hours)}${tr.best.transfer?' · 中转':''}</span></span>
+          <span class="to">${d.name}</span>
+        </div>
+        <div class="route-rows">
+          <div><b>出发</b><span>${hub.n}${hub.c ? '（'+hub.c+'）' : ''}${hub.t === 'rail' ? ' · 车站出发' : ''}</span></div>
+          <div><b>落地</b><span>${portName}${port && port.c ? '（'+port.c+'）' : ''}</span></div>
+          <div><b>接驳</b><span>${legText}</span></div>
+          <div><b>往返</b><span>约 ${money(tr.best.price)}／人（${tr.best.note}${hasLeg ? '，不含接驳段' : ''}）</span></div>
+          ${altOpt ? `<div><b>备选</b><span>${altOpt.mode} ${hoursText(altOpt.hours)}，约 ${money(altOpt.price)}／人</span></div>` : ''}
+          ${hub.t === 'rail' && tr.best.type === 'air' ? `<div><b>注意</b><span>你选的是车站出发，到 ${hub.n} 后还要市内交通去机场，预留 60–90 分钟</span></div>` : ''}
+          <div><b>住哪</b><span>${d.stay}</span></div>
+        </div>
+        ${portsHtml}
+        <div class="compass">
+          <div class="dial"><b class="n">N</b><b class="s">S</b><b class="e">E</b><b class="w">W</b><i style="transform:rotate(${bearingDeg}deg)"></i></div>
+          <div class="coord">
+            <strong>${dirName(bearingDeg)}方向 · 直线距离 ${Math.round(tr.dist).toLocaleString('en-US')} 公里</strong><br>
+            ${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'} ${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}${d.scope==='a'?' · 需护照':''}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h3>${days} 天怎么过</h3><em>Day by day</em></div>
+      <ol class="days">${daysHtml}</ol>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h3>大概要花多少</h3><em>Budget</em></div>
+      <table class="budget">
+        ${budgetRows}
+        <tr><td>${d.scope==='a'?'保险 / 签证 / 杂项':'保险 / 杂项'}</td><td>${money(budget.extra)}</td></tr>
+        <tr class="total"><td>人均合计 · ${state.level}档</td><td>${money(budget.total)}</td></tr>
+      </table>
+      ${peak.factor > 1 ? `<div class="hint">已含${peak.holiday.name}溢价上浮 ${Math.round((peak.factor-1)*100)}%：机票与住宿按旺季价估算，不是实时报价。</div>` : ''}
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h3>落地要知道的</h3><em>Notes</em></div>
+      <ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="againBtn">再摇一个</button>
+      <button class="btn ghost" id="favBtn">${isFav(d.name)?'★ 已收着':'☆ 收着'}</button>
+      <button class="btn ghost small" id="copyBtn">复制行程</button>
+      <button class="btn ghost small" id="printBtn">打印 / 存 PDF</button>
+    </div>
+  </article>`;
+
+  const box = $('#result');
+  box.innerHTML = html;
+  box.hidden = false;
+
+  box.querySelectorAll('[data-port]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.port);
+      const p = d.ports[idx];
+      if(p && p.t !== hub.t) setHubByType(p.t);
+      state.prefPort[d.name] = idx;
+      renderResult(s);
+    });
+  });
+  $('#againBtn').addEventListener('click', () => { startRoll(); });
+  $('#favBtn').addEventListener('click', () => toggleFav(d.name, $('#favBtn')));
+  $('#copyBtn').addEventListener('click', () => copyPlan(d, tr.best, budget, portName));
+  $('#printBtn').addEventListener('click', () => window.print());
+}
+
+/* ---------------- 收藏 ---------------- */
+function isFav(name){ return state.favorites.includes(name); }
+function toggleFav(name, btn){
+  if(isFav(name)){
+    state.favorites = state.favorites.filter(x=>x!==name);
+    toast('已从收藏里去掉');
+  } else {
+    state.favorites.unshift(name);
+    toast(store.persistent ? '收好了' : '收好了（本页面刷新后会清空）');
+  }
+  store.set('shake-travel-favs', state.favorites);
+  if(btn) btn.textContent = isFav(name) ? '★ 已收着' : '☆ 收着';
+  renderFavs();
+}
+function renderFavs(){
+  const box = $('#favs'), list = $('#favList');
+  if(!state.favorites.length){ box.hidden = true; return; }
+  box.hidden = false;
+  list.innerHTML = state.favorites.map(name => {
+    const d = DESTS.find(x=>x.name===name);
+    if(!d) return '';
+    return `<div class="fav-item"><div><b>${d.name}</b> <span>${d.region} · ${d.tags.join(' / ')}</span></div><span>${monthsText(d.months)}</span></div>`;
+  }).join('');
+}
+
+/* ---------------- 复制 ---------------- */
+function copyPlan(dest, tr, budget, portName){
+  const start = parseISO(state.start), end = parseISO(state.end);
+  const lines = [];
+  lines.push(`【${dest.name}·${dest.region}】${fmtDate(start)}–${fmtDate(end)} ${state.days}天 · 从${state.origin}（${state.hub.n}）出发`);
+  lines.push('');
+  lines.push(dest.blurb);
+  lines.push('');
+  lines.push(`怎么去：${state.origin}/${state.hub.n} → ${portName}，${tr.mode}约${hoursText(tr.hours)}${tr.transfer?'（含中转）':''}，接驳：${dest.gateway}，往返约${money(tr.price)}/人`);
+  lines.push(`住：${dest.stay}`);
+  lines.push('');
+  lines.push(`行程：`);
+  buildDays(dest, state.days, tr, state.origin, portName, legFor(dest, null)).forEach(day => {
+    lines.push(day.t);
+    day.slots.forEach(([k,v]) => lines.push(`  ${k}：${v}`));
+  });
+  lines.push('');
+  lines.push(`预算（人均）：大交通${money(tr.price)} + 当地每天${money(dest.perDay*LEVEL_MULT[state.level])}×${state.days}天 ≈ ${money(budget.total)}（${state.level}档）`);
+  lines.push('');
+  lines.push(`提醒：${dest.tip}`);
+  const text = lines.join('\n');
+
+  const done = () => toast('行程已复制，可以直接粘给同行的人');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e){ toast('复制失败，手动选一下文字吧'); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------------- 摇一摇 ---------------- */
+function startRoll(){
+  if(state.rolling) return;
+  if(!state.start){ toast('先选个出发日期'); return; }
+  const pool = buildPool();
+  if(!pool.length){
+    toast('这个条件下没匹配到地方，把天数或主题放宽一点');
+    return;
+  }
+  state.rolling = true;
+  document.body.classList.add('rolling');
+  $('#orbLabel').textContent = '摇';
+  $('#orbSub').textContent = 'ROLLING';
+  const line = $('#rollLine');
+  line.classList.remove('empty');
+
+  const names = pool.map(s => s.dest.name);
+  let tick = 0;
+  const TOTAL = 24;
+  const step = () => {
+    line.textContent = names[Math.floor(Math.random()*names.length)];
+    tick++;
+    if(tick >= TOTAL){ finishRoll(pool); return; }
+    const p = tick/TOTAL;
+    setTimeout(step, 50 + Math.pow(p, 3) * 240);
+  };
+  step();
+}
+
+function finishRoll(pool){
+  const chosen = pickOne(pool);
+  state.rolling = false;
+  document.body.classList.remove('rolling');
+  $('#orbLabel').textContent = '摇一摇';
+  $('#orbSub').textContent = 'SHAKE';
+  if(navigator.vibrate) { try{ navigator.vibrate([12,40,18]); }catch(e){} }
+
+  state.current = chosen.dest.name;
+  state.recent.unshift(chosen.dest.name);
+  state.recent = state.recent.slice(0,3);
+
+  $('#rollLine').textContent = `${chosen.dest.name} · ${chosen.dest.region}`;
+  const fameWord = state.fame === 'hot' ? '热门' : state.fame === 'hidden' ? '小众' : '';
+  $('#poolNote').textContent = `从 ${pool.length} 个${fameWord}候选里抽中 · 按匹配度加权，不是纯随机`;
+  renderResult(chosen);
+  const box = $('#result');
+  if(box.scrollIntoView) box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* 设备动作 */
+let motionReady = false, lastShake = 0, shakeHits = 0;
+function onMotion(e){
+  const a = e.accelerationIncludingGravity;
+  if(!a) return;
+  const now = Date.now();
+  const dt = now - (onMotion._t || now);
+  onMotion._t = now;
+  if(dt <= 0 || dt > 400) return;
+  const prev = onMotion._p || {x:a.x,y:a.y,z:a.z};
+  const delta = (Math.abs(a.x-prev.x) + Math.abs(a.y-prev.y) + Math.abs(a.z-prev.z)) / dt * 1000;
+  onMotion._p = {x:a.x, y:a.y, z:a.z};
+  if(delta > 900){
+    if(now - lastShake > 1200){
+      if(now - lastShake > 1800) shakeHits = 0;
+      shakeHits++;
+      lastShake = now;
+      if(shakeHits >= 2 || delta > 2200) { shakeHits = 0; startRoll(); }
+    }
+  }
+}
+function enableMotion(){
+  if(motionReady) return;
+  if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
+    DeviceMotionEvent.requestPermission().then(res => {
+      if(res === 'granted'){ window.addEventListener('devicemotion', onMotion); motionReady = true; toast('摇一摇已打开'); }
+      else toast('没拿到动作权限，可以直接点按钮');
+    }).catch(()=>toast('这台设备不支持动作感应，点按钮吧'));
+    return;
+  }
+  if(typeof DeviceMotionEvent !== 'undefined' || 'ondevicemotion' in window){
+    window.addEventListener('devicemotion', onMotion);
+    motionReady = true;
+  }
+}
+
+/* 鼠标甩动 */
+let ptr = {x:0, t:0, dir:0, turns:0, active:false};
+function pointerShake(e){
+  if(!ptr.active) return;
+  const now = Date.now();
+  if(e.clientX === undefined) return;
+  const dx = e.clientX - ptr.x;
+  if(Math.abs(dx) < 12) { ptr.x = e.clientX; return; }
+  const dir = dx > 0 ? 1 : -1;
+  if(dir !== ptr.dir){
+    ptr.dir = dir; ptr.turns++;
+    ptr.x = e.clientX;
+    if(ptr.turns >= 5){ ptr.turns = 0; startRoll(); }
+  }
+  ptr.x = e.clientX;
+  if(now - ptr.t > 900){ ptr.turns = 0; ptr.t = now; }
+}
+
+/* ---------------- 假期类型 / 出发门户 ---------------- */
+const LEAVE_HINT = {
+  '年假':'年假要提前跟主管报备；贴着法定假期请，能直接拼出一段长假。',
+  '调休':'调休有有效期，一般攒不了太久；适合 1–3 天的短途，别一次用光。',
+  '法定节假日':'日期由国务院统一安排，人最多、价最高；注意别把调休上班日算成休息。'
+};
+
+function renderHubs(){
+  const city = CITIES.find(c => c.n === state.origin) || CITIES[0];
+  const box = $('#hub');
+  box.innerHTML = city.hubs.map((h,i) =>
+    `<button class="chip hub-chip" data-hub="${i}" aria-pressed="${i === 0 ? 'true' : 'false'}">${h.n}${h.c ? `<em>${h.c}</em>` : ''}</button>`
+  ).join('');
+  state.hub = city.hubs[0];
+}
+
+function setHubByType(type){
+  const city = CITIES.find(c => c.n === state.origin);
+  if(!city) return;
+  const idx = city.hubs.findIndex(h => h.t === type);
+  if(idx < 0) return;
+  state.hub = city.hubs[idx];
+  document.querySelectorAll('#hub [data-hub]').forEach((x,i) => x.setAttribute('aria-pressed', String(i === idx)));
+}
+
+function renderHolidayChips(){
+  const today = toISO(new Date());
+  $('#holidayChips').innerHTML = HOLIDAYS.filter(h => h.e >= today).map(h => {
+    const a = parseISO(h.s), b = parseISO(h.e);
+    const n = Math.round((b - a) / 86400000) + 1;
+    return `<button class="chip tone-accent" data-hol="${h.name}">${h.name}<em>${a.getMonth()+1}/${a.getDate()}–${b.getMonth()+1}/${b.getDate()} · ${n}天</em></button>`;
+  }).join('');
+}
+
+function renderLeaveHint(){
+  $('#leaveHint').textContent = LEAVE_HINT[state.leaveType] || '';
+  $('#holidayChips').hidden = state.leaveType !== '法定节假日';
+  if(state.leaveType === '法定节假日') renderHolidayChips();
+}
+
+function applyHoliday(name){
+  const h = HOLIDAYS.find(x => x.name === name);
+  if(!h) return;
+  state.start = h.s; state.end = h.e;
+  $('#startDate').value = h.s; $('#endDate').value = h.e;
+  syncDays();
+  document.querySelectorAll('[data-hol]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hol === name)));
+}
+
+/* ---------------- 初始化 ---------------- */
+function initDates(){
+  const base = new Date();
+  base.setDate(base.getDate() + 7);
+  const end = new Date(base.getTime());
+  end.setDate(end.getDate() + 4);
+  state.start = toISO(base);
+  state.end = toISO(end);
+  $('#startDate').value = state.start;
+  $('#endDate').value = state.end;
+  state.days = 5;
+}
+
+function syncDays(){
+  if(state.start && state.end){
+    const s = parseISO(state.start), e = parseISO(state.end);
+    const diff = Math.round((e - s) / 86400000) + 1;
+    if(diff >= 1) state.days = diff;
+  }
+  const label = $('#dayCount');
+  label.textContent = state.days + ' 天';
+  label.style.color = '#C9603C';
+  document.querySelectorAll('[data-days]').forEach(b => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.days) === state.days));
+  });
+}
+
+function init(){
+  const sel = $('#origin');
+  sel.innerHTML = CITIES.map(c => `<option value="${c.n}" ${c.n==='深圳'?'selected':''}>${c.n}</option>`).join('');
+  renderHubs();
+  $('#statDest').textContent = DESTS.length;
+  $('#statCity').textContent = CITIES.length;
+
+  $('#themes').innerHTML = THEMES.map(t => `<button class="chip tone-sage" data-theme="${t}" aria-pressed="false">${t}</button>`).join('');
+
+  initDates();
+
+  $('#startDate').addEventListener('change', e => {
+    state.start = e.target.value;
+    if(!state.start) return;
+    if(state.end && parseISO(state.end) < parseISO(state.start)){
+      const e2 = parseISO(state.start); e2.setDate(e2.getDate() + 4);
+      state.end = toISO(e2); $('#endDate').value = state.end;
+    }
+    syncDays();
+  });
+  $('#endDate').addEventListener('change', e => {
+    state.end = e.target.value;
+    if(state.end && state.start && parseISO(state.end) < parseISO(state.start)){
+      state.start = state.end; $('#startDate').value = state.start;
+    }
+    syncDays();
+  });
+
+  document.querySelectorAll('[data-days]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.days);
+      const s = state.start ? parseISO(state.start) : new Date();
+      const e = parseISO(toISO(s)); e.setDate(e.getDate() + n - 1);
+      state.start = toISO(s); state.end = toISO(e);
+      $('#startDate').value = state.start; $('#endDate').value = state.end;
+      state.days = n; syncDays();
+    });
+  });
+
+  sel.addEventListener('change', e => { state.origin = e.target.value; renderHubs(); });
+
+  $('#hub').addEventListener('click', e => {
+    const b = e.target.closest('[data-hub]');
+    if(!b) return;
+    const city = CITIES.find(c => c.n === state.origin);
+    state.hub = city.hubs[Number(b.dataset.hub)];
+    $('#hub').querySelectorAll('[data-hub]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  $('#leaveType').addEventListener('click', e => {
+    const b = e.target.closest('[data-leave]');
+    if(!b) return;
+    state.leaveType = b.dataset.leave;
+    $('#leaveType').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderLeaveHint();
+    if(state.leaveType === '法定节假日'){
+      const cur = HOLIDAYS.find(h => state.start <= h.e && state.end >= h.s);
+      if(!cur){
+        const next = HOLIDAYS.find(h => h.e >= toISO(new Date()));
+        if(next) applyHoliday(next.name);
+      }
+    }
+  });
+
+  $('#holidayChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-hol]');
+    if(!b) return;
+    applyHoliday(b.dataset.hol);
+  });
+
+  $('#themes').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme]');
+    if(!b) return;
+    const t = b.dataset.theme;
+    if(state.themes.has(t)){ state.themes.delete(t); b.setAttribute('aria-pressed','false'); }
+    else { state.themes.add(t); b.setAttribute('aria-pressed','true'); }
+  });
+
+  $('#scope').addEventListener('click', e => {
+    const b = e.target.closest('[data-scope]');
+    if(!b) return;
+    state.scope = b.dataset.scope;
+    $('#scope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  $('#fame').addEventListener('click', e => {
+    const b = e.target.closest('[data-fame]');
+    if(!b) return;
+    state.fame = b.dataset.fame;
+    $('#fame').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  $('#level').addEventListener('click', e => {
+    const b = e.target.closest('[data-level]');
+    if(!b) return;
+    state.level = b.dataset.level;
+    $('#level').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  $('#orb').addEventListener('click', () => { enableMotion(); startRoll(); });
+
+  window.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); startRoll(); }
+  });
+
+  const zone = document.querySelector('.shake-zone');
+  zone.addEventListener('pointerdown', e => { ptr = {x:e.clientX, t:Date.now(), dir:0, turns:0, active:true}; });
+  window.addEventListener('pointermove', pointerShake);
+  window.addEventListener('pointerup', () => { ptr.active = false; });
+
+  state.favorites = store.get('shake-travel-favs', []);
+  renderFavs();
+  $('#storeNote').textContent = store.persistent ? '' : '当前预览环境不给页面存储权限，收藏只在这次浏览里有效。';
+
+  syncDays();
+  renderLeaveHint();
+}
+
+let inited = false;
+function boot(){ if(inited) return; inited = true; init(); }
+document.addEventListener('DOMContentLoaded', boot);
+if(document.readyState !== 'loading') boot();
+</script>
+</body>
+</html>
