@@ -4249,6 +4249,7 @@ const STR = {
     nMoneyD:'全程移动支付就够，偏远地区备 200 元现金',
     nTight:(mi,d,area)=>`时间偏紧：${mi} 天是舒服的下限，你只有 ${d} 天，建议只玩 ${area} 一带，别跨区。`,
     nLoose:()=>'时间宽裕：可以把其中一天完全空出来，或者加一个周边一日往返。',
+    nLooseLong:(mi,ma,d)=>`这个目的地常规 ${mi}–${ma} 天，你排了 ${d} 天。多出来的时间建议挑一个周边城市当日往返，或者把行程拆成两地——比在原地打转划算。`,
     nDisclaimer:'以上班次、票价、开放时间均为按距离与季节估算的参考值，出发前请再核实一次。',
     again:'再摇一个', fav:'☆ 收着', favOn:'★ 已收着', copy:'复制行程', print:'打印 / 存 PDF',
     poolNote:(n,f)=>`从 ${n} 个${f}候选里抽中 · 按匹配度加权，不是纯随机`,
@@ -4259,6 +4260,16 @@ const STR = {
     favsTitle:'收着的', rollInit:'还什么都没摇。先确认上面的假期，再动手。',
     // 行程
     arrive:'抵达，先把速度降下来', dayN:n=>`Day ${n}`, dayDeep:'往深处走一点', dayBlank:'blank day 留白',
+    dayThemes:['往深处走一点','换个方向','慢一点，别赶','往城外走一段','按自己的节奏来','挑一件小事做透','走进日常里','把时间花在吃上'],
+    free:['沿着最舒服的那条路慢慢走，不设终点',
+          '找一家本地人多的早餐铺，吃完再决定去哪',
+          '去菜市场或旧货市集逛一圈，看本地人买什么',
+          '挑一家能坐很久的咖啡馆，把这几天的照片整理一遍',
+          '走到没有游客的那条街，找一家小馆坐下',
+          '从住处往任意一个方向走一小时，走累了就回'],
+    eve:['找一家本地人多的小馆，点两个没听过的菜',
+         '早点回去，把明天的路线看一眼就够了',
+         '找个能看见街的地方坐一会儿，什么都不干'],
     dayEnd:'收尾，返程', dayTrip:n=>`一日往返 · ${n}`,
     sOnWay:'在路上', sSettle:'安顿', sEve:'傍晚', sEat:'吃', sAm:'上午', sPm:'下午', sNight:'晚上', sWarn:'提醒',
     arriveLine:(a,b,m,h,tr)=>`${a} → ${b}，${m}约 ${h}${tr?'（含中转）':''}`,
@@ -4272,7 +4283,7 @@ const STR = {
     goAfter: x=>`${x}，趁人少。`,
     oneDayEnd:(p,f)=>`回到 ${p}，返程 ${f}。当天来回只适合一两个点，别贪。`,
     blankAm:'睡到自然醒。去菜市场、社区公园、旧书店，看本地人怎么过周末',
-    blankPm:'找一家能坐很久的咖啡馆，把这几天的照片整理一遍',
+    blankPm:'找一家茶馆或公园长椅坐下，什么都不做，也什么都不用安排',
     deepAm:'沿着最舒服的那条路慢慢走，不设终点',
     deepPm:(n)=>`${n} 周边随便挑一个方向，走到没游客的地方`,
     night1:'找一家本地人多的小馆，点两个没听过的菜',
@@ -4328,6 +4339,7 @@ const STR = {
     nMoneyD:'mobile payment covers everything; carry 200 yuan for remote areas',
     nTight:(mi,d,area)=>`Tight: ${mi} days is the comfortable minimum and you have ${d}. Stay around ${area} and do not cross regions.`,
     nLoose:()=>'Plenty of time: blank out one whole day, or add a day trip nearby.',
+    nLooseLong:(mi,ma,d)=>`This place usually takes ${mi}–${ma} days and you have ${d}. Put the extra time into a day trip to a nearby city, or split the trip across two bases — better than circling the same streets.`,
     nDisclaimer:'Schedules, fares and opening hours are estimates derived from distance and season. Verify them once before you go.',
     again:'Shake again', fav:'☆ Save', favOn:'★ Saved', copy:'Copy plan', print:'Print / PDF',
     poolNote:(n,f)=>`Drawn from ${n} ${f}candidates · weighted by match score, not pure chance`,
@@ -4337,6 +4349,16 @@ const STR = {
     tMotion:'Shake enabled', tMotionDenied:'No motion permission — use the button', tMotionNo:'No motion sensor here — use the button',
     favsTitle:'Saved', rollInit:'Nothing yet. Check the dates above, then go.',
     arrive:'Arrive, and slow the pace down', dayN:n=>`Day ${n}`, dayDeep:'Go a little deeper', dayBlank:'A blank day',
+    dayThemes:['Go a little deeper','Change direction','Slow down, no rush','Head out of town','At your own pace','Do one small thing well','Step into daily life','Spend the day eating'],
+    free:['Follow the most comfortable road slowly, with no destination',
+          'Find a breakfast place full of locals, then decide the day',
+          'Walk a market or a junk market and see what locals buy',
+          'Pick a cafe you can sit in for hours and sort through the photos',
+          'Walk until the tourists run out, then sit down in a small place',
+          'Head an hour in any direction from where you stay, and come back when tired'],
+    eve:['Find a small place full of locals and order two things you have never heard of',
+         'Head back early, glance at tomorrow route, that is enough',
+         'Sit somewhere you can watch the street and do nothing at all'],
     dayEnd:'Wrap up, head home', dayTrip:n=>`One day, there and back · ${n}`,
     sOnWay:'On the way', sSettle:'Settle in', sEve:'Evening', sEat:'Eat', sAm:'Morning', sPm:'Afternoon', sNight:'Evening', sWarn:'Heads up',
     arriveLine:(a,b,m,h,tr)=>`${a} → ${b}, ${h} by ${m}${tr?' (with a transfer)':''}`,
@@ -4350,7 +4372,7 @@ const STR = {
     goAfter: x=>`${x}, before the crowds arrive.`,
     oneDayEnd:(p,f)=>`Back to ${p}, return to ${f}. A day trip only fits one or two stops — do not overreach.`,
     blankAm:'Sleep until you wake up. Markets, neighbourhood parks, second-hand bookshops — see how locals spend a weekend',
-    blankPm:'Find a café you can sit in for hours and sort through the photos',
+    blankPm:'Find a teahouse or a park bench and do nothing at all',
     deepAm:'Follow the most comfortable road slowly, with no destination',
     deepPm:(n)=>`Pick any direction out of ${n} and walk until the tourists run out`,
     night1:'Find a small place full of locals and order two things you have never heard of',
@@ -4528,49 +4550,62 @@ function pickOne(pool){
 function buildDays(dest, days, tr, fromName, portName, legText){
   const v = view(dest);
   const t = S();
-  const hl = v.highlights.slice();
-  let idx = 0;
-  const take = () => (idx < hl.length ? hl[idx++] : null);
-  const out = [];
   const mm = modeLabelOf(tr.mode);
   const arriveLine = t.arriveLine(fromName, v.name, mm, hoursText(tr.hours), tr.transfer);
+  const hl = v.highlights.slice();
+  const out = [];
 
   if(days === 1){
     out.push({t:t.dayTrip(v.name), slots:[
       [t.sOnWay, t.arriveLine1(fromName, v.name, mm, hoursText(tr.hours), tr.transfer)],
-      [t.sAm, t.goAfter(take() || t.goFallback)],
-      [t.sPm, t.pmAfter(take() || t.pmFallback)],
+      [t.sAm, t.goAfter(hl[0] || t.goFallback)],
+      [t.sPm, t.pmAfter(hl[1] || t.pmFallback)],
       [t.sEve, t.oneDayEnd(portName, fromName)]
     ]});
     return out;
   }
 
+  // 先分配：第一处亮点给抵达日傍晚，最后一处给返程日上午，剩下的平均铺到中间几天
+  let anchor = null, last = null;
+  const pool = hl.slice();
+  if(pool.length) anchor = pool.shift();
+  if(days >= 3 && pool.length) last = pool.pop();
+
   out.push({t:`Day 1 · ${t.arrive}`, first:true, slots:[
     [t.sOnWay, arriveLine + (lang === 'en' ? '. ' : '。') + (legText || '')],
     [t.sSettle, t.settleIn(v.stay)],
-    [t.sEve, t.anchorAfter(take() || t.anchorFallback)],
+    [t.sEve, t.anchorAfter(anchor || t.anchorFallback)],
     [t.sEat, v.food]
   ]});
 
-  const hasReturn = days >= 2;
-  const middle = Math.max(0, days - 1 - (hasReturn ? 1 : 0));
+  const middle = Math.max(0, days - 2);
+  const buckets = Array.from({ length: middle }, () => []);
+  pool.forEach((h, i) => {
+    const idx = Math.min(middle - 1, Math.floor(i * middle / Math.max(1, pool.length)));
+    buckets[idx].push(h);
+  });
+
+  let freeIdx = 0;
+  const nextFree = () => t.free[freeIdx++ % t.free.length];
+
   for(let i=0;i<middle;i++){
-    const a = take(), b = take();
-    const blank = middle >= 3 && i === middle - 1;
-    out.push({t:`Day ${i+2} · ${blank ? t.dayBlank : t.dayDeep}`, slots:[
-      [t.sAm, blank ? t.blankAm : (a || t.deepAm)],
-      [t.sPm, blank ? t.blankPm : (b || t.deepPm(v.name))],
-      [t.sNight, i === 0 ? t.night1 : t.nightN]
+    const items = buckets[i];
+    const blank = middle >= 4 && i === middle - 1 && items.length === 0;
+    const theme = t.dayThemes[i % t.dayThemes.length];
+    const am = items[0] || nextFree();
+    const pm = items[1] || nextFree();
+    out.push({t:`Day ${i+2} · ${blank ? t.dayBlank : theme}`, slots:[
+      [t.sAm, blank ? t.blankAm : am],
+      [t.sPm, blank ? t.blankPm : pm],
+      [t.sNight, t.eve[i % t.eve.length]]
     ]});
   }
 
-  if(hasReturn){
-    out.push({t:`Day ${days} · ${t.dayEnd}`, slots:[
-      [t.sAm, t.endAmAfter(take() || t.endAmFallback)],
-      [t.sPm, t.endPm(portName, fromName)],
-      [t.sWarn, t.endWarn]
-    ]});
-  }
+  out.push({t:`Day ${days} · ${t.dayEnd}`, slots:[
+    [t.sAm, t.endAmAfter(last || t.endAmFallback)],
+    [t.sPm, t.endPm(portName, fromName)],
+    [t.sWarn, t.endWarn]
+  ]});
   return out;
 }
 
@@ -4702,7 +4737,8 @@ function renderResult(s){
   if(d.scope === 'a') notes.push(t.nVisa(visaLabel(d.visa)));
   notes.push(t.nMoney(lang === 'en' ? t.nMoneyA : (d.scope === 'a' ? t.nMoneyA : t.nMoneyD)));
   if(days < d.minDays) notes.push(t.nTight(d.minDays, days, v.stay.split('/')[0]));
-  if(days > d.maxDays) notes.push(t.nLoose());
+  if(days > d.maxDays + 2) notes.push(t.nLooseLong(d.minDays, d.maxDays, days));
+  else if(days > d.maxDays) notes.push(t.nLoose());
   notes.push(t.nDisclaimer);
 
   const html = `
