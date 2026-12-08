@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="填好假期，摇一下，随机掉出一个目的地，并直接给出交通方案、逐日行程和预算。">
 <meta name="theme-color" content="#FAF6EE">
+<meta name="stats-endpoint" content="">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="摇一摇去旅行">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -60,6 +61,13 @@ h1 .mark::after{
 .top-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;font-size:12.5px;color:var(--ink3);letter-spacing:.02em}
 .top-meta span{display:inline-flex;align-items:baseline;gap:5px}
 .top-meta b{font-family:var(--serif);font-size:16.5px;color:var(--ink2);font-weight:600}
+.top-meta i{font-style:normal}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang-switch{display:flex;gap:2px;background:#F2ECDF;border-radius:999px;padding:3px;flex:0 0 auto}
+.lang-switch button{border:0;background:transparent;font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;color:var(--ink3);padding:5px 9px;border-radius:999px;cursor:pointer;transition:.16s;line-height:1.4}
+.lang-switch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(24,39,48,.4);font-weight:600}
+footer p{margin:0 0 9px}
+footer p:last-of-type{margin-bottom:0}
 
 /* ---------- panels ---------- */
 .card{
@@ -262,6 +270,16 @@ input[type=date]:focus,select:focus{outline:2px solid var(--accent-soft);outline
 .notes li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.65}
 
 .actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.share{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+.share-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.share-qr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;line-height:0;flex:0 0 auto}
+.share-qr canvas{display:block}
+.share-copy{flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
+.share-copy b{font-size:13.5px;font-weight:600}
+.share-copy span{font-size:11.5px;color:var(--ink3);line-height:1.55}
+.share-btns{display:flex;gap:8px;flex-wrap:wrap}
+.share-preview{margin-top:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.share-preview img{width:100%;max-width:320px;border-radius:14px;border:1px solid var(--line);display:block}
 .btn{
   flex:1 1 140px;border:1px solid var(--ink);background:var(--ink);color:#FFF8EC;
   border-radius:13px;padding:13px 16px;font-size:14px;font-family:var(--sans);cursor:pointer;
@@ -311,7 +329,7 @@ footer b{color:var(--ink2);font-weight:500}
 @media print{
   @page{size:A4;margin:14mm 13mm}
   body{background:#fff}
-  .setup,.shake-zone,.actions,.favs,footer,.toast,.top .lede,.eyebrow,.top-meta{display:none!important}
+  .setup,.shake-zone,.actions,.share,.favs,footer,.toast,.top .lede,.eyebrow,.top-meta{display:none!important}
   .dest{box-shadow:none;border:0;padding:0}
   .dest::before{display:none}
   .sec{break-inside:avoid}
@@ -323,35 +341,41 @@ footer b{color:var(--ink2);font-weight:500}
 <div class="wrap">
 
   <header class="top">
-    <div class="eyebrow"><span class="dot"></span>Shake to Wander</div>
-    <h1>摇一个<span class="mark">没想过的地方</span><br>然后好好待几天</h1>
-    <p class="lede">选好假期和出发门户，摇一下——掉出一个你没主动想过去、但此刻刚好合适的地方，连怎么去、每天怎么过、大概花多少都算给你。</p>
+    <div class="top-bar">
+      <div class="eyebrow"><span class="dot"></span>Shake to Wander</div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button data-lang="zh" aria-pressed="true">中</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1 data-i18n-html="h1">摇一个<span class="mark">没想过的地方</span><br>然后好好待几天</h1>
+    <p class="lede" data-i18n="lede">选好假期和出发门户，摇一下——掉出一个你没主动想过去、但此刻刚好合适的地方，连怎么去、每天怎么过、大概花多少都算给你。</p>
     <div class="top-meta">
-      <span><b id="statDest">60</b>个目的地</span>
-      <span><b id="statCity">22</b>个出发城市</span>
-      <span><b>2027</b>年假期已收录</span>
+      <span><b id="statDest">60</b><i data-i18n="statDestUnit">个目的地</i></span>
+      <span><b id="statCity">22</b><i data-i18n="statCityUnit">个出发城市</i></span>
+      <span><b>2027</b><i data-i18n="statHol">年假期已收录</i></span>
     </div>
   </header>
 
   <section class="card setup" id="setup">
     <div class="setup-head">
-      <h2>先说说你的假期</h2>
-      <span>先定条件，再摇</span>
+      <h2 data-i18n="setupTitle">先说说你的假期</h2>
+      <span data-i18n="setupHint">先定条件，再摇</span>
     </div>
 
     <div class="field">
-      <div class="label"><span>这是什么假</span><b>决定拥挤程度和价格</b></div>
+      <div class="label"><span data-i18n="leaveLabel">这是什么假</span><b data-i18n="leaveNote">决定拥挤程度和价格</b></div>
       <div class="seg" id="leaveType" role="group" aria-label="假期类型">
-        <button data-leave="年假" aria-pressed="true">年假</button>
-        <button data-leave="调休" aria-pressed="false">调休</button>
-        <button data-leave="法定节假日" aria-pressed="false">法定节假日</button>
+        <button data-leave="年假" aria-pressed="true" data-i18n="leaveAnnual">年假</button>
+        <button data-leave="调休" aria-pressed="false" data-i18n="leaveComp">调休</button>
+        <button data-leave="法定节假日" aria-pressed="false" data-i18n="leaveHoliday">法定节假日</button>
       </div>
       <div class="chips" id="holidayChips" style="margin-top:10px" hidden></div>
       <div class="hint" id="leaveHint"></div>
     </div>
 
     <div class="field">
-      <div class="label"><span>出发与返回</span><b id="dayCount">5 天</b></div>
+      <div class="label"><span data-i18n="datesLabel">出发与返回</span><b id="dayCount">5 天</b></div>
       <div class="row">
         <input type="date" id="startDate" aria-label="出发日期">
         <input type="date" id="endDate" aria-label="返回日期">
@@ -367,40 +391,40 @@ footer b{color:var(--ink2);font-weight:500}
     </div>
 
     <div class="field">
-      <div class="label"><span>从哪个城市出发</span><b>具体到机场 / 车站</b></div>
+      <div class="label"><span data-i18n="originLabel">从哪个城市出发</span><b data-i18n="originNote">具体到机场 / 车站</b></div>
       <select id="origin" aria-label="出发城市"></select>
       <div class="chips" id="hub" style="margin-top:10px" role="group" aria-label="出发机场或车站"></div>
     </div>
 
     <div class="field">
-      <div class="label"><span>想去的感觉（可多选，也可以不选）</span></div>
+      <div class="label"><span data-i18n="themesLabel">想去的感觉（可多选，也可以不选）</span></div>
       <div class="chips" id="themes"></div>
     </div>
 
     <div class="field">
-      <div class="label"><span>范围</span></div>
+      <div class="label"><span data-i18n="scopeLabel">范围</span></div>
       <div class="seg" id="scope" role="group" aria-label="范围">
-        <button data-scope="all" aria-pressed="true">都行</button>
-        <button data-scope="d" aria-pressed="false">国内</button>
-        <button data-scope="a" aria-pressed="false">出境</button>
+        <button data-scope="all" aria-pressed="true" data-i18n="scopeAny">都行</button>
+        <button data-scope="d" aria-pressed="false" data-i18n="scopeDom">国内</button>
+        <button data-scope="a" aria-pressed="false" data-i18n="scopeAbroad">出境</button>
       </div>
     </div>
 
     <div class="field">
-      <div class="label"><span>热度</span><b>热门省心，小众安静</b></div>
+      <div class="label"><span data-i18n="fameLabel">热度</span><b data-i18n="fameNote">热门省心，小众安静</b></div>
       <div class="seg" id="fame" role="group" aria-label="热度">
-        <button data-fame="all" aria-pressed="true">都行</button>
-        <button data-fame="hot" aria-pressed="false">热门</button>
-        <button data-fame="hidden" aria-pressed="false">小众</button>
+        <button data-fame="all" aria-pressed="true" data-i18n="fameAny">都行</button>
+        <button data-fame="hot" aria-pressed="false" data-i18n="fameHot">热门</button>
+        <button data-fame="hidden" aria-pressed="false" data-i18n="fameHidden">小众</button>
       </div>
     </div>
 
     <div class="field">
-      <div class="label"><span>花钱方式</span></div>
+      <div class="label"><span data-i18n="levelLabel">花钱方式</span></div>
       <div class="seg" id="level" role="group" aria-label="预算档位">
-        <button data-level="经济" aria-pressed="false">能省就省</button>
-        <button data-level="舒适" aria-pressed="true">舒适不浪费</button>
-        <button data-level="品质" aria-pressed="false">舒服最重要</button>
+        <button data-level="经济" aria-pressed="false" data-i18n="levelFrugal">能省就省</button>
+        <button data-level="舒适" aria-pressed="true" data-i18n="levelBalanced">舒适不浪费</button>
+        <button data-level="品质" aria-pressed="false" data-i18n="levelComfort">舒服最重要</button>
       </div>
     </div>
   </section>
@@ -408,30 +432,2331 @@ footer b{color:var(--ink2);font-weight:500}
   <section class="shake-zone">
     <button class="orb" id="orb" aria-label="摇一摇，随机匹配一个目的地">
       <span class="ring"></span><span class="ring2"></span>
-      <span class="orb-label" id="orbLabel">摇一摇</span>
-      <span class="orb-sub" id="orbSub">SHAKE</span>
+      <span class="orb-label" id="orbLabel" data-i18n="orbLabel">摇一摇</span>
+      <span class="orb-sub" id="orbSub" data-i18n="orbSub">SHAKE</span>
     </button>
-    <p class="orb-hint" id="orbHint">手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b></p>
-    <div class="rollline empty" id="rollLine" aria-live="polite">还什么都没摇。先确认上面的假期，再动手。</div>
+    <p class="orb-hint" id="orbHint" data-i18n-html="orbHint">手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b></p>
+    <div class="rollline empty" id="rollLine" aria-live="polite" data-i18n="rollInit">还什么都没摇。先确认上面的假期，再动手。</div>
     <div class="pool-note" id="poolNote"></div>
   </section>
 
   <section id="result" class="result" hidden></section>
 
   <section class="favs" id="favs" hidden>
-    <div class="sec-h"><h3>收着的</h3><em>Saved</em></div>
+    <div class="sec-h"><h3 data-i18n="favsTitle">收着的</h3><em>Saved</em></div>
     <div id="favList"></div>
   </section>
 
   <footer>
-    <b>关于匹配</b>：所有结果来自本地加权算法——按季节、天数、偏好、预算、交通五项打分，再按分数加权随机抽取。所以同样的条件每次摇出来的不一样，但不会离谱到你根本去不了。<br>
-    <b>关于数据</b>：票价、时长、花销均为按出发地距离估算的参考值，不含实时航班与酒店报价；出行前请自己核实班次、签证与天气。<br>
+    <p data-i18n-html="foot1"><b>关于匹配</b>：所有结果来自本地加权算法——按季节、天数、偏好、预算、交通五项打分，再按分数加权随机抽取。所以同样的条件每次摇出来的不一样，但不会离谱到你根本去不了。</p>
+    <p data-i18n-html="foot2"><b>关于数据</b>：票价、时长、花销均为按出发地距离估算的参考值，不含实时航班与酒店报价；出行前请自己核实班次、签证与天气。</p>
     <span id="storeNote"></span>
   </footer>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script>
+/* qrcode-generator 1.4.4 · Kazuhiko Arase · MIT License */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
 <script>
 /* =========================================================
    摇一摇去旅行 —— 单文件应用
@@ -964,6 +3289,520 @@ const DESTS = [
 // __TIER_MARK__
 ];
 
+/* 英文内容层：n=name r=region b=blurb h=highlights t=tip f=food s=stay */
+const EN = {
+'大理':{n:'Dali',r:'Yunnan',
+ b:'Nineteen peaks keep the wind out; Erhai Lake keeps the light in. The old town has been thoroughly commercialised, but head north to Xizhou or east to Shuanglang and the Bai villages still run on their own clock.',
+ h:['Cycle or drive the full loop of Erhai','Xizhou old town, its fields and morning market','Chairlift up Cangshan for the sea of clouds','A complete sunset at Shuanglang','A night in Shaxi (2 hours away)'],
+ t:'The UV is brutal even under cloud — do not skip sunscreen. The lakeside road is packed at weekends; start early.',
+ f:'Sour-spicy fish, rubing cheese, pea-flour noodles, eri si noodles for breakfast',
+ s:'Seafront guesthouses along Caicun–Longkan, not the old town centre'},
+'丽江':{n:'Lijiang',r:'Yunnan',
+ b:'The bar street in Dayan stopped being the point years ago. The real Lijiang is Shuhe, and further north Baisha, where the market opens at dawn and Yulong Snow Mountain sits right above the roofs.',
+ h:['Yulong Snow Mountain and Blue Moon Valley (first bus)','Baisha old town and its murals','A slow afternoon in Shuhe','Cycling or boating at Lashi Lake','Two days at Lugu Lake (4 hours by road)'],
+ t:'At 2,400 m, skip the alcohol on night one. The old-town fee and the scenic-area tickets are charged separately.',
+ f:'Cured pork rib hotpot, chickpea jelly, Naxi grilled fish',
+ s:'Shuhe or Baisha — not the middle of Dayan'},
+'香格里拉':{n:'Shangri-La',r:'Yunnan',
+ b:'Three hours north of Lijiang the altitude hits 3,300 m, houses turn to rammed earth and the sky comes closer. The lakes and meadows of Pudacuo are the kind of place photographs cannot hold.',
+ h:['Walk a stretch of boardwalk in Pudacuo','Morning light at Songzanlin Monastery','The prayer wheel in Dukezong','Napahai grassland and its winter birds','A night at Feilai Temple below Meili'],
+ t:'Altitude sickness is common — do not climb fast in the first two days. After October nights drop near freezing.',
+ f:'Yak hotpot, butter tea, barley flatbread',
+ s:'Edge of Dukezong, avoid the steep-lane guesthouses'},
+'西双版纳':{n:'Xishuangbanna',r:'Yunnan',
+ b:'China is the only country with a real stretch of tropical rainforest like this, and from November to March it makes sense: the north is in down jackets, and here you still eat barbecue in a T-shirt.',
+ h:['A full day at the tropical botanical garden','The canopy walkway at Wangtianshu','Wild Elephant Valley (go early)','Manjing Park and the main temple','Night market along the Mekong'],
+ t:'Long sleeves beat repellent in the forest. Do not buy wildlife products.',
+ f:'Pineapple rice, lemongrass grilled fish, Dai roast chicken',
+ s:'Gaozhuang (convenient) or Menglun (quiet)'},
+'腾冲':{n:'Tengchong',r:'Yunnan',
+ b:'Volcanoes, hot springs and a ginkgo village packed into one county, with the rice-field-ringed town of Heshun in the middle. November is crowded for the ginkgo; the rest of the year it is oddly quiet.',
+ h:['Hot springs at Rehai','Heshun library and its lanes','Hot-air balloon over the volcanic park','Ginkgo Village (mid-Nov to early Dec)','Grass rafts of Beihai wetland'],
+ t:'Do not bathe on an empty stomach. The transfer from Baoshan takes two hours — avoid late flights.',
+ f:'Da Jiujia stir-fry, clay-pot casserole, xi dou fen',
+ s:'Hot-spring inns just outside Heshun'},
+'阳朔':{n:'Yangshuo',r:'Guangxi',
+ b:'The best stretch of the Li River runs from Xingping to Yangdi, but the truly good part is the Yulong River: cycle a while, raft a while, and the day is gone.',
+ h:['Bamboo rafting on the Yulong River','Cycling the Ten-Mile Gallery','Lao Zhai Shan for the Li River bend','Watch the climbers at Moon Hill','Sunrise from Xianggong Hill'],
+ t:'West Street is loud at night — stay by the river. Use the official raft docks; ignore touts selling cheap tickets.',
+ f:'Beer fish, stuffed river snails, Guilin rice noodles',
+ s:'Riverside guesthouses on the Yulong, not West Street'},
+'涠洲岛':{n:'Weizhou Island',r:'Guangxi',
+ b:'A volcanic island where the water is clear enough to see the bottom on a sunny day. It is small: half a day by scooter to circle it, the rest spent in the sea.',
+ h:['Sunrise at Wucai Beach','Sunset at Dishuidanping','The crater boardwalk at Crocodile Hill','Snorkelling at Shiluokou','Buy seafood at Nanwan and have it cooked'],
+ t:'Book ferry tickets ahead; high winds cancel sailings often, so do not leave the return to the last day.',
+ f:'Market seafood cooked to order, banana-fed pork',
+ s:'Dishuidanping or Shiluokou'},
+'厦门':{n:'Xiamen',r:'Fujian',
+ b:'A city that keeps its days light. Gulangyu is worth it if you go at dawn; give the rest of your time to Shapowei, the Eighth Market and the coastal road.',
+ h:["Gulangyu's lanes at first light",'The Eighth Market for groceries and seafood','Boats and coffee at Shapowei','Cycling the island road','Jimei school village'],
+ t:'Gulangyu caps visitor numbers — book the ferry ahead. July to September is typhoon season; keep plans flexible.',
+ f:'Satay noodles, oyster omelette, sea worm jelly',
+ s:'Shapowei or the lanes behind Zengcuoan'},
+'泉州':{n:'Quanzhou',r:'Fujian',
+ b:'The least pretentious World Heritage city in China. Kaiyuan Temple, the Qingjing Mosque and the Guandi Temple sit a few hundred metres apart, incense and street life mixed together — walk two steps and sit down for a bowl of noodles.',
+ h:['The twin pagodas and West Street','Zanhua flower crowns in Xunpu village','Luoyang Bridge at high tide','Qingjing Mosque and Guandi Temple','The arcades of Zhongshan Road'],
+ t:'Parking in the old town is hopeless — take taxis. Agree the price before any flower-crown photo shoot.',
+ f:'Mianxianhu noodles, beef soup, spring rolls, four-fruit soup',
+ s:'Near West Street, walkable to the old town'},
+'平潭':{n:'Pingtan',r:'Fujian',
+ b:'The closest point of the mainland to Taiwan, with big wind, white stone houses and deep blue water. April to June, if you are lucky, the sea glows with bioluminescence.',
+ h:["Stone houses of Beigang village","Tan'nan Bay","The wind turbines at Changjiang'ao",'Blue tears (April–June, at night)','Half a day on Dongxiang Island'],
+ t:'The wind will take your hat. Bioluminescence depends on wind and moon phase — never a guarantee.',
+ f:'Oyster fritters, sweet potato desserts, seafood noodles',
+ s:'Beigang village or Tan\'nan Bay'},
+'杭州':{n:'Hangzhou',r:'Zhejiang',
+ b:'West Lake is mandatory, but the better Hangzhou is in the hills west of it — Maojiabu, Jiuxi, Manjuelong — where you can walk all day and meet almost no one.',
+ h:['Walk a stretch of West Lake at dawn','The Nine Creeks trail','Tea in Longjing village','Lingyin and Yongfu temples','Night cruise on the Grand Canal'],
+ t:'Holidays turn the lakeside into a crush; before 7am it is a different city. Parking is close to impossible.',
+ f:"Pian'erchuan noodles, Longjing shrimp, scallion pancakes",
+ s:'Guesthouses in Maojiabu or Manjuelong'},
+'莫干山':{n:'Moganshan',r:'Zhejiang',
+ b:'Shanghai money has been summering here for a century; now the Yangtze Delta comes for weekends. Bamboo forest, old villas, new guesthouses — doing nothing is a valid itinerary.',
+ h:['Hike the bamboo forest','Yucun 1932 creative park','Cycle around the reservoir','Swim in the streams (summer)','Do nothing at the guesthouse'],
+ t:'Weekend rates double — book two weeks out. The mountain roads are narrow; drive slowly.',
+ f:'Bamboo shoots with pork, free-range chicken, qingtuan',
+ s:'Yucun or Laoling'},
+'东极岛':{n:'Dongji Islands',r:'Zhejiang',
+ b:'The literal eastern edge. Two hours by boat, the phone signal starts to drift, and the island is stone houses and drying fish — at night there is no light but the boats.',
+ h:['Loop hike on Dongfu Island','Sunrise at Miaozihu','The stone houses of Dashuwan','Sea fishing with a local boat','The Milky Way at night'],
+ t:'Sailings are highly weather-dependent; keep a spare day. Supplies come by boat, so prices are high.',
+ f:'Seafood noodles, mussels, gooseneck barnacles',
+ s:'Guesthouses on Miaozihu or Dongfu'},
+'苏州':{n:'Suzhou',r:'Jiangsu',
+ b:"A garden is the art of compressing mountains and water into thirty metres. Humble Administrator's for the spectacle, Master of the Nets for the night, Canglang for the quiet — one is enough.",
+ h:["Humble Administrator's or Lingering Garden (at opening)",'Evening garden at Master of the Nets','Pingjiang Road and its side lanes','Suzhou Museum','Boat ride at Shantang'],
+ t:'Gardens are two different places at 8am and 4pm. The museum needs booking and closes Mondays.',
+ f:'Suzhou noodles, squirrel mandarin fish, pan-fried buns',
+ s:'Just outside Pingjiang Road or Shiquan Street'},
+'南京':{n:'Nanjing',r:'Jiangsu',
+ b:'A city that wears its history on the street. Ming walls, plane-tree avenues, the Republican villas of Yihe Road — a whole day costs nothing in tickets.',
+ h:['Ming wall from Taicheng to Jiming Temple',"Yihe Road's Republican villas",'Librairie Avant-Garde','Sun Yat-sen Mausoleum and the music stage','Eat your way through Laomendong'],
+ t:'Brutally hot in summer, damp-cold in winter — spring and autumn are the ones. Sights are spread out; mix metro and taxis.',
+ f:'Duck blood vermicelli soup, salted duck, pork skin noodles',
+ s:'Outside Laomendong or Yihe Road'},
+'青岛':{n:'Qingdao',r:'Shandong',
+ b:'The red roofs and the green trees are real, and so is the sea. Every sloped street in the old town has a view; when your legs give out, find a small restaurant and order a jug of fresh beer.',
+ h:['A walk through Badaguan','Old-town panorama from Xiaoyushan','Fresh beer at the beer museum','Zhanqiao to TuanDao market','Half a day on Laoshan'],
+ t:'The beaches are packed in summer; May and September are the sweet spot. Draft beer is for drinking that day.',
+ f:'Clams, mackerel dumplings, unpasteurised draft beer',
+ s:'Shinan old town or Badaguan'},
+'威海':{n:'Weihai',r:'Shandong',
+ b:'A full notch quieter than Qingdao. The coastal road runs between pine forest and sea, good by car or bike, and almost empty.',
+ h:['Drive or cycle the coastal road','Cat Head Hill','The photo spot at Huoju 8th Street','Liugong Island','Sunrise at Chengshan Cape'],
+ t:'The sea wind is strong — you still need a jacket in late May. Seafood is sold by weight; ask before ordering.',
+ f:'Mackerel dumplings, sea intestine, steamed seafood',
+ s:'Along the coastal road or near Huoju 8th Street'},
+'长白山':{n:'Changbai Mountain',r:'Jilin',
+ b:'A volcanic crater filled with a lake; whether you see it is entirely up to the clouds. Down in Erdaobaihe, a forest town, the nights are so quiet you only hear wind.',
+ h:['North slope to the crater rim','Changbai Falls and hot-spring eggs','The underground forest boardwalk','Rime ice in winter','Jinjiang Grand Canyon'],
+ t:'The lake is usually under cloud — check the live summit camera. Even in June the top needs a down jacket.',
+ f:'Korean cold noodles, dog meat soup, wild mountain vegetables',
+ s:'Erdaobaihe town, closest to the north slope'},
+'哈尔滨':{n:'Harbin',r:'Heilongjiang',
+ b:'In winter it is a city built of ice; in summer, a northeastern city with Russian façades. Both versions are worth seeing. Walk Central Street north to the river — when the Songhua freezes you can walk on it.',
+ h:['Central Street and St Sophia','Ice and Snow World (opens late December)','Walk out on the frozen river','Chinese Baroque in Daowai','Big-pot porridge at a morning market'],
+ t:'Minus twenty is normal: down jacket, snow boots, heat packs. Phones die in the cold — keep them inside.',
+ f:'Guobaorou, red sausage, iron-pot stew, Modern ice cream',
+ s:'Off Central Street or in Daowai'},
+'阿尔山':{n:'Arxan',r:'Inner Mongolia',
+ b:'Volcanoes, forest and hot springs in one small town, with birches turning gold in autumn. Few people, and air that feels washed.',
+ h:['Arxan National Forest Park','Tuofengling crater lake','Morning mist on the unfrozen river','The old Japanese-era railway station','A soak in the hot springs'],
+ t:'September swings 20°C between day and night. Sights are far apart — chartering a car is the realistic option.',
+ f:'Hand-held lamb, milk tea, wild vegetables',
+ s:'Arxan town or inside the forest park'},
+'呼伦贝尔':{n:'Hulunbuir',r:'Inner Mongolia',
+ b:'The scale of the grassland only makes sense standing on it. From Hailar north through Ergun, Enhe and Shiwei it is horizon and cloud shadow all the way — three hundred kilometres a day without fatigue.',
+ h:['The meanders of the Moergele River','Ergun wetland','Russian villages of Enhe and Shiwei','Horse riding at Heishantou','Matryoshka Square in Manzhouli (optional)'],
+ t:'Petrol stations are scarce — fill up before the grassland. Mid-July to mid-August is peak mosquito season.',
+ f:'Hand-held lamb, milk tea with millet, roast lamb ribs',
+ s:'One night in a yurt, then guesthouses in Ergun'},
+'敦煌':{n:'Dunhuang',r:'Gansu',
+ b:'Desert, cave temples and Han-dynasty walls within thirty kilometres. Mogao Caves needs booking a month ahead; the dunes are best at dusk.',
+ h:['Mogao Caves (book ahead, includes the digital cinema)','Sunset at Crescent Moon Spring','Yardang landforms','Yumen Pass and the Han wall','Shazhou night market'],
+ t:'Peak-season Mogao tickets sell out; the emergency ticket skips the key caves. Sandstorms are common in April — bring a mask.',
+ f:'Donkey-meat noodles, apricot juice, lamb stewed with flatbread',
+ s:'Near the Shazhou night market'},
+'张掖':{n:'Zhangye',r:'Gansu',
+ b:'The Danxia landforms are geology laid open to the public, and the colours are fiercest at sunset. An hour south is Mati Temple under the Qilian Mountains; west is Jiayuguan. A perfect midpoint on the Hexi Corridor.',
+ h:['Sunset at the rainbow Danxia','Mati Temple caves','Pingshan Lake canyon','The great Buddha temple','Qilian grasslands (summer)'],
+ t:'Go an hour before sunset, not at noon. Walking on the coloured rock is forbidden.',
+ f:'Cuoyu noodles, mutton soup, small jujubes',
+ s:'Around the drum tower in the city centre'},
+'青海湖':{n:'Qinghai Lake',r:'Qinghai',
+ b:'A lake so large you cannot see the far shore; in July rapeseed runs all the way to the water. The loop is over three hundred kilometres — two days by car, four by bike.',
+ h:['Sunrise at Heimahe','A stretch of the west loop by bike','Chaka Salt Lake (crowded — go early)','Naked carp spawning at Gangcha (summer)','Zhuoer Mountain in Qilian'],
+ t:'At 3,200 m, take it easy on day one. Nights are cold even in July — bring a jacket.',
+ f:'Hand-grabbed lamb, yoghurt, liangpi',
+ s:'Heimahe for sunrise, or Gangcha'},
+'稻城亚丁':{n:'Daocheng Yading',r:'Sichuan',
+ b:'Three sacred peaks around a meadow and two glacial lakes. Reaching the upper lake means climbing four hundred metres, and standing at the edge makes it worth it.',
+ h:['Hike from Luorong pasture to Milk Lake','Pearl Lake below Chenresig','Chonggu Temple meadow','Sunrise on the peaks at Banghe','Half a day in Litang on the way back'],
+ t:'Above 4,000 m — sleep well before the hike. Horses only go halfway; the rest is on foot.',
+ f:'Yak meat, butter tea, barley bread',
+ s:'Shangri-La town (Riwa)'},
+'成都':{n:'Chengdu',r:'Sichuan',
+ b:"A city that treats idleness as serious business. The tea tables in People's Park, the backstreet kitchens of Yulin, noodle shops open at 3am — better than any sight.",
+ h:["Tea and ear-cleaning in People's Park",'Wander the Yulin lanes','Chengdu Museum or the Sichuan Museum','Half a day on Qingcheng Mountain','Panda base (early morning)'],
+ t:'Mild spice here is still hot for outsiders. At the panda base, arrive by 7:30 — after nine they sleep.',
+ f:'Hotpot, bobo chicken, sweet water noodles, egg waffles',
+ s:'Yulin or Wangping Street'},
+'重庆':{n:'Chongqing',r:'Chongqing',
+ b:'A city so three-dimensional you will get lost. Trains pass through buildings, escalators count as streets, and the ground floor exists at level one and level twenty-two.',
+ h:['Liziba, where the monorail enters the building','The Shancheng trail down to Shibati','Night view from Nanshan','The Yangtze cable car','Huangjueping graffiti street'],
+ t:'Navigation fails here constantly — orient by metro stations. Forty degrees in summer; stay in at noon.',
+ f:'Xiaomian noodles, mao xue wang, grilled fish, ice jelly',
+ s:'Yuzhong peninsula, near a metro station'},
+'西安':{n:"Xi'an",r:'Shaanxi',
+ b:'Thirteen dynasties, but the most moving part is daily life at the foot of the wall. A bowl of pepper soup in a back alley at dawn, a bike lap around the ramparts at dusk — the history is underfoot.',
+ h:['Cycle the full city wall','Terracotta Army (early, avoid tour groups)','Shaanxi History Museum','Grand Tang Mall after dark','Beilin and the calligraphy street'],
+ t:'The history museum needs a timed booking and closes Mondays. At the warriors, a guide beats the audio rental.',
+ f:'Roujiamo, biangbiang noodles, pepper soup, jingao',
+ s:'Inside the walls, on metro line 2'},
+
+'拉萨':{n:'Lhasa',r:'Tibet',
+ b:'At 3,650 m the first night hurts — that is normal. Once you adjust, dawn on the Barkhor is the best of Lhasa: pilgrims moving clockwise, and a sweet-tea house where an afternoon disappears.',
+ h:['Potala Palace (booked, climb slowly)','Jokhang Temple and the Barkhor circuit','Monk debate at Sera Monastery (afternoon)','An afternoon in a sweet-tea house','A day trip to Yamdrok Lake'],
+ t:'No showers and no running about for the first two days. If you catch a cold, go to hospital. Potala tickets are booked a day ahead.',
+ f:'Tibetan noodles, sweet tea, yak yoghurt',
+ s:'Edge of the Barkhor, avoid the deepest lanes'},
+'喀纳斯':{n:'Kanas',r:'Xinjiang',
+ b:'By late September the birches are all gold and the lake an implausible blue-green. Mornings in Hemu bring wood smoke and mist — one of the most photographed scenes in China, and it earns it.',
+ h:['Morning mist at Hemu village','The three bays of Kanas Lake','Guanyu Terrace overlook','Baihaba village (border permit needed)','Sunset at Wucai Beach'],
+ t:'September is both the most beautiful and the most crowded — book a month ahead. Below freezing at dawn and dusk.',
+ f:'Hand-grabbed meat, dried milk curd, kumis',
+ s:'Hemu village or Jiadengyu'},
+'伊犁':{n:'Ili',r:'Xinjiang',
+ b:'June in Ili means grassland and flowers. The blue of Sayram Lake, the green of Nalati, four seasons along the Duku highway — one route, three landscapes.',
+ h:['Loop around Sayram Lake','Nalati alpine grassland','Duku Highway (open Jun–Oct)','Kalajun grassland','Tekes bagua town'],
+ t:'The Duku highway only opens in summer and autumn — check road status. Big temperature swings; bring layers.',
+ f:'Big-plate chicken, baked samsa, horse sausage, dried yoghurt',
+ s:'Nalati or Tekes guesthouses'},
+'婺源':{n:'Wuyuan',r:'Jiangxi',
+ b:'Rapeseed in March, drying racks in November, and a quiet cluster of Huizhou villages the rest of the year. Come off-season and the white walls and camphor trees are the whole show.',
+ h:['Huangling drying racks and flower terraces','Jiangling rapeseed terraces','Old houses of Sixi and Yancun','Moon Bay','Likeng or Hongguan'],
+ t:'The rapeseed window is only two or three weeks — mid-to-late March is safest. Village rooms vary hugely; check real photos.',
+ f:'Red carp, steamed dishes, qingming dumplings',
+ s:'Huangling or Sixi Yancun'},
+'景德镇':{n:'Jingdezhen',r:'Jiangxi',
+ b:'A city that lives by craft. The weekend market at Taoxichuan, the workshops of Sanbao, the old kilns — two days is enough to throw your first pot badly and enjoy it.',
+ h:['Taoxichuan weekend market','Workshops in Sanbao village','Ancient kiln folk museum','Imperial kiln site','Throw a pot yourself'],
+ t:'The market runs weekends only. Pack ceramics well — shipping is safer than carrying.',
+ f:'Cold rice noodles, alkali cake, clay-pot chicken',
+ s:'Taoxichuan or Sanbao village'},
+'三亚':{n:'Sanya',r:'Hainan',
+ b:'The easiest sea in China. No research needed: find a beach and lie down. Prices go mad around Spring Festival and are reasonable otherwise.',
+ h:['Swim at Yalong Bay','Snorkelling at Wuzhizhou Island','Watch the surfers at Houhai','Buy seafood at the First Market','Nanshan or Tianya Haijiao (optional)'],
+ t:'Prices triple around Spring Festival — avoid it. The UV is savage; stay out of it before 3pm.',
+ f:'Qingbuliang dessert, Wenchang chicken, crab',
+ s:'Yalong Bay (quiet) or Dadonghai (convenient)'},
+'万宁':{n:'Wanning',r:'Hainan',
+ b:'The alternative to Sanya, and the base for Chinese surfers. Riyue Bay is one street of board shops and cafés: good waves in the morning, lying down in the afternoon.',
+ h:['Surfing at Riyue Bay (lessons available)','Shimei Bay coastal road','Dongshan Ridge','Xinglong tropical garden','Dahua Jiao rocks'],
+ t:'Surf season runs October to April. Give it three days if you actually want to learn.',
+ f:"Hou'an noodles, Hele crab, coconut chicken",
+ s:'Riyue Bay or Shimei Bay'},
+'甘南':{n:'Gannan',r:'Gansu',
+ b:"Grassland and monasteries at three thousand metres, and far easier to reach than Tibet. One circuit of Labrang's prayer-wheel corridor takes an hour; mornings in Langmusi bring mist and juniper smoke.",
+ h:['Prayer-wheel corridor at Labrang Monastery','Sangke grassland','Morning mist at Langmusi','Zagana stone city','The first bend of the Yellow River'],
+ t:'Around 3,000 m — do not rush. Ask before photographing inside monasteries; walk the circuit clockwise.',
+ f:'Tibetan dumplings, yoghurt, hand-held lamb',
+ s:'Xiahe or Langmusi'},
+'大同':{n:'Datong',r:'Shanxi',
+ b:'An underrated city of old buildings. The great Buddha at Yungang, the Hanging Monastery pinned to a cliff, the Yingxian wooden pagoda standing for nine hundred years — three national treasures in one day.',
+ h:['Yungang Grottoes (take a guide)','Hanging Monastery','Yingxian wooden pagoda','Huayan and Shanhua temples','Cycle the old city wall'],
+ t:'The Hanging Monastery caps visitors — the first slot of the morning is safest. No flash inside the caves.',
+ f:'Knife-shaved noodles, lamb offal, Hunyuan cold noodles',
+ s:'Inside the old city walls'},
+'宏村':{n:'Hongcun',r:'Anhui',
+ b:'South Lake and Moon Pond turn the whole village into a mirror, and it is best before the tour groups arrive. Xidi and Tachuan can be strung onto the same day.',
+ h:['South Lake at dawn','Moon Pond and Chengzhi Hall','Tachuan autumn colours (November)','Xidi village','Cycle the Yixian back roads'],
+ t:'Day-trippers fill it by mid-morning — staying in the village is the only way to see dawn and night. Register your ticket for multi-day entry.',
+ f:'Stinky mandarin fish, hairy tofu, cured tofu',
+ s:'Old-house guesthouses inside the village (book early)'},
+'黄山':{n:'Huangshan',r:'Anhui',
+ b:'Granite, pine and cloud — the raw material of Chinese landscape painting. Four hours up on foot, twenty minutes by cable car, but the night on the summit is worth the money.',
+ h:['Sunrise from Guangmingding or Shixin Peak','West Sea Grand Canyon','Guest-Greeting Pine and Yuping Tower','Sunset at Paiyun Pavilion','Half a day at Hongcun below'],
+ t:'Summit hotels are expensive and scarce — book two weeks out. In rain and fog you see nothing; check the forecast.',
+ f:'Stinky mandarin fish, Huizhou hairy tofu, tacha cakes',
+ s:'One night on the summit, then Tangkou at the base'},
+'丹巴':{n:'Danba',r:'Sichuan',
+ b:'The watchtowers of Jiaju cascade down the slope, and in autumn the pear and poplar trees turn together. An order of magnitude fewer visitors than Daocheng — and an order of magnitude harder to reach.',
+ h:['A night in Jiaju village','Sunrise at Zhonglu village','Hike to Hulu Lake at Dangling','Marmots at Mosika','The road on to Siguniang Mountain'],
+ t:'Winding mountain roads — bring motion-sickness pills. Village lodging is basic; do not expect hotel standards.',
+ f:'Tibetan hotpot, butter tea, pickled vegetable noodles',
+ s:'Guesthouses inside Jiaju village'},
+'若尔盖':{n:'Zoige',r:'Sichuan',
+ b:'The Yellow River takes its first great bend here, and the grassland runs to the horizon. Huahu Lake is thick with aquatic flowers in July and August, and it is quiet enough to hear the wind.',
+ h:['Sunset at the first bend of the Yellow River','Huahu Lake boardwalk','Langmusi (Sichuan side)','Horse riding at Tangke','Zagana (4 hours away)'],
+ t:'At 3,400 m, do not ride on day one. Four seasons in a day — carry rain gear.',
+ f:'Yak meat, yoghurt, tsampa',
+ s:'Tangke town or Zoige county'},
+'元阳':{n:'Yuanyang',r:'Yunnan',
+ b:'The terraces are a landform the Hani carved over thirteen hundred years. From November to March they are flooded, and at sunrise the whole hillside becomes a mirror.',
+ h:['Sunrise at Duoyishu','Sunset at Laohuzui','Bada terraces','Mushroom houses of Azheke','The Shengcun market'],
+ t:'Sunrise means a 4:30 start — a local driver is more reliable than an alarm. Fog is thick; do not drive the mountain roads at night.',
+ f:'Hani dipped chicken, bamboo rice, red rice',
+ s:'Xinjie town or Duoyishu village'},
+'丙中洛':{n:'Bingzhongluo',r:'Yunnan',
+ b:'A flat shelf at the northern end of the Nujiang gorge, where Nu, Lisu, Tibetan and Catholic coexist. The road hugs the river; the mountains stay overhead.',
+ h:['The first bend of the Nujiang','Tea-horse trail to Wuli village','Qiunatong village','Shimen Pass','Dulongjiang (separate permit)'],
+ t:'Landslides close the road in the rainy season — ask locally before setting out. Some areas need a border permit.',
+ f:'Lacquer-oil chicken, stone-slab pancakes, xiala',
+ s:'Bingzhongluo town'},
+'肇兴侗寨':{n:'Zhaoxing Dong Village',r:'Guizhou',
+ b:'Five drum towers for five clans, and Dong grand song sung underneath them at night. Quieter than Xijiang, and tourism has not yet eaten the daily life.',
+ h:['The five drum towers of Zhaoxing',"Terrace walk to Tang'an",'Dong grand song performance','Basha Miao village (1.5 hours)','Jiache terraces (2 hours)'],
+ t:'A shuttle runs from the high-speed station. Performance times shift with the season — ask on arrival.',
+ f:'Niubie (beef bile soup), pickled fish, oil tea',
+ s:'Guesthouses in the village, riverside is quieter'},
+'荔波':{n:'Libo',r:'Guizhou',
+ b:'The water at Xiaoqikong is an implausible blue-green, pool after pool along the trail. Summer is the time — the water is cold in exactly the right way.',
+ h:['Walk the full Xiaoqikong scenic area','Daqikong natural bridge','Maolan karst forest','Rafting on the Shuilin River','Yaoshan village'],
+ t:'Xiaoqikong is a 20,000-step day — sandals beat hiking boots. Book tickets ahead in peak season.',
+ f:'Sour soup fish, Zhangjiang grilled fish, rice tofu',
+ s:'Libo county or the east gate of Xiaoqikong'},
+'霞浦':{n:'Xiapu',r:'Fujian',
+ b:"China's most photographed mudflats, and a base for photographers. When the tide drops, bamboo poles, boats and light arrange themselves into lines.",
+ h:['Sunrise at Beiqi','Sunset at Xiaohao beach','The S-bend from Dongbi village','Banyan grove at Yangjiaxi','Yushan Island (40 minutes by boat)'],
+ t:'Check the tide table — it shifts daily. A local guide saves half a day of guessing.',
+ f:'Kelp sprouts, razor clams, thick soup',
+ s:'Dongbi village or the county town'},
+'松阳':{n:'Songyang',r:'Zhejiang',
+ b:'Called the last hidden corner of Jiangnan: a hundred-odd intact old villages scattered through the valleys. Yellow earth walls, terraces, cloud seas — and nothing you have to do.',
+ h:['Yellow walls of Yangjiatang','Librairie Avant-Garde in Chenjiabu','Cycle the tea hills of Damushan','Songyang old street','Yunhe terraces (1.5 hours)'],
+ t:'The villages are spread out — self-drive or charter. Weekend guesthouses book up early.',
+ f:'Songyang thin pancakes, salt-baked chicken, herbal tea',
+ s:'Guesthouses in Chenjiabu or Pingtian'},
+'小东江':{n:'Xiaodongjiang',r:'Hunan',
+ b:'On summer mornings the river lifts mist, a fisherman casts his net, and the whole river turns into an ink painting. By seven the mist is gone and it is an ordinary river again.',
+ h:['Morning mist on Xiaodongjiang (5:30–7:00)','Doushuai Island on East Lake','Gaoyiling Danxia','Feitian Mountain','Mangshan (2 hours)'],
+ t:'Mist depends on weather and water temperature — two nights in a row raises your odds. The net-casting is a performance, paid separately.',
+ f:'Dongjiang fish, Linwu duck, rice noodles',
+ s:'By the scenic-area gate or in Zixing town'},
+'碛口':{n:'Qikou',r:'Shanxi',
+ b:'An old river port on the Yellow River, with Qing trading houses still standing on the slope. The cave dwellings of Lijiashan stack up the hillside like time stopped.',
+ h:['Qikou old street','Lijiashan cave dwellings','Xiwan village','Boat on the Yellow River gallery','Black Dragon Temple'],
+ t:'The loess plateau is dry and windy — bring moisturiser and a mask. Village lodging is simple.',
+ f:'Wantuo noodles, Yellow River carp, oat noodles',
+ s:'Guesthouses in Qikou old town'},
+'波浪谷':{n:'Wave Valley',r:'Shaanxi',
+ b:'Red sandstone carved by water and wind into frozen waves. Fewer people than Zhangye Danxia, and the lines are sharper.',
+ h:['Wave Valley scenic area','Yanjiazhai','Tongwan city ruins','Sunset at Longzhou Danxia','Yulin old town'],
+ t:'Walking on the rock face is forbidden. Strong sun — hat and water.',
+ f:'Lamb noodles, potato cakes, fried dough',
+ s:'Jingbian county town'},
+'林芝':{n:'Nyingchi',r:'Tibet',
+ b:'The lowest part of Tibet, where peach blossom fills the Yarlung Tsangpo valley in late March. Snow peaks, forest and river in one frame, and altitude sickness is milder than Lhasa.',
+ h:['Yarlung Tsangpo Grand Canyon','Sunrise on Namcha Barwa','Peach blossom at Songzong (Mar–Apr)','Lulang forest','Basum Lake'],
+ t:'Namcha Barwa hides in cloud most of the time — two nights gives you a chance. Peach season doubles prices.',
+ f:'Stone-pot chicken, Tibetan pork, butter tea',
+ s:'Bayi town or Songzong village'},
+'南澳岛':{n:"Nan'ao Island",r:'Guangdong',
+ b:'A clean island rare in Guangdong, with a coastal road that has mountain on one side and sea on the other. Wind turbines, lighthouses, fishing villages — two days covers it.',
+ h:['Drive the coastal road',"Qing'ao Bay beach",'Sancong Cliff lighthouse','The old garrison office','Seafood at Houzhai'],
+ t:'The bridge jams badly on holidays. Island lodging prices jump in peak season.',
+ f:'Oysters, seaweed, oyster omelette',
+ s:"Qing'ao Bay or Houzhai"},
+'京都':{n:'Kyoto',r:'Japan',
+ b:"A thousand years of capital that turned beauty into a set of rules. Philosopher's Path at dawn, the Kamo River at dusk, Nanzen-ji in the rain — it works when you slow down.",
+ h:['Fushimi Inari at first light','Kiyomizu-dera and Ninenzaka','Arashiyama bamboo and Tenryu-ji','The aqueduct at Nanzen-ji','Graze through Nishiki Market'],
+ t:'Cherry and maple season double prices — book three months out. City buses are packed; metro plus walking is faster.',
+ f:'Yudofu, kaiseki bento, matcha sweets, Nishiki market snacks',
+ s:'Machiya in Gojo or just outside Gion'},
+'东京':{n:'Tokyo',r:'Japan',
+ b:'Too big to have a centre, yet every neighbourhood is its own world. The riverbank at Nakameguro, the vintage shops of Shimokitazawa, Tsukiji at dawn — pick two directions and go deep.',
+ h:['Breakfast at Tsukiji Outer Market','Walk Nakameguro to Daikanyama','teamLab or the Mori Art Museum','Senso-ji and the Sumida River','Vintage shopping in Shimokitazawa'],
+ t:'Day passes do not always pay off — do the maths. Tipping is not a thing here.',
+ f:'Sushi, ramen, tempura, yakitori',
+ s:'Shibuya, Nakameguro or Asakusa'},
+'札幌':{n:'Sapporo',r:'Japan',
+ b:'A city of snow in winter, or flowers and cool air in summer. Otaru and the canal are a day trip south; the flower fields of Furano lie to the east.',
+ h:['Odori Park and the TV Tower','Half a day in Otaru','Seafood bowl at Nijo Market','Onsen at Jozankei','Furano flowers (summer) or ski slopes (winter)'],
+ t:'The February snow festival is the peak — highest prices. Streets ice over; wear grip soles.',
+ f:'Soup curry, Genghis Khan lamb, seafood don, miso ramen',
+ s:'Odori Park or the edge of Susukino'},
+'首尔':{n:'Seoul',r:'South Korea',
+ b:'Palaces and markets by day, cafés and bars by night. Dense enough that the metro reaches nearly everything, and pleasant on foot.',
+ h:['Gyeongbokgung in hanbok (free entry)','Bukchon hanok village','Gwangjang Market','Cafés in Seongsu-dong','Night view from Namsan Tower'],
+ t:'Wearing hanbok gets you into the palace free. Last trains are early and taxis get expensive at night.',
+ f:'Korean barbecue, army stew, fried chicken, ginseng chicken soup',
+ s:'Hongdae or Seongsu-dong'},
+
+'济州岛':{n:'Jeju',r:'South Korea',
+ b:'A volcanic island ringed with black rock and white surf. Small enough to circle in two days by car; rapeseed in April, silver grass in October.',
+ h:['Seongsan Ilchulbong','Short trails on Hallasan','Seaside cafés in Aewol','Seopjikoji','Dongmun Market'],
+ t:'Visa-free but only on direct flights — a Seoul transfer does not count. Buses are sparse; rent a car.',
+ f:'Black pork, seafood hotpot, tangerines, abalone porridge',
+ s:'Seogwipo or the Aewol coast'},
+'曼谷':{n:'Bangkok',r:'Thailand',
+ b:'A city that turns chaos into charm. Hide from the heat in malls and cafés by day, take a boat on the Chao Phraya at dusk, eat at a roadside stall until two.',
+ h:['Grand Palace and Wat Pho','Boat to Wat Arun','Chatuchak weekend market','Massage in a Sukhumvit side street','Chinatown night market'],
+ t:'Songkran in mid-April paralyses the city — avoid those days. Use metered taxis or the apps.',
+ f:'Tom yum, boat noodles, mango sticky rice, street skewers',
+ s:'Sukhumvit or the old town'},
+'清迈':{n:'Chiang Mai',r:'Thailand',
+ b:'A small city filled with cafés and temples. Thirty-odd temples inside the old moat, mountains and villages outside — slow enough that you want to stay longer.',
+ h:['Wat Chedi Luang and Wat Phra Singh','Cafés on Nimman Road','Doi Suthep','Sunday walking street','An ethical elephant sanctuary'],
+ t:'Burning season in March makes the air terrible — avoid it. Agree the fare before getting into a songthaew.',
+ f:'Khao soi, grilled pork neck, mango ice, pour-over coffee',
+ s:'Inside the old city or Nimman'},
+'普吉岛':{n:'Phuket',r:'Thailand',
+ b:'The gateway to the Andaman. The island itself is for lying down; the real water is at Phi Phi and Similan — the latter open only November to April.',
+ h:['Similan Islands day trip (Nov–Apr)','Phi Phi island hopping','Sunset at Kata beach','Sino-Portuguese old town','Chalong Temple'],
+ t:'Monsoon season (May–Oct) brings big seas and cancelled boats. Choose small-group tours over big boats.',
+ f:'Seafood, tom yum, coconut ice cream',
+ s:'Kata or Nai Harn (quieter than Patong)'},
+'新加坡':{n:'Singapore',r:'Singapore',
+ b:'A tropical city that is very well run. Clean, convenient, expensive — three days covers the main sights, and it is a gentle first trip abroad with children.',
+ h:['Gardens by the Bay at night','Chinatown and Little India','Botanic Gardens (free)','Sentosa','Jewel at Changi Airport'],
+ t:'Contactless bank cards work directly on the metro. Air conditioning is fierce — bring a light layer.',
+ f:'Hainanese chicken rice, chilli crab, bak kut teh, kaya toast',
+ s:'Bugis or Chinatown'},
+'巴厘岛':{n:'Bali',r:'Indonesia',
+ b:'A big enough island to hold rice terraces, volcanoes and surf at once. Ubud is terraces and yoga; the south is beaches and bars — completely different moods.',
+ h:['Tegallalang rice terraces','Tirta Empul water temple','Uluwatu sunset and the kecak dance','Seafood at Jimbaran','Sunrise on Mount Batur (pre-dawn start)'],
+ t:'Scooter accidents are common — a chartered car is safer. Sarongs are required at temples and rentable at the gate.',
+ f:'Bebek betutu, babi guling, satay, fresh juice',
+ s:'Half in Ubud, half in Seminyak'},
+'会安':{n:'Hoi An',r:'Vietnam',
+ b:"An old trading port hung with lanterns, the whole street glowing amber after dark. Forty minutes north is Da Nang's beach, and west is My Son — one day covers both.",
+ h:['Old town at night, lanterns everywhere','The market at dawn','Half a day at My Son','Da Nang beach and Son Tra','Get shoes made in two days'],
+ t:'The rainy season runs October to December and the river floods the streets. The old town is car-free at night.',
+ f:'White rose dumplings, cao lau, banh mi, drip coffee',
+ s:'Riverside, just outside the old town'},
+'仙本那':{n:'Semporna',r:'Malaysia',
+ b:'A diving destination. Sipadan below the surface is another world; the town itself is scruffy, but ten minutes by boat and the sea turns to glass.',
+ h:['Diving at Sipadan (permit required)','Water bungalows at Mabul or Kapalai','Tun Sakaran marine park island hopping','Bajau villages','Seafood at the night market'],
+ t:'Sipadan has a daily quota — book through a dive shop well ahead. Town hygiene is basic; bring medicine.',
+ f:'Seafood, tiger prawns, coconut rice',
+ s:'Town guesthouse plus a few nights on an island'},
+'暹粒':{n:'Siem Reap',r:'Cambodia',
+ b:'Angkor is at the edge of town — twenty minutes by bike into the temples. Small circuit, grand circuit, outer circuit, one day each; the rest of the time sit at the old market with a drink.',
+ h:['Sunrise at Angkor Wat','The faces of Bayon','Ta Prohm, held by tree roots','Floating village on Tonle Sap','Old market at night'],
+ t:'The three-day pass is valid on any three days within a week. Temple stairs are steep — long trousers and grippy shoes.',
+ f:'Amok, Khmer red curry, baguettes',
+ s:'Near the old market'},
+'博卡拉':{n:'Pokhara',r:'Nepal',
+ b:'The trekking gateway on the southern slope of the Himalaya. Row a boat on Phewa Lake with Machhapuchhre overhead, then walk into the mountains for a few days.',
+ h:['Row a boat on Phewa Lake','Sunrise from Sarangkot','Annapurna Base Camp trek (8–10 days)','World Peace Pagoda','Paragliding'],
+ t:'Trekking needs TIMS and ACAP permits, arranged in Pokhara. Light aircraft are often delayed — keep a spare day.',
+ f:'Dal bhat, momos, milk tea',
+ s:'Lakeside'},
+'伊斯坦布尔':{n:'Istanbul',r:'Türkiye',
+ b:'A city across two continents, with mosques, churches, bazaars and ferries packed around the Golden Horn. Cistern in the morning, a sunset ferry in the evening.',
+ h:['Hagia Sophia and the Blue Mosque','Topkapi Palace','Grand Bazaar and the spice market','Bosphorus ferry','Galata Tower over the old city'],
+ t:'Shoes off and headscarves in mosques. Start haggling at sixty percent.',
+ f:'Kebab, fish sandwiches, Turkish delight, tea',
+ s:'Sultanahmet or Galata'},
+'里斯本':{n:'Lisbon',r:'Portugal',
+ b:'A seven-hill old city where trams groan up the slopes. Cheap wine, beautiful light, tiles everywhere — a city built for walking slowly.',
+ h:['Tram 28 through Alfama','Belem Tower and the Jeronimos Monastery','Queue for the original pastéis','LX Factory market','A day trip to Sintra'],
+ t:'Lots of hills — wear proper shoes. Pickpockets work the trams and metro; wear your bag in front.',
+ f:'Pastéis de nata, grilled sardines, salt cod, vinho verde',
+ s:'Alfama or Principe Real'},
+'雷克雅未克':{n:'Reykjavik',r:'Iceland',
+ b:'Volcanoes, glaciers, waterfalls and black beaches on one island. Midnight sun in summer, aurora in winter — the price is weather that changes four times a day.',
+ h:['Golden Circle (geysers, Gullfoss, Thingvellir)','South coast waterfalls and black sand','Jokulsarlon glacier lagoon','Blue Lagoon or Sky Lagoon','Aurora hunting (Sep–Mar)'],
+ t:'Rent a car with gravel and sand insurance. Check road.is daily — conditions turn fast.',
+ f:'Lamb soup, hot dogs, seafood, rye ice cream',
+ s:'Downtown plus a guesthouse on the south coast'},
+'皇后镇':{n:'Queenstown',r:'New Zealand',
+ b:'Snow peaks around a lake around a town — step outside and it is all scenery. Ski in winter, hike in summer; a full loop of the South Island takes ten days.',
+ h:['Skyline gondola','Glenorchy (Lord of the Rings country)','Milford Sound day trip','Arrowtown in autumn','Lake Wanaka'],
+ t:'Left-hand driving and mountain roads — do not overdo the first day. Check conditions before Milford Sound.',
+ f:'Burgers, lamb, green-lipped mussels, ice cream',
+ s:'By the lake or in Arrowtown'},
+'因特拉肯':{n:'Interlaken',r:'Switzerland',
+ b:'A town between two lakes, with the Jungfrau overhead. Trains and cable cars go to the summits — the classic Swiss view is one you see from a train.',
+ h:['Jungfraujoch or Schilthorn','First cliff walk at Grindelwald','Lauterbrunnen waterfalls','Boat on Lake Thun','Paragliding over Interlaken'],
+ t:'A Swiss Travel Pass pays off after three or four long journeys. Supermarket food halves the cost.',
+ f:'Cheese fondue, rosti, chocolate',
+ s:'Interlaken or Grindelwald'},
+'巴黎':{n:'Paris',r:'France',
+ b:'Overrated and still worth it once. You will not finish the museums, so pick two; spend the rest walking the Seine and watching people.',
+ h:['Louvre (pick one wing)','Musee d Orsay','Eiffel Tower and the Champ de Mars','Montmartre','Bouquinistes along the Seine'],
+ t:'Most museums close one day a week — check first. Pickpockets work the metro; keep your phone out of outer pockets.',
+ f:'Croissants, steak frites, macarons',
+ s:'Le Marais or the Latin Quarter'},
+'巴塞罗那':{n:'Barcelona',r:'Spain',
+ b:'Gaudi turned a city into an experiment in curves. Stand inside the Sagrada Familia and look up for a long time; the Gothic Quarter has a different flavour at night.',
+ h:['Sagrada Familia (book ahead, sunset slot)','Casa Batllo and La Pedrera','Park Guell','La Boqueria market','Barceloneta beach'],
+ t:'Pickpocketing is the worst in Europe — bag in front. Many shops close for siesta; do not hunt for lunch at 3pm.',
+ f:'Paella, jamon, tapas, sangria',
+ s:'Gracia or the Gothic Quarter'},
+'金泽':{n:'Kanazawa',r:'Japan',
+ b:'An old castle town the crowds have not swallowed. Kenrokuen, the Higashi Chaya district and the 21st Century Museum all sit within walking distance, and gold leaf and seafood are cheap.',
+ h:['Kenrokuen garden','Higashi Chaya district','21st Century Museum','Omicho market for seafood','Shirakawa-go day trip (1.5 hours by bus)'],
+ t:'Heavy snow in winter; the garden snow ropes in Jan–Feb are famous. Buses are infrequent — check timetables.',
+ f:'Gold leaf ice cream, seafood don, Kaga cuisine',
+ s:'Kanazawa Station or Katamachi'},
+'直岛':{n:'Naoshima',r:'Japan',
+ b:"An island that lives on art. Kusama's pumpkin, the Chichu Art Museum, the heartbeat archive on Teshima — the ferry timetable decides your day.",
+ h:["Chichu Art Museum (book ahead)","Kusama's yellow pumpkin",'Teshima Art Museum','Art House Project','Ritsurin Garden in Takamatsu'],
+ t:'Chichu requires an online booking. Most museums close Mondays.',
+ f:'Sanuki udon, seafood, lemon sweets',
+ s:'Takamatsu (day trips) or a Naoshima guesthouse'},
+'拜县':{n:'Pai',r:'Thailand',
+ b:'A valley town where the cafés, hot springs and night market are all small. Good for staying still, bad for sightseeing sprints.',
+ h:['Pai Canyon at sunset','Yun Lai viewpoint','Hot springs','Walking street night market','Ride to the Second World War bridge'],
+ t:'762 curves on the road in — take motion-sickness pills. An international driving permit is required for scooters.',
+ f:'Khao soi, mango sticky rice, pour-over coffee',
+ s:'A cabin just outside town'},
+'大叻':{n:'Da Lat',r:'Vietnam',
+ b:'A French hill station with cold mornings and pine trees. Lakes, the Crazy House, and a climate that does not feel like Vietnam at all.',
+ h:['Crazy House','Xuan Huong Lake','Ride the old railway','Datanla waterfall','Soy milk at the night market'],
+ t:'Ten degrees at night — bring long sleeves. The town is hilly; taxis are cheap, just take them.',
+ f:'Vietnamese hotpot, avocado ice cream, drip coffee',
+ s:'Around Xuan Huong Lake'},
+'日惹':{n:'Yogyakarta',r:'Indonesia',
+ b:'Borobudur and Prambanan, two World Heritage sites within half an hour. Climb before dawn and the cloud sea rolls between the volcanoes.',
+ h:['Sunrise at Borobudur','Sunset at Prambanan','Merapi volcano by jeep','The Sultan palace','Malioboro street'],
+ t:'Borobudur sunrise is a separate, limited ticket. Dry season (May–Sep) gives the clearest views.',
+ f:'Nasi goreng, gado-gado, kopi luwak',
+ s:'Near Malioboro street'},
+'怡保':{n:'Ipoh',r:'Malaysia',
+ b:'An old town overshadowed by Kuala Lumpur. Arcades, murals, white coffee, and a Moorish railway station. A good two-day stop on the way to Penang.',
+ h:['Concubine Lane and the old town',"Kellie's Castle",'Kek Lok Tong cave temple','Ipoh railway station','Old white coffee shops'],
+ t:'Afternoon thunderstorms are routine — carry an umbrella. The old town is walkable.',
+ f:'Bean sprout chicken, white coffee, salt-baked chicken',
+ s:'Near the old town'},
+'爱妮岛':{n:'El Nido',r:'Philippines',
+ b:"The archipelago at the northern tip of Palawan, where island hopping is the only real business. Lagoons, karst, white sand, water clear enough to see the boat's shadow.",
+ h:['Island hopping tours A/B/C/D','The Big Lagoon','Secret Beach','Nacpan Beach','Diving the wrecks'],
+ t:'An environmental fee is charged on arrival. Seas are rough June to October and many tours stop.',
+ f:'Grilled fish, mango shake, coconut',
+ s:'El Nido town'},
+'加勒':{n:'Galle',r:'Sri Lanka',
+ b:'A Dutch fort on the Indian Ocean, with ramparts you can walk at sunset. East is a string of beaches, north is the tea-country train.',
+ h:['Sunset on the fort walls','The coastal train from Colombo','Unawatuna beach','Whale watching at Mirissa (Nov–Apr)','Kandy Temple of the Tooth'],
+ t:'Second class on the train is more atmospheric but crowded. Agree tuk-tuk fares first.',
+ f:'Crab curry, hoppers, Ceylon tea',
+ s:'Inside the fort or Unawatuna'},
+'第比利斯':{n:'Tbilisi',r:'Georgia',
+ b:'An old Caucasian city where sulphur baths, wooden balconies and churches sit between Orthodox and Soviet architecture. Cheap, good wine, slow people.',
+ h:['Sulphur baths in the old town','Narikala fortress at night','Holy Trinity Cathedral','Dry Bridge flea market','Kazbegi day trip (Georgian Military Road)'],
+ t:'Wine is cheap but not weak. Mountain roads are rough — charter a car rather than self-drive.',
+ f:'Khinkali, khachapuri, Georgian wine',
+ s:'Old town or Rustaveli Avenue'},
+'波尔图':{n:'Porto',r:'Portugal',
+ b:'Smaller, older and cheaper than Lisbon. Port cellars line the Douro, and the Luis I bridge carries people on top and traffic underneath.',
+ h:['Luis I Bridge','Ribeira waterfront','Port cellar tasting','Livraria Lello','Douro Valley by train'],
+ t:'Livraria Lello needs a booking and is crowded. Do not drive after the cellar tastings.',
+ f:'Francesinha, grilled sardines, port wine',
+ s:'Ribeira or Avenida dos Aliados'},
+'杜布罗夫尼克':{n:'Dubrovnik',r:'Croatia',
+ b:'The whole old town is stone inside a ring of walls, red roofs against the Adriatic. When the cruise ships dock in summer it is shoulder to shoulder; May and September are the ones.',
+ h:['Walk the full city walls','Stradun','Cable car for the panorama','Lokrum island','Split day trip (3 hours)'],
+ t:'Check cruise schedules in July and August and go the other way. The walls need a separate ticket.',
+ f:'Black risotto, oysters, Dalmatian red',
+ s:'Inside the walls (expensive) or Lapad'}
+
+
+};
+
+DESTS.forEach(d => { if(EN[d.name]) d.en = EN[d.name]; });
+
 /* 目的地可落地的门户：air=机场（c 为 IATA 代码），rail=高铁/动车站
    只收录真正能当入口用的，普速小站不算，避免给出不成立的高铁方案 */
 const PORTS = {
@@ -1054,6 +3893,166 @@ const PORTS = {
 };
 DESTS.forEach(d => { d.ports = PORTS[d.name] || []; });
 
+/* 门户的英文显示名（只用于展示，内部仍用中文名做键） */
+const PORT_EN = {
+'万宁站':'Wanning Station',
+'三亚凤凰机场':'Sanya Phoenix Airport',
+'三亚站':'Sanya Station',
+'上海虹桥机场':'Shanghai Hongqiao Airport',
+'上海虹桥站':'Shanghai Hongqiao Station',
+'丽江三义机场':'Lijiang Sanyi Airport',
+'丽江站':'Lijiang Station',
+'乌鲁木齐站':'Urumqi Station',
+'仁川机场':'Incheon Airport',
+'从江站':'Congjiang Station',
+'伊宁机场':'Yining Airport',
+'伊宁站':'Yining Station',
+'伊斯坦布尔机场':'Istanbul Airport',
+'公主港机场':'Puerto Princesa Airport',
+'兰州中川机场':'Lanzhou Zhongchuan Airport',
+'兰州站':'Lanzhou Station',
+'凯夫拉维克机场':'Keflavik Airport',
+'加德满都机场':'Kathmandu Airport',
+'北京南站':'Beijing South Station',
+'北海福成机场':'Beihai Fucheng Airport',
+'南京南站':'Nanjing South Station',
+'南京禄口机场':'Nanjing Lukou Airport',
+'博卡拉机场':'Pokhara Airport',
+'厦门北站':'Xiamen North Station',
+'厦门高崎机场':'Xiamen Gaoqi Airport',
+'双流机场':'Shuangliu Airport',
+'合肥南站':'Hefei South Station',
+'吉隆坡机场':'Kuala Lumpur Airport',
+'吕梁站':'Lvliang Station',
+'咸阳机场':'Xianyang Airport',
+'哈尔滨太平机场':'Harbin Taiping Airport',
+'哈尔滨西站':'Harbin West Station',
+'喀纳斯机场':'Kanas Airport',
+'地窝堡机场':'Diwopu Airport',
+'大兴机场':'Daxing Airport',
+'大叻莲姜机场':'Da Lat Lien Khuong Airport',
+'大同云冈机场':'Datong Yungang Airport',
+'大同南站':'Datong South Station',
+'大理机场':'Dali Airport',
+'大理站':'Dali Station',
+'天府机场':'Tianfu Airport',
+'天河机场':'Tianhe Airport',
+'天津站':'Tianjin Station',
+'太原武宿机场':'Taiyuan Wusu Airport',
+'太平机场':'Taiping Airport',
+'威海大水泊机场':'Weihai Dashuibo Airport',
+'威海站':'Weihai Station',
+'婺源站':'Wuyuan Station',
+"宝安机场":"Bao'an Airport",
+'小松机场':'Komatsu Airport',
+'岘港机场':'Da Nang Airport',
+'巴塞罗那机场':'Barcelona Airport',
+'平潭站':'Pingtan Station',
+'广州南站':'Guangzhou South Station',
+'廊曼机场':'Don Mueang Airport',
+'张掖甘州机场':'Zhangye Ganzhou Airport',
+'张掖西站':'Zhangye West Station',
+'德清站':'Deqing Station',
+'成田机场':'Narita Airport',
+'成都东站':'Chengdu East Station',
+'成都双流机场':'Chengdu Shuangliu Airport',
+'成都天府机场':'Chengdu Tianfu Airport',
+'戴高乐机场':'Charles de Gaulle Airport',
+'拉萨贡嘎机场':'Lhasa Gonggar Airport',
+'敦煌莫高机场':'Dunhuang Mogao Airport',
+'斗湖机场':'Tawau Airport',
+'新千岁机场':'New Chitose Airport',
+'新桥机场':'Xinqiao Airport',
+'新郑机场':'Xinzheng Airport',
+'日惹机场':'Yogyakarta Airport',
+'昆明南站':'Kunming South Station',
+'昆明长水机场':'Kunming Changshui Airport',
+'普吉机场':'Phuket Airport',
+'景德镇北站':'Jingdezhen North Station',
+'景德镇罗家机场':'Jingdezhen Luojia Airport',
+'暹粒机场':'Siem Reap Airport',
+'杜布罗夫尼克机场':'Dubrovnik Airport',
+'杭州东站':'Hangzhou East Station',
+'杭州萧山机场':'Hangzhou Xiaoshan Airport',
+'松阳站':'Songyang Station',
+'林芝米林机场':'Nyingchi Mainling Airport',
+'桂林两江机场':'Guilin Liangjiang Airport',
+'桃仙机场':'Taoxian Airport',
+'榆林榆阳机场':'Yulin Yuyang Airport',
+'樟宜机场':'Changi Airport',
+'武汉站':'Wuhan Station',
+'汕头潮汕机场':'Shantou Chaoshan Airport',
+'汕头站':'Shantou Station',
+'江北机场':'Jiangbei Airport',
+'沈阳北站':'Shenyang North Station',
+'泉州晋江机场':'Quanzhou Jinjiang Airport',
+'泉州站':'Quanzhou Station',
+'波尔图机场':'Porto Airport',
+'济南西站':'Jinan West Station',
+'济州机场':'Jeju Airport',
+'浦东机场':'Pudong Airport',
+'海口美兰机场':'Haikou Meilan Airport',
+'海拉尔东山机场':'Hailar Dongshan Airport',
+'海拉尔站':'Hailar Station',
+'深圳北站':'Shenzhen North Station',
+'清迈机场':'Chiang Mai Airport',
+'滨海机场':'Binhai Airport',
+'登巴萨机场':'Denpasar Airport',
+'白云机场':'Baiyun Airport',
+'皇后镇机场':'Queenstown Airport',
+'禄口机场':'Lukou Airport',
+'福州站':'Fuzhou Station',
+'福州长乐机场':'Fuzhou Changle Airport',
+'科伦坡机场':'Colombo Airport',
+'稻城亚丁机场':'Daocheng Yading Airport',
+'第比利斯机场':'Tbilisi Airport',
+'素万那普机场':'Suvarnabhumi Airport',
+'羽田机场':'Haneda Airport',
+'胶东机场':'Jiaodong Airport',
+'腾冲驼峰机场':'Tengchong Tuofeng Airport',
+'舟山普陀山机场':'Zhoushan Putuoshan Airport',
+'苏州站':'Suzhou Station',
+'苏黎世机场':'Zurich Airport',
+'荔波站':'Libo Station',
+'萧山机场':'Xiaoshan Airport',
+'虹桥机场':'Hongqiao Airport',
+'西双版纳嘎洒机场':'Xishuangbanna Gasa Airport',
+'西双版纳站':'Xishuangbanna Station',
+'西宁曹家堡机场':'Xining Caojiabao Airport',
+'西宁站':'Xining Station',
+"西安北站":"Xi'an North Station",
+"西安咸阳机场":"Xi'an Xianyang Airport",
+'贵阳龙洞堡机场':'Guiyang Longdongbao Airport',
+'迪庆香格里拉机场':'Diqing Shangri-La Airport',
+'遥墙机场':'Yaoqiang Airport',
+'郑州东站':'Zhengzhou East Station',
+'郴州西站':'Chenzhou West Station',
+'里斯本机场':'Lisbon Airport',
+'重庆江北机场':'Chongqing Jiangbei Airport',
+'重庆西站':'Chongqing West Station',
+'金浦机场':'Gimpo Airport',
+'长乐机场':'Changle Airport',
+'长水机场':'Changshui Airport',
+'长沙南站':'Changsha South Station',
+'长沙黄花机场':'Changsha Huanghua Airport',
+'长白山机场':'Changbai Mountain Airport',
+'长白山站':'Changbai Mountain Station',
+'阳朔站':'Yangshuo Station',
+'阿尔山伊尔施机场':'Arxan Yiershi Airport',
+'霞浦站':'Xiapu Station',
+'青岛北站':'Qingdao North Station',
+'青岛胶东机场':'Qingdao Jiaodong Airport',
+'靖边站':'Jingbian Station',
+'首都机场':'Capital Airport',
+'香格里拉站':'Shangri-La Station',
+'高崎机场':'Gaoqi Airport',
+'高松机场':'Takamatsu Airport',
+'黄山北站':'Huangshan North Station',
+'黄山屯溪机场':'Huangshan Tunxi Airport',
+'黄花机场':'Huanghua Airport',
+'关西国际机场':'Kansai International Airport'
+};
+
 /* 热度分层：默认热门，列出的小众
    热门 = 中文攻略铺满、节假日人挤人；小众 = 需要专门了解、游客密度明显低 */
 const HIDDEN = [
@@ -1105,14 +4104,280 @@ const store = (()=>{
   };
 })();
 
+/* ---------------- 语言层 ---------------- */
+let lang = 'zh';
+
+const EN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const EN_DIRS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const EN_TAGS = {'自然':'Nature','古城':'Old town','海岛':'Island','雪山':'Snow peaks','美食':'Food','文艺':'Artsy','温泉':'Hot springs','徒步':'Hiking','历史':'History','亲子':'Family'};
+const EN_LEVEL = {'经济':'Frugal','舒适':'Balanced','品质':'Comfort first'};
+const EN_LEAVE = {'年假':'annual leave','调休':'a comp day','法定节假日':'a public holiday'};
+const EN_HOLIDAY = {'元旦':'New Year','春节':'Spring Festival','清明':'Qingming','劳动节':'Labour Day','端午':'Dragon Boat','中秋':'Mid-Autumn','国庆':'National Day'};
+const MODE_EN = {'飞机':'plane','高铁/动车':'high-speed rail'};
+const VISA_EN = {
+'免签（30 天，入境前填电子入境卡）':'Visa-free 30 days; fill in the electronic arrival card before you fly',
+'免签（中国公民免签停留 30 天）':'Visa-free 30 days for Chinese passport holders',
+'免签（中国公民免签停留 30 天，以最新政策为准）':'Visa-free 30 days (check the latest policy)',
+'免签（中马互免，政策以最新为准）':'Mutual visa exemption — check the latest policy',
+'免签（济州岛免签入境，须直飞济州）':'Visa-free entry to Jeju, but only on direct flights',
+'电子签（ETA，出发前在线申请）':'ETA required, apply online before departure',
+'落地签（亦可提前办电子签）':'Visa on arrival, or e-visa in advance',
+'落地签（印尼，可提前办电子落地签）':'Visa on arrival, or e-VOA in advance',
+'落地签（可提前办电子落地签，停留 30 天）':'Visa on arrival, or e-VOA in advance, 30 days',
+'落地签（尼泊尔对中国公民免费落地签，需在线填表）':'Free visa on arrival for Chinese passports; fill the form online first',
+'需签证（土耳其电子签，持有效申根/美签可在线申请）':'E-visa for Türkiye; valid Schengen or US visa holders can apply online',
+'需签证（持有效申根/美签等可免签，以最新为准）':'Visa required, though a valid Schengen or US visa may exempt you — check',
+'需签证（新西兰访客签，建议提前 1 个月）':'New Zealand visitor visa; apply a month ahead',
+'需签证（日本个人旅游签）':'Japan tourist visa required',
+'需签证（日本个人旅游签，建议提前 1 个月办理）':'Japan tourist visa; apply a month ahead',
+'需签证（申根签证）':'Schengen visa required',
+'需签证（菲律宾，持有效美签等可有条件免签，以最新为准）':'Philippines visa required; some US visas grant conditional entry — check',
+'需签证（越南电子签）':'Vietnam e-visa required',
+'需签证（越南电子签，约 3–5 个工作日出）':'Vietnam e-visa, allow 3–5 working days',
+'需签证（韩国个人旅游签，济州岛除外）':'Korea tourist visa required (Jeju excepted)',
+'需签证（马来西亚电子签/免签政策以最新为准）':'Malaysia e-visa, or check the current exemption policy'
+};
+
+const GATEWAY_EN = {
+'大理':'30 min from the airport to the old town','丽江':'40 min to the old town','香格里拉':'15 min to town',
+'西双版纳':'20 min to town','腾冲':'25 min to Heshun','阳朔':'1.5 h from Guilin airport',
+'涠洲岛':'70 min by ferry from Beihai port','厦门':'20 min to the old town','泉州':'30 min to West Street',
+'平潭':'1.5 h from Fuzhou airport','杭州':'40 min from the airport','莫干山':'1.5 h drive from Hangzhou',
+'东极岛':'2 h by boat from Shenjiamen','苏州':'25 min by train from Shanghai Hongqiao','南京':'50 min from the airport',
+'青岛':'1 h from Jiaodong airport','威海':'40 min from the airport','长白山':'30 min to Erdaobaihe',
+'哈尔滨':'40 min to Central Street','阿尔山':'25 min to town','呼伦贝尔':'20 min to Hailar',
+'敦煌':'20 min to town','张掖':'30 min to the centre','青海湖':'2.5 h drive from Xining',
+'稻城亚丁':'1.5 h to the scenic area','成都':'40 min by metro to the centre','重庆':'40 min by metro to the centre',
+'西安':'50 min from the airport','拉萨':'1 h from Gonggar airport','喀纳斯':'1 h to the park gate',
+'伊犁':'20 min to Yining','婺源':'the station is 20 min from the villages','景德镇':'20 min to Taoxichuan',
+'三亚':'20 min to the bays','万宁':'1.5 h from Haikou airport','甘南':'4 h drive from Lanzhou to Xiahe',
+'大同':'30 min to the old town','宏村':'1 h from Huangshan North station','黄山':'40 min to the cable car',
+'丹巴':'7 h drive from Chengdu','若尔盖':'8 h drive from Chengdu, or 2 h from Hongyuan airport',
+'元阳':'6 h drive from Kunming','丙中洛':'7 h drive from Dali','肇兴侗寨':'20 min from Congjiang station',
+'荔波':'20 min from Libo station','霞浦':'20 min from the station','松阳':'15 min from the station',
+'小东江':'50 min from Chenzhou West','碛口':'3.5 h drive from Taiyuan','波浪谷':'2 h from Yulin airport',
+'林芝':'1 h from the airport','南澳岛':'1.5 h from Shantou, over the bridge',
+'京都':'75 min by train from Kansai airport','东京':'60 min by train from Narita or 30 min from Haneda',
+'札幌':'40 min by train from New Chitose','首尔':'45 min by train from Incheon, 25 min from Gimpo',
+'济州岛':'visa-free entry only on direct flights','曼谷':'30 min by airport rail from Suvarnabhumi, 40 min by taxi from Don Mueang',
+'清迈':'15 min to the old city','普吉岛':'30–60 min to the beaches','新加坡':'30 min by metro from Changi',
+'巴厘岛':'1.5 h to Ubud, 40 min to Seminyak','会安':'45 min from Da Nang airport','仙本那':'1.5 h drive from Tawau',
+'暹粒':'20 min to town','博卡拉':'25 min by plane or 7 h by road from Kathmandu',
+'伊斯坦布尔':'40 min by metro','里斯本':'25 min by metro','雷克雅未克':'45 min by bus from Keflavik',
+'皇后镇':'15 min to town','因特拉肯':'2–3 h by train from Zurich','巴黎':'35 min by RER',
+'巴塞罗那':'35 min by bus','金泽':'40 min by bus from Komatsu','直岛':'1 h by ferry from Takamatsu',
+'拜县':'3 h drive from Chiang Mai','大叻':'40 min from Lien Khuong','日惹':'40 min to the centre',
+'怡保':'2.5 h by train from Kuala Lumpur','爱妮岛':'5 h drive from Puerto Princesa',
+'加勒':'2 h by coastal train from Colombo','第比利斯':'30 min by metro','波尔图':'30 min by metro',
+'杜布罗夫尼克':'30 min to the old town'
+};
+
+/* 英文模式下取接驳说明 */
+function legEN(dest){
+  return GATEWAY_EN[dest.name] || 'transfer to town by local transport';
+}
+
+const portLabel   = n => lang === 'en' ? (PORT_EN[n] || n) : n;
+const holidayLabel= n => lang === 'en' ? (EN_HOLIDAY[n] || n) : n;
+const tagLabel    = t => lang === 'en' ? (EN_TAGS[t] || t) : t;
+const levelLabel  = l => lang === 'en' ? (EN_LEVEL[l] || l) : l;
+const leaveLabel  = l => lang === 'en' ? (EN_LEAVE[l] || l) : l;
+const modeLabelOf = m => lang === 'en' ? (MODE_EN[m] || m) : m;
+const visaLabel   = v => lang === 'en' ? (VISA_EN[v] || v) : v;
+const NOTE_TXT = {
+  long:['长途，通常一程中转','long haul, usually one stop'],
+  direct:['直飞为主','mostly direct'],
+  railDirect:['有直达或一次换乘','direct or one change'],
+  mayTransfer:['可能需要中转','may need a transfer'],
+  mostlyDirect:['多为直飞','mostly direct'],
+  shortHop:['短途，班次密集','short hop, frequent departures']
+};
+const noteLabel = k => { const n = NOTE_TXT[k]; return n ? n[lang === 'en' ? 1 : 0] : ''; };
+
+/* 按当前语言取目的地内容 */
+function view(d){
+  if(lang === 'en' && d.en){
+    return {name:d.en.n, region:d.en.r, blurb:d.en.b, highlights:d.en.h, tip:d.en.t, food:d.en.f, stay:d.en.s};
+  }
+  return {name:d.name, region:d.region, blurb:d.blurb, highlights:d.highlights, tip:d.tip, food:d.food, stay:d.stay};
+}
+
+const STR = {
+  zh: {
+    days: n => `${n} 天`, chip: n => `${n} 天`,
+    dateRange: (a,b) => `${a} – ${b}`,
+    secWhy:'为什么是这里', secRoute:'怎么去', secDay:'天怎么过', secBudget:'大概要花多少', secNotes:'落地要知道的',
+    secDayFull: n => `${n} 天怎么过`, secDayFullNoN: '逐日安排',
+    kicker:'你的盲盒目的地',
+    tierHot:'热门', tierHidden:'小众',
+    tierHotLine:'热门目的地：交通住宿成熟，说走就走；代价是节假日人挤人，价格也跟着涨。',
+    tierHiddenLine:'小众目的地：游客密度明显低，代价是班次少、住宿选择有限，车和房要提前定死。',
+    metaDates:'假期', metaFrom:'出发', metaPer:'人均', metaScore:'匹配度',
+    scoreTitle:'匹配度由季节、天数、偏好、花销、抵达五项加权得出',
+    rSeason:'季节', rDays:'天数', rTheme:'偏好', rBudget:'花销', rLeave:'假期', rAccess:'抵达',
+    seasonIn:(m,ms)=>`${m} 月正落在它的最佳季（${ms}），天气和景色都在状态上`,
+    seasonOff: ms=>`最佳季是 ${ms}，你去的时候算淡季——人少、价低，天气得碰一点运气`,
+    daysFit:(d,mi,ma)=>`${d} 天正好落在它的常规节奏里（${mi}–${ma} 天），不用赶`,
+    daysShort:(d,mi)=>`${d} 天比常规少一些，得砍掉一半想去的地方，只保一两片区域`,
+    daysLong:(d,mi,ma)=>`${d} 天比它的常规（${mi}–${ma} 天）宽不少，建议把它当据点，往周边辐射，别死守一座城`,
+    daysSlight:(d)=>`${d} 天比常规略多，正好可以留一两天什么都不干`,
+    themeHit: ts=>`对上了你选中的「${ts}」，这是它最擅长的部分`,
+    themeMiss:()=>'不是你勾的主题，但换个口味有时候更值',
+    themeNone:()=>'你没设偏好，那它就是纯随机掉出来的',
+    budgetLine:(lv,daily,total)=>`按「${lv}」档估，人均每天约 ${daily}，整趟 ${total}`,
+    leavePeak:(name,s,e)=>`${name}（${s}–${e}）是全民放假的窗口，不用请假，但人多价高`,
+    leaveMismatch:()=>'选的是法定节假日，但这几天不在 2027 年任何一段假期里，实际要额外请假',
+    leaveQuiet:(lv,d)=>`${lv} ${d} 天，避开法定假期出行，人流和价格都更友好`,
+    access:(hub,km,mode,h)=>`从${hub}过去 ${km} 公里，${mode} ${h}`,
+    accessPort:(hub,km,mode,h,p)=>`从${hub}过去 ${km} 公里，${mode} ${h}，落 ${p}`,
+    from:'出发', land:'落地', leg:'接驳', fare:'往返', alt:'备选', care:'注意', stay:'住哪', landAt:'落地在',
+    fareVal:(p,note,noLeg)=>`约 ${p}／人（${note}${noLeg?'，不含接驳段':''}）`,
+    altVal:(m,h,p)=>`${m} ${h}，约 ${p}／人`,
+    careVal: hub=>`你选的是车站出发，到 ${hub} 后还要市内交通去机场，预留 60–90 分钟`,
+    coord:(dir,km)=>`${dir}方向 · 直线距离 ${km} 公里`,
+    passport:' · 需护照',
+    bTransport:'往返交通（人均）', bStay:'住宿', bFood:'餐饮', bLocal:'当地交通与门票', bBuffer:'机动 / 杂费',
+    bExtraAbroad:'保险 / 签证 / 杂项', bExtraDom:'保险 / 杂项',
+    bTotal:(lv)=>`人均合计 · ${lv}档`,
+    peakHint:(name,pct)=>`已含${name}溢价上浮 ${pct}%：机票与住宿按旺季价估算，不是实时报价。`,
+    nPeak:(name,s,e,pct)=>`${name}（${s}–${e}）期间出行：机票和住宿按上浮 ${pct}% 估算，提前一个月订能省一大截。`,
+    nMakeup: ds=>`注意：${ds} 是调休上班日，实际不休息，别把它们算进假期。`,
+    nLeaveMiss:()=>'你选的是法定节假日，但这几天不在 2027 年任何一段法定假期内，属于额外请假。',
+    nVisa: v=>`签证/入境：${v}。护照有效期留足 6 个月以上，返程机票和住宿订单提前存离线。`,
+    nMoney: a=>`汇率与支付：${a}`,
+    nMoneyA:'提前换少量现金，主要靠卡和移动支付，小摊多半只收现金',
+    nMoneyD:'全程移动支付就够，偏远地区备 200 元现金',
+    nTight:(mi,d,area)=>`时间偏紧：${mi} 天是舒服的下限，你只有 ${d} 天，建议只玩 ${area} 一带，别跨区。`,
+    nLoose:()=>'时间宽裕：可以把其中一天完全空出来，或者加一个周边一日往返。',
+    nDisclaimer:'以上班次、票价、开放时间均为按距离与季节估算的参考值，出发前请再核实一次。',
+    again:'再摇一个', fav:'☆ 收着', favOn:'★ 已收着', copy:'复制行程', print:'打印 / 存 PDF',
+    poolNote:(n,f)=>`从 ${n} 个${f}候选里抽中 · 按匹配度加权，不是纯随机`,
+    tSaved:'收好了', tSavedMem:'收好了（本页面刷新后会清空）', tUnsaved:'已从收藏里去掉',
+    tCopied:'行程已复制，可以直接粘给同行的人', tCopyFail:'复制失败，手动选一下文字吧',
+    tNoDate:'先选个出发日期', tNoMatch:'这个条件下没匹配到地方，把天数或主题放宽一点',
+    tMotion:'摇一摇已打开', tMotionDenied:'没拿到动作权限，可以直接点按钮', tMotionNo:'这台设备不支持动作感应，点按钮吧',
+    favsTitle:'收着的', rollInit:'还什么都没摇。先确认上面的假期，再动手。',
+    // 行程
+    arrive:'抵达，先把速度降下来', dayN:n=>`Day ${n}`, dayDeep:'往深处走一点', dayBlank:'blank day 留白',
+    dayEnd:'收尾，返程', dayTrip:n=>`一日往返 · ${n}`,
+    sOnWay:'在路上', sSettle:'安顿', sEve:'傍晚', sEat:'吃', sAm:'上午', sPm:'下午', sNight:'晚上', sWarn:'提醒',
+    arriveLine:(a,b,m,h,tr)=>`${a} → ${b}，${m}约 ${h}${tr?'（含中转）':''}`,
+    arriveLine1:(a,b,m,h,tr)=>`${a} → ${b}，${m}约 ${h}${tr?'（含中转）':''}。赶第一班，别安排托运。`,
+    settleIn: s=>`住 ${s}。行李放下，鞋换了，别急。`,
+    anchorFallback:'住处附近随便走走',
+    anchorAfter: x=>`${x}——用它当落地后的第一个锚点。`,
+    pmFallback:'在城里挑一条街走到底',
+    pmAfter: x=>`${x}；留一小时坐下来吃点东西。`,
+    goFallback:'直奔最想去的那一处',
+    goAfter: x=>`${x}，趁人少。`,
+    oneDayEnd:(p,f)=>`回到 ${p}，返程 ${f}。当天来回只适合一两个点，别贪。`,
+    blankAm:'睡到自然醒。去菜市场、社区公园、旧书店，看本地人怎么过周末',
+    blankPm:'找一家能坐很久的咖啡馆，把这几天的照片整理一遍',
+    deepAm:'沿着最舒服的那条路慢慢走，不设终点',
+    deepPm:(n)=>`${n} 周边随便挑一个方向，走到没游客的地方`,
+    night1:'找一家本地人多的小馆，点两个没听过的菜',
+    nightN:'早点回去，把明天的路线看一眼就够了',
+    endAmFallback:'最后一次绕回喜欢的那条街',
+    endAmAfter: x=>`${x}，顺手买点带得走的东西。`,
+    endPm:(p,f)=>`退房，回到 ${p}，返程 ${f}。`,
+    endWarn:'机场/车站留 2 小时缓冲，别把回程卡在最后一班车上。'
+  },
+  en: {
+    days: n => `${n} days`, chip: n => `${n}d`,
+    dateRange: (a,b) => `${a} – ${b}`,
+    secWhy:'Why here', secRoute:'Getting there', secDay:'Day by day', secBudget:'Budget', secNotes:'Good to know',
+    secDayFull: n => `${n} days, day by day`, secDayFullNoN: 'Day by day',
+    kicker:'Your blind-box destination',
+    tierHot:'Popular', tierHidden:'Offbeat',
+    tierHotLine:'Popular destination: transport and beds are easy, the price is crowds on holidays.',
+    tierHiddenLine:'Offbeat destination: far fewer visitors, but fewer departures and fewer beds — book the car and the room early.',
+    metaDates:'Dates', metaFrom:'From', metaPer:'Per person', metaScore:'match',
+    scoreTitle:'Match score weighs season, trip length, taste, cost and access',
+    rSeason:'Season', rDays:'Length', rTheme:'Taste', rBudget:'Cost', rLeave:'Leave', rAccess:'Access',
+    seasonIn:(m,ms)=>`${m} sits right inside its best window (${ms}) — weather and scenery at their peak`,
+    seasonOff: ms=>`Best season is ${ms}. You are going off-peak: fewer people, lower prices, weather is a gamble`,
+    daysFit:(d,mi,ma)=>`${d} days lands exactly on its usual rhythm (${mi}–${ma} days) — no rushing`,
+    daysShort:(d,mi)=>`${d} days is short of the usual ${mi}; you will have to cut half the list and keep one area`,
+    daysLong:(d,mi,ma)=>`${d} days is a lot for a place that usually takes ${mi}–${ma} — use it as a base and radiate out`,
+    daysSlight:(d)=>`${d} days is a little more than usual — leave one day completely empty`,
+    themeHit: ts=>`It matches your “${ts}” — this is what it is best at`,
+    themeMiss:()=>'Not what you picked, but a change of taste sometimes pays better',
+    themeNone:()=>'You set no taste, so this came out of pure chance',
+    budgetLine:(lv,daily,total)=>`On the ${lv} setting: about ${daily} per person per day, ${total} for the trip`,
+    leavePeak:(name,s,e)=>`${name} (${s}–${e}) is when the whole country travels — no leave needed, but crowds and peak prices`,
+    leaveMismatch:()=>'You picked a public holiday, but these dates are not inside any 2027 holiday — you will need extra leave',
+    leaveQuiet:(lv,d)=>`${d} days of ${lv}, outside public holidays — friendlier on both crowds and prices`,
+    access:(hub,km,mode,h)=>`${km} km from ${hub}, ${h} by ${mode}`,
+    accessPort:(hub,km,mode,h,p)=>`${km} km from ${hub}, ${h} by ${mode}, landing at ${p}`,
+    from:'Leaving', land:'Landing', leg:'Transfer', fare:'Return', alt:'Alternative', care:'Note', stay:'Sleep', landAt:'Land at',
+    fareVal:(p,note,noLeg)=>`about ${p} per person (${note}${noLeg?', transfer not included':''})`,
+    altVal:(m,h,p)=>`${m} ${h}, about ${p} per person`,
+    careVal: hub=>`You chose a station departure — from ${hub} you still need city transport to the airport. Allow 60–90 minutes`,
+    coord:(dir,km)=>`${dir} · ${km} km straight line`,
+    passport:' · passport needed',
+    bTransport:'Return travel (per person)', bStay:'Beds', bFood:'Food', bLocal:'Local transport and tickets', bBuffer:'Buffer',
+    bExtraAbroad:'Insurance / visa / extras', bExtraDom:'Insurance / extras',
+    bTotal:(lv)=>`Total per person · ${lv}`,
+    peakHint:(name,pct)=>`Includes a ${pct}% ${name} surcharge: flights and beds are priced at peak-season rates, not live quotes.`,
+    nPeak:(name,s,e,pct)=>`Travelling over ${name} (${s}–${e}): flights and beds estimated ${pct}% higher. Book a month ahead and it hurts less.`,
+    nMakeup: ds=>`Careful — ${ds} is a make-up workday. It is not actually time off.`,
+    nLeaveMiss:()=>'You chose a public holiday, but these dates fall outside every 2027 holiday — this counts as extra leave.',
+    nVisa: v=>`Visa and entry: ${v}. Keep six months validity on your passport and save your return ticket and booking offline.`,
+    nMoney: a=>`Money: ${a}`,
+    nMoneyA:'carry a little cash; cards and mobile payment do the rest, but small stalls are cash only',
+    nMoneyD:'mobile payment covers everything; carry 200 yuan for remote areas',
+    nTight:(mi,d,area)=>`Tight: ${mi} days is the comfortable minimum and you have ${d}. Stay around ${area} and do not cross regions.`,
+    nLoose:()=>'Plenty of time: blank out one whole day, or add a day trip nearby.',
+    nDisclaimer:'Schedules, fares and opening hours are estimates derived from distance and season. Verify them once before you go.',
+    again:'Shake again', fav:'☆ Save', favOn:'★ Saved', copy:'Copy plan', print:'Print / PDF',
+    poolNote:(n,f)=>`Drawn from ${n} ${f}candidates · weighted by match score, not pure chance`,
+    tSaved:'Saved', tSavedMem:'Saved (this preview clears on refresh)', tUnsaved:'Removed from saved',
+    tCopied:'Plan copied — paste it to whoever is coming', tCopyFail:'Copy failed — select the text manually',
+    tNoDate:'Pick a departure date first', tNoMatch:'Nothing matched — open up the dates or the taste',
+    tMotion:'Shake enabled', tMotionDenied:'No motion permission — use the button', tMotionNo:'No motion sensor here — use the button',
+    favsTitle:'Saved', rollInit:'Nothing yet. Check the dates above, then go.',
+    arrive:'Arrive, and slow the pace down', dayN:n=>`Day ${n}`, dayDeep:'Go a little deeper', dayBlank:'A blank day',
+    dayEnd:'Wrap up, head home', dayTrip:n=>`One day, there and back · ${n}`,
+    sOnWay:'On the way', sSettle:'Settle in', sEve:'Evening', sEat:'Eat', sAm:'Morning', sPm:'Afternoon', sNight:'Evening', sWarn:'Heads up',
+    arriveLine:(a,b,m,h,tr)=>`${a} → ${b}, ${h} by ${m}${tr?' (with a transfer)':''}`,
+    arriveLine1:(a,b,m,h,tr)=>`${a} → ${b}, ${h} by ${m}${tr?' (with a transfer)':''}. Take the first departure and check no bags.`,
+    settleIn: s=>`Sleep at ${s}. Drop the bag, change your shoes, no rush.`,
+    anchorFallback:'a wander around where you are staying',
+    anchorAfter: x=>`${x} — let it be your first anchor on the ground.`,
+    pmFallback:'pick one street in town and follow it to the end',
+    pmAfter: x=>`${x}; leave an hour to sit down and eat something.`,
+    goFallback:'head straight for the one thing you came for',
+    goAfter: x=>`${x}, before the crowds arrive.`,
+    oneDayEnd:(p,f)=>`Back to ${p}, return to ${f}. A day trip only fits one or two stops — do not overreach.`,
+    blankAm:'Sleep until you wake up. Markets, neighbourhood parks, second-hand bookshops — see how locals spend a weekend',
+    blankPm:'Find a café you can sit in for hours and sort through the photos',
+    deepAm:'Follow the most comfortable road slowly, with no destination',
+    deepPm:(n)=>`Pick any direction out of ${n} and walk until the tourists run out`,
+    night1:'Find a small place full of locals and order two things you have never heard of',
+    nightN:'Head back early, glance at tomorrow’s route, that is enough',
+    endAmFallback:'one last loop past the street you liked',
+    endAmAfter: x=>`${x}, and pick up something you can carry home.`,
+    endPm:(p,f)=>`Check out, get back to ${p}, return to ${f}.`,
+    endWarn:'Leave two hours of buffer at the airport or station — do not chain your return to the last bus.'
+  }
+};
+const S = () => STR[lang];
+
+const SHARE = {
+  zh:{title:'分享这个盲盒', scan:'扫码打开这个网站', hint:'生成一张图，发朋友圈或群里', make:'生成分享图', save:'保存图片', copy:'复制链接', copied:'链接已复制', caption:'扫码摇一个没想过的地方'},
+  en:{title:'Share this roll', scan:'Scan to open the site', hint:'Make an image and post it', make:'Make share card', save:'Save image', copy:'Copy link', copied:'Link copied', caption:'Scan to roll somewhere unplanned'}
+};
+
 /* ---------------- 工具 ---------------- */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
-const fmtDate = d => `${d.getMonth()+1}月${d.getDate()}日`;
+const fmtDate = d => lang === 'en' ? `${EN_MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getMonth()+1}月${d.getDate()}日`;
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const money = n => '¥' + Math.round(n).toLocaleString('en-US');
-const fmtMD = iso => { const t = parseISO(iso); return `${t.getMonth()+1}月${t.getDate()}日`; };
+const fmtMD = iso => { const t = parseISO(iso); return lang === 'en' ? `${EN_MONTHS[t.getMonth()]} ${t.getDate()}` : `${t.getMonth()+1}月${t.getDate()}日`; };
+const EN_CITY = {'北京':'Beijing','上海':'Shanghai','广州':'Guangzhou','深圳':'Shenzhen','成都':'Chengdu','杭州':'Hangzhou','南京':'Nanjing','武汉':'Wuhan','西安':"Xi'an",'重庆':'Chongqing','天津':'Tianjin','长沙':'Changsha','青岛':'Qingdao','厦门':'Xiamen','昆明':'Kunming','郑州':'Zhengzhou','沈阳':'Shenyang','哈尔滨':'Harbin','合肥':'Hefei','福州':'Fuzhou','济南':'Jinan','乌鲁木齐':'Urumqi'};
+const cityLabel = n => lang === 'en' ? (EN_CITY[n] || n) : n;
 const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
 
 function haversine(a,b){
@@ -1128,12 +4393,15 @@ function bearing(a,b){
   return (deg(Math.atan2(y,x)) + 360) % 360;
 }
 const DIRS = ['北','东北偏北','东北','东偏北','东','东偏南','东南','南偏东','南','南偏西','西南','西偏南','西','西偏北','西北','北偏西'];
-const dirName = deg => DIRS[Math.round(deg/22.5) % 16];
+const dirName = deg => (lang === 'en' ? EN_DIRS : DIRS)[Math.round(deg/22.5) % 16];
 
 function hoursText(h){
+  if(lang === 'en'){
+    if(h < 1) return `${Math.round(h*60)} min`;
+    return `${Math.round(h*10)/10} h`;
+  }
   if(h < 1) return `${Math.round(h*60)} 分钟`;
-  const v = Math.round(h*10)/10;
-  return `${v} 小时`;
+  return `${Math.round(h*10)/10} 小时`;
 }
 function monthsText(ms){
   const s = ms.slice().sort((a,b)=>a-b);
@@ -1144,6 +4412,7 @@ function monthsText(ms){
     groups.push([st,prev]); st = s[i]; prev = s[i];
   }
   groups.push([st,prev]);
+  if(lang === 'en') return groups.map(([a,b]) => a===b ? EN_MONTHS[a-1] : `${EN_MONTHS[a-1]}–${EN_MONTHS[b-1]}`).join(', ');
   return groups.map(([a,b]) => a===b ? `${a} 月` : `${a}–${b} 月`).join('、');
 }
 function monthSpanHint(ms, m){
@@ -1162,24 +4431,24 @@ function transportOptions(dest, hub, prefType){
     const h = dist/720 + 2.2;
     const price = Math.min(9800, 2*(680 + dist*0.44));
     out.push({mode:'飞机', type:'air', hours:h, price, transfer:dist>6200,
-      note: dist>6200 ? '长途，通常一程中转' : '直飞为主', port:airPort});
+      note: dist>6200 ? 'long' : 'direct', port:airPort});
     return {dist, opts:out, best:out[0], railPort, airPort};
   }
 
   if(railPort){
     const h = dist/235 + 0.7;
     out.push({mode:'高铁/动车', type:'rail', hours:h, price:2*dist*0.44, transfer:false,
-      note:'有直达或一次换乘', port:railPort});
+      note:'railDirect', port:railPort});
   }
   if(airPort){
     const h = dist/680 + 1.4;
     out.push({mode:'飞机', type:'air', hours:h, price:2*(280 + dist*0.5), transfer:dist>2600,
-      note: dist>2600 ? '可能需要中转' : '多为直飞', port:airPort});
+      note: dist>2600 ? 'mayTransfer' : 'mostlyDirect', port:airPort});
   }
   if(!out.length){
     const h = dist/200 + 0.6;
     out.push({mode:'高铁/动车', type:'rail', hours:h, price:2*dist*0.42, transfer:false,
-      note:'短途，班次密集', port:railPort});
+      note:'shortHop', port:railPort});
   }
 
   let best;
@@ -1257,27 +4526,30 @@ function pickOne(pool){
 
 /* ---------------- 逐日行程 ---------------- */
 function buildDays(dest, days, tr, fromName, portName, legText){
-  const hl = dest.highlights.slice();
+  const v = view(dest);
+  const t = S();
+  const hl = v.highlights.slice();
   let idx = 0;
   const take = () => (idx < hl.length ? hl[idx++] : null);
   const out = [];
-  const arriveLine = `${fromName} → ${dest.name}，${tr.mode}约 ${hoursText(tr.hours)}${tr.transfer ? '（含中转）' : ''}`;
+  const mm = modeLabelOf(tr.mode);
+  const arriveLine = t.arriveLine(fromName, v.name, mm, hoursText(tr.hours), tr.transfer);
 
   if(days === 1){
-    out.push({t:`一日往返 · ${dest.name}`, slots:[
-      ['清早', arriveLine + '。赶第一班，别安排托运。'],
-      ['上午', (take() || '直奔最想去的那一处') + '，趁人少。'],
-      ['下午', (take() || '在城里挑一条街走到底') + '；留一小时坐下来吃点东西。'],
-      ['傍晚', `回到 ${portName}，返程 ${fromName}。当天来回只适合一两个点，别贪。`]
+    out.push({t:t.dayTrip(v.name), slots:[
+      [t.sOnWay, t.arriveLine1(fromName, v.name, mm, hoursText(tr.hours), tr.transfer)],
+      [t.sAm, t.goAfter(take() || t.goFallback)],
+      [t.sPm, t.pmAfter(take() || t.pmFallback)],
+      [t.sEve, t.oneDayEnd(portName, fromName)]
     ]});
     return out;
   }
 
-  out.push({t:`Day 1 · 抵达，先把速度降下来`, first:true, slots:[
-    ['在路上', arriveLine + `。${legText || dest.gateway}`],
-    ['安顿', `住 ${dest.stay}。行李放下，鞋换了，别急。`],
-    ['傍晚', (take() || '住处附近随便走走') + '——用它当落地后的第一个锚点。'],
-    ['吃', dest.food]
+  out.push({t:`Day 1 · ${t.arrive}`, first:true, slots:[
+    [t.sOnWay, arriveLine + (lang === 'en' ? '. ' : '。') + (legText || '')],
+    [t.sSettle, t.settleIn(v.stay)],
+    [t.sEve, t.anchorAfter(take() || t.anchorFallback)],
+    [t.sEat, v.food]
   ]});
 
   const hasReturn = days >= 2;
@@ -1285,18 +4557,18 @@ function buildDays(dest, days, tr, fromName, portName, legText){
   for(let i=0;i<middle;i++){
     const a = take(), b = take();
     const blank = middle >= 3 && i === middle - 1;
-    out.push({t:`Day ${i+2} · ${blank ? 'blank day 留白' : '往深处走一点'}`, slots:[
-      ['上午', blank ? '睡到自然醒。去菜市场、社区公园、旧书店，看本地人怎么过周末' : (a || '沿着最舒服的那条路慢慢走，不设终点')],
-      ['下午', blank ? '找一家能坐很久的咖啡馆，把这几天的照片整理一遍' : (b || `${dest.name} 周边随便挑一个方向，走到没游客的地方`)],
-      ['晚上', i === 0 ? '找一家本地人多的小馆，点两个没听过的菜' : '早点回去，把明天的路线看一眼就够了']
+    out.push({t:`Day ${i+2} · ${blank ? t.dayBlank : t.dayDeep}`, slots:[
+      [t.sAm, blank ? t.blankAm : (a || t.deepAm)],
+      [t.sPm, blank ? t.blankPm : (b || t.deepPm(v.name))],
+      [t.sNight, i === 0 ? t.night1 : t.nightN]
     ]});
   }
 
   if(hasReturn){
-    out.push({t:`Day ${days} · 收尾，返程`, slots:[
-      ['上午', (take() || '最后一次绕回喜欢的那条街') + '，顺手买点带得走的东西。'],
-      ['下午', `退房，回到 ${portName}，返程 ${fromName}。`],
-      ['提醒', '机场/车站留 2 小时缓冲，别把回程卡在最后一班车上。']
+    out.push({t:`Day ${days} · ${t.dayEnd}`, slots:[
+      [t.sAm, t.endAmAfter(take() || t.endAmFallback)],
+      [t.sPm, t.endPm(portName, fromName)],
+      [t.sWarn, t.endWarn]
     ]});
   }
   return out;
@@ -1338,12 +4610,13 @@ function buildBudget(dest, days, tr, peak){
   const mult = LEVEL_MULT[state.level];
   const f = peak && peak.factor ? peak.factor : 1;
   const daily = dest.perDay * mult * days * f;
+  const t = S();
   const rows = [
-    ['往返交通（人均）', tr.price * f, null],
-    ['住宿', daily*0.45, daily],
-    ['餐饮', daily*0.25, daily],
-    ['当地交通与门票', daily*0.22, daily],
-    ['机动 / 杂费', daily*0.08, daily]
+    [t.bTransport, tr.price * f, null],
+    [t.bStay, daily*0.45, daily],
+    [t.bFood, daily*0.25, daily],
+    [t.bLocal, daily*0.22, daily],
+    [t.bBuffer, daily*0.08, daily]
   ];
   const extra = dest.scope === 'a' ? 320 : 60;
   const total = rows.reduce((a,r)=>a+r[1],0) + extra;
@@ -1353,6 +4626,8 @@ function buildBudget(dest, days, tr, peak){
 /* ---------------- 渲染 ---------------- */
 function renderResult(s){
   const d = s.dest;
+  const v = view(d);
+  const t = S();
   const city = CITIES.find(c => c.n === state.origin) || CITIES[0];
   let hub = state.hub || city.hubs[0];
   if(d.scope === 'a' && hub.t !== 'air') hub = city.hubs.find(h => h.t === 'air') || hub;
@@ -1361,157 +4636,180 @@ function renderResult(s){
   const prefType = (prefPortObj && prefPortObj.t === hub.t) ? prefPortObj.t : null;
   const tr = transportOptions(d, hub, prefType);
   const port = tr.best.port || null;
-  const portName = port ? port.n : d.name;
-  const legText = legFor(d, port);
+  const portName = port ? portLabel(port.n) : v.name;
+  const legText = lang === 'en' ? legEN(d) : legFor(d, port);
   const days = state.days;
   const peak = peakInfo();
   const budget = buildBudget(d, days, tr.best, peak);
   const start = parseISO(state.start), end = parseISO(state.end);
   const bearingDeg = bearing(hub, d);
   const scorePct = clamp(Math.round(56 + s.total*44), 58, 99);
+  const hubText = lang === 'en' ? `${cityLabel(state.origin)} ${portLabel(hub.n)}` : hub.n;
+  const mNow = currentMonth();
+  const em = z => lang === 'en' ? '' : z;
+  const peakPct = Math.round((peak.factor - 1) * 100);
 
   const reasons = [
-    ['季节', s.parts.season, d.months.includes(currentMonth())
-      ? `${currentMonth()} 月正落在它的最佳季（${monthsText(d.months)}），天气和景色都在状态上`
-      : `最佳季是 ${monthsText(d.months)}，你去的时候算淡季——人少、价低，天气得碰一点运气`],
-    ['天数', s.parts.span, days >= d.minDays && days <= d.maxDays
-      ? `${days} 天正好落在它的常规节奏里（${d.minDays}–${d.maxDays} 天），不用赶`
+    [t.rSeason, s.parts.season, d.months.includes(mNow) ? t.seasonIn(mNow, monthsText(d.months)) : t.seasonOff(monthsText(d.months))],
+    [t.rDays, s.parts.span, days >= d.minDays && days <= d.maxDays
+      ? t.daysFit(days, d.minDays, d.maxDays)
       : days < d.minDays
-        ? `${days} 天比常规少一些，得砍掉一半想去的地方，只保一两片区域`
+        ? t.daysShort(days, d.minDays)
         : days > d.maxDays + 2
-          ? `${days} 天比它的常规（${d.minDays}–${d.maxDays} 天）宽不少，建议把它当据点，往周边辐射，别死守一座城`
-          : `${days} 天比常规略多，正好可以留一两天什么都不干`],
-    ['偏好', s.parts.theme, s.hit.length
-      ? `对上了你选中的「${s.hit.join('、')}」，这是它最擅长的部分`
-      : state.themes.size ? '不是你勾的主题，但换个口味有时候更值' : '你没设偏好，那它就是纯随机掉出来的'],
-    ['花销', s.parts.budget, `按「${state.level}」档估，人均每天约 ${money(d.perDay*LEVEL_MULT[state.level])}，整趟 ${money(budget.total)}`],
-    ['假期', peak.factor > 1 ? 0.86 : 0.94, peak.holiday
-      ? `${peak.holiday.name}（${fmtMD(peak.holiday.s)}–${fmtMD(peak.holiday.e)}）是全民放假的窗口，不用请假，但人多价高`
+          ? t.daysLong(days, d.minDays, d.maxDays)
+          : t.daysSlight(days)],
+    [t.rTheme, s.parts.theme, s.hit.length
+      ? t.themeHit(s.hit.map(tagLabel).join(lang === 'en' ? ', ' : '、'))
+      : state.themes.size ? t.themeMiss() : t.themeNone()],
+    [t.rBudget, s.parts.budget, t.budgetLine(levelLabel(state.level), money(d.perDay*LEVEL_MULT[state.level]), money(budget.total))],
+    [t.rLeave, peak.factor > 1 ? 0.86 : 0.94, peak.holiday
+      ? t.leavePeak(holidayLabel(peak.holiday.name), fmtMD(peak.holiday.s), fmtMD(peak.holiday.e))
       : state.leaveType === '法定节假日'
-        ? `选的是法定节假日，但这几天不在 2027 年任何一段假期里，实际要额外请假`
-        : `${state.leaveType} ${days} 天，避开法定假期出行，人流和价格都更友好`],
-    ['抵达', s.parts.access, `从${hub.n}过去 ${Math.round(tr.dist)} 公里，${tr.best.mode} ${hoursText(tr.best.hours)}${portName ? '，落 '+portName : ''}`]
+        ? t.leaveMismatch()
+        : t.leaveQuiet(leaveLabel(state.leaveType), days)],
+    [t.rAccess, s.parts.access, portName
+      ? t.accessPort(hubText, Math.round(tr.dist), modeLabelOf(tr.best.mode), hoursText(tr.best.hours), portName)
+      : t.access(hubText, Math.round(tr.dist), modeLabelOf(tr.best.mode), hoursText(tr.best.hours))]
   ];
 
-  const daysHtml = buildDays(d, days, tr.best, state.origin, portName, legText).map(day => `
+  const daysHtml = buildDays(d, days, tr.best, cityLabel(state.origin), portName, legText).map(day => `
     <li class="day ${day.first?'first':''}">
       <h4>${day.t}</h4>
-      <ul>${day.slots.map(([k,v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul>
+      <ul>${day.slots.map(([k,val]) => `<li><b>${k}</b><span>${val}</span></li>`).join('')}</ul>
     </li>`).join('');
 
   const altOpt = tr.opts.find(o => o !== tr.best);
-  const hasLeg = /机场|船|车程|→/.test(legText) && /分钟|小时|→/.test(legText);
-  const modeLabel = tr.best.mode + (hasLeg ? ' + 接驳' : '');
+  const hasLeg = lang === 'en'
+    ? /min|hour|h\b|drive|ferry|train|boat|bus/i.test(legText)
+    : (/机场|船|车程|→/.test(legText) && /分钟|小时|→/.test(legText));
+  const modeText = modeLabelOf(tr.best.mode) + (hasLeg ? (lang === 'en' ? ' + transfer' : ' + 接驳') : '');
   const portsHtml = (d.ports && d.ports.length > 1) ? `
     <div class="ports">
-      <span class="ports-k">落地在</span>
+      <span class="ports-k">${t.landAt}</span>
       ${d.ports.map((p,i) => {
         const on = port && p.n === port.n ? ' on' : '';
-        return `<button class="port${on}" data-port="${i}">${p.t === 'rail' ? '高铁 · ' : ''}${p.n}${p.c ? `<em>${p.c}</em>` : ''}</button>`;
+        return `<button class="port${on}" data-port="${i}">${p.t === 'rail' ? (lang === 'en' ? 'Rail · ' : '高铁 · ') : ''}${portLabel(p.n)}${p.c ? `<em>${p.c}</em>` : ''}</button>`;
       }).join('')}
     </div>` : '';
   const budgetRows = budget.rows.map(([label, val, daily]) => `
     <tr><td>${label}${daily ? `<span class="pct">${Math.round(val/budget.total*100)}%</span>` : ''}</td><td>${money(val)}</td></tr>`).join('');
 
   const notes = [];
-  if(peak.holiday) notes.push(`${peak.holiday.name}（${fmtMD(peak.holiday.s)}–${fmtMD(peak.holiday.e)}）期间出行：机票和住宿按上浮 ${Math.round((peak.factor-1)*100)}% 估算，提前一个月订能省一大截。`);
-  if(peak.makeup.length) notes.push(`注意：${peak.makeup.map(fmtMD).join('、')} 是调休上班日，实际不休息，别把它们算进假期。`);
-  if(state.leaveType === '法定节假日' && !peak.holiday) notes.push('你选的是法定节假日，但这几天不在 2027 年任何一段法定假期内，属于额外请假。');
-  notes.push(d.tip);
-  if(d.scope === 'a') notes.push(`签证/入境：${d.visa}。护照有效期留足 6 个月以上，返程机票和住宿订单提前存离线。`);
-  notes.push(`汇率与支付：${d.scope === 'a' ? '提前换少量现金，主要靠卡和移动支付，小摊多半只收现金' : '全程移动支付就够，偏远地区备 200 元现金'}`);
-  if(days < d.minDays) notes.push(`时间偏紧：${d.minDays} 天是舒服的下限，你只有 ${days} 天，建议只玩 ${d.stay.split('/')[0]} 一带，别跨区。`);
-  if(days > d.maxDays) notes.push(`时间宽裕：可以把其中一天完全空出来，或者加一个周边一日往返。`);
-  notes.push('以上班次、票价、开放时间均为按距离与季节估算的参考值，出发前请再核实一次。');
+  if(peak.holiday) notes.push(t.nPeak(holidayLabel(peak.holiday.name), fmtMD(peak.holiday.s), fmtMD(peak.holiday.e), peakPct));
+  if(peak.makeup.length) notes.push(t.nMakeup(peak.makeup.map(fmtMD).join(lang === 'en' ? ', ' : '、')));
+  if(state.leaveType === '法定节假日' && !peak.holiday) notes.push(t.nLeaveMiss());
+  notes.push(v.tip);
+  if(d.scope === 'a') notes.push(t.nVisa(visaLabel(d.visa)));
+  notes.push(t.nMoney(lang === 'en' ? t.nMoneyA : (d.scope === 'a' ? t.nMoneyA : t.nMoneyD)));
+  if(days < d.minDays) notes.push(t.nTight(d.minDays, days, v.stay.split('/')[0]));
+  if(days > d.maxDays) notes.push(t.nLoose());
+  notes.push(t.nDisclaimer);
 
   const html = `
   <article class="dest fade-up">
     <div class="dest-top">
       <div>
-        <div class="dest-kicker">你的盲盒目的地<span class="tier-badge ${d.tier}">${d.tier === 'hidden' ? '小众' : '热门'}</span></div>
-        <h2 class="dest-name">${d.name}<small>${d.region}</small></h2>
+        <div class="dest-kicker">${t.kicker}<span class="tier-badge ${d.tier}">${d.tier === 'hidden' ? t.tierHidden : t.tierHot}</span></div>
+        <h2 class="dest-name">${v.name}<small>${v.region}</small></h2>
       </div>
-      <div class="score" title="匹配度由季节、天数、偏好、花销、抵达五项加权得出">
-        <div><b>${scorePct}</b><span>匹配度</span></div>
+      <div class="score" title="${t.scoreTitle}">
+        <div><b>${scorePct}</b><span>${t.metaScore}</span></div>
       </div>
     </div>
 
     <div class="meta">
-      <span><i>假期</i>${fmtDate(start)} – ${fmtDate(end)} · ${days} 天</span>
-      <span><i>出发</i>${hub.n}</span>
-      <span><i>人均</i>${money(budget.total)}</span>
+      <span><i>${t.metaDates}</i>${fmtDate(start)} – ${fmtDate(end)} · ${t.days(days)}</span>
+      <span><i>${t.metaFrom}</i>${hubText}</span>
+      <span><i>${t.metaPer}</i>${money(budget.total)}</span>
     </div>
 
-    <p class="blurb">${d.blurb}</p>
-    <ul class="tags">${d.tags.map(t=>`<li>${t}</li>`).join('')}<li>${d.scope==='a'?'出境':'国内'}</li></ul>
-    <p class="tierline">${d.tier === 'hidden'
-      ? '小众目的地：游客密度明显低，代价是班次少、住宿选择有限，车和房要提前定死。'
-      : '热门目的地：交通住宿成熟，说走就走；代价是节假日人挤人，价格也跟着涨。'}</p>
+    <p class="blurb">${v.blurb}</p>
+    <ul class="tags">${d.tags.map(x=>`<li>${tagLabel(x)}</li>`).join('')}<li>${d.scope === 'a' ? (lang === 'en' ? 'Abroad' : '出境') : (lang === 'en' ? 'China' : '国内')}</li></ul>
+    <p class="tierline">${d.tier === 'hidden' ? t.tierHiddenLine : t.tierHotLine}</p>
 
     <div class="sec">
-      <div class="sec-h"><h3>为什么是这里</h3><em>Why here</em></div>
+      <div class="sec-h"><h3>${t.secWhy}</h3><em>${em('Why here')}</em></div>
       <div class="reasons stagger">
-        ${reasons.map(([k,v,text]) => `
-          <div class="reason ${v>=0.85?'hot':''}">
+        ${reasons.map(([k,val,text]) => `
+          <div class="reason ${val>=0.85?'hot':''}">
             <div class="k">${k}</div>
-            <div>${text}<div class="bar"><i style="width:${Math.round(v*100)}%"></i></div></div>
+            <div>${text}<div class="bar"><i style="width:${Math.round(val*100)}%"></i></div></div>
           </div>`).join('')}
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h3>怎么去</h3><em>Getting there</em></div>
+      <div class="sec-h"><h3>${t.secRoute}</h3><em>${em('Getting there')}</em></div>
       <div class="route">
         <div class="route-main">
-          <span class="from">${state.origin}</span>
-          <span class="mid"><span>${modeLabel} ${hoursText(tr.best.hours)}${tr.best.transfer?' · 中转':''}</span></span>
-          <span class="to">${d.name}</span>
+          <span class="from">${cityLabel(state.origin)}</span>
+          <span class="mid"><span>${modeText} ${hoursText(tr.best.hours)}${tr.best.transfer?(lang==='en'?' · transfer':' · 中转'):''}</span></span>
+          <span class="to">${v.name}</span>
         </div>
         <div class="route-rows">
-          <div><b>出发</b><span>${hub.n}${hub.c ? '（'+hub.c+'）' : ''}${hub.t === 'rail' ? ' · 车站出发' : ''}</span></div>
-          <div><b>落地</b><span>${portName}${port && port.c ? '（'+port.c+'）' : ''}</span></div>
-          <div><b>接驳</b><span>${legText}</span></div>
-          <div><b>往返</b><span>约 ${money(tr.best.price)}／人（${tr.best.note}${hasLeg ? '，不含接驳段' : ''}）</span></div>
-          ${altOpt ? `<div><b>备选</b><span>${altOpt.mode} ${hoursText(altOpt.hours)}，约 ${money(altOpt.price)}／人</span></div>` : ''}
-          ${hub.t === 'rail' && tr.best.type === 'air' ? `<div><b>注意</b><span>你选的是车站出发，到 ${hub.n} 后还要市内交通去机场，预留 60–90 分钟</span></div>` : ''}
-          <div><b>住哪</b><span>${d.stay}</span></div>
+          <div><b>${t.from}</b><span>${hubText}${hub.c ? ' · ' + hub.c : ''}${hub.t === 'rail' ? (lang==='en' ? ' · station' : ' · 车站出发') : ''}</span></div>
+          <div><b>${t.land}</b><span>${portName}${port && port.c ? ' · ' + port.c : ''}</span></div>
+          <div><b>${t.leg}</b><span>${legText}</span></div>
+          <div><b>${t.fare}</b><span>${t.fareVal(money(tr.best.price), noteLabel(tr.best.note), hasLeg)}</span></div>
+          ${altOpt ? `<div><b>${t.alt}</b><span>${t.altVal(modeLabelOf(altOpt.mode), hoursText(altOpt.hours), money(altOpt.price))}</span></div>` : ''}
+          ${hub.t === 'rail' && tr.best.type === 'air' ? `<div><b>${t.care}</b><span>${t.careVal(hubText)}</span></div>` : ''}
+          <div><b>${t.stay}</b><span>${v.stay}</span></div>
         </div>
         ${portsHtml}
         <div class="compass">
           <div class="dial"><b class="n">N</b><b class="s">S</b><b class="e">E</b><b class="w">W</b><i style="transform:rotate(${bearingDeg}deg)"></i></div>
           <div class="coord">
-            <strong>${dirName(bearingDeg)}方向 · 直线距离 ${Math.round(tr.dist).toLocaleString('en-US')} 公里</strong><br>
-            ${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'} ${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}${d.scope==='a'?' · 需护照':''}
+            <strong>${t.coord(dirName(bearingDeg), Math.round(tr.dist).toLocaleString('en-US'))}</strong><br>
+            ${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'} ${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}${d.scope==='a'?t.passport:''}
           </div>
         </div>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h3>${days} 天怎么过</h3><em>Day by day</em></div>
+      <div class="sec-h"><h3>${t.secDayFull(days)}</h3><em>${em('Day by day')}</em></div>
       <ol class="days">${daysHtml}</ol>
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h3>大概要花多少</h3><em>Budget</em></div>
+      <div class="sec-h"><h3>${t.secBudget}</h3><em>${em('Budget')}</em></div>
       <table class="budget">
         ${budgetRows}
-        <tr><td>${d.scope==='a'?'保险 / 签证 / 杂项':'保险 / 杂项'}</td><td>${money(budget.extra)}</td></tr>
-        <tr class="total"><td>人均合计 · ${state.level}档</td><td>${money(budget.total)}</td></tr>
+        <tr><td>${d.scope==='a'?t.bExtraAbroad:t.bExtraDom}</td><td>${money(budget.extra)}</td></tr>
+        <tr class="total"><td>${t.bTotal(levelLabel(state.level))}</td><td>${money(budget.total)}</td></tr>
       </table>
-      ${peak.factor > 1 ? `<div class="hint">已含${peak.holiday.name}溢价上浮 ${Math.round((peak.factor-1)*100)}%：机票与住宿按旺季价估算，不是实时报价。</div>` : ''}
+      ${peak.factor > 1 ? `<div class="hint">${t.peakHint(holidayLabel(peak.holiday.name), peakPct)}</div>` : ''}
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h3>落地要知道的</h3><em>Notes</em></div>
+      <div class="sec-h"><h3>${t.secNotes}</h3><em>${em('Notes')}</em></div>
       <ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>
     </div>
 
     <div class="actions">
-      <button class="btn" id="againBtn">再摇一个</button>
-      <button class="btn ghost" id="favBtn">${isFav(d.name)?'★ 已收着':'☆ 收着'}</button>
-      <button class="btn ghost small" id="copyBtn">复制行程</button>
-      <button class="btn ghost small" id="printBtn">打印 / 存 PDF</button>
+      <button class="btn" id="againBtn">${t.again}</button>
+      <button class="btn ghost" id="favBtn">${isFav(d.name)?t.favOn:t.fav}</button>
+      <button class="btn ghost small" id="copyBtn">${t.copy}</button>
+      <button class="btn ghost small" id="printBtn">${t.print}</button>
+    </div>
+
+    <div class="share">
+      <div class="share-top">
+        <div class="share-qr"><canvas id="qrMini"></canvas></div>
+        <div class="share-copy">
+          <b>${SHARE[lang].title}</b>
+          <span>${SHARE[lang].scan}</span>
+          <span>${SHARE[lang].hint}</span>
+        </div>
+        <div class="share-btns">
+          <button class="btn ghost small" id="cardBtn">${SHARE[lang].make}</button>
+          <button class="btn ghost small" id="linkBtn">${SHARE[lang].copy}</button>
+        </div>
+      </div>
+      <div class="share-preview" id="sharePreview" hidden>
+        <img id="shareImg" alt="">
+        <button class="btn small" id="saveBtn">${SHARE[lang].save}</button>
+      </div>
     </div>
   </article>`;
 
@@ -1532,20 +4830,207 @@ function renderResult(s){
   $('#favBtn').addEventListener('click', () => toggleFav(d.name, $('#favBtn')));
   $('#copyBtn').addEventListener('click', () => copyPlan(d, tr.best, budget, portName));
   $('#printBtn').addEventListener('click', () => window.print());
+
+  const shareUrl = location.href;
+  drawQR($('#qrMini'), shareUrl, 132, 8);
+  $('#cardBtn').addEventListener('click', () => {
+    const c = buildShareCard(d, tr.best, budget);
+    $('#shareImg').src = c.toDataURL('image/png');
+    $('#sharePreview').hidden = false;
+    $('#sharePreview').querySelector('#saveBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = `shake-${(d.en ? d.en.n : d.name).replace(/[^\w\u4e00-\u9fa5]+/g,'-')}.png`;
+      a.click();
+      toast(lang === 'en' ? 'Image saved' : '图片已保存');
+    };
+  });
+  $('#linkBtn').addEventListener('click', () => {
+    copyText(shareUrl, () => toast(SHARE[lang].copied));
+  });
+}
+
+/* ---------------- 访问统计 ---------------- */
+function statsEndpoint(){
+  const m = document.querySelector('meta[name="stats-endpoint"]');
+  return (m && m.content || '').replace(/\/$/, '');
+}
+function track(type, extra){
+  const base = statsEndpoint();
+  if(!base) return;
+  try{
+    const body = JSON.stringify(Object.assign({
+      t: type, p: location.pathname, l: lang, r: document.referrer || ''
+    }, extra || {}));
+    if(navigator.sendBeacon){
+      navigator.sendBeacon(base + '/api/hit', new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+    } else {
+      fetch(base + '/api/hit', { method:'POST', body, keepalive:true, mode:'cors' }).catch(()=>{});
+    }
+  }catch(e){ /* 统计失败不影响使用 */ }
+}
+
+/* ---------------- 二维码与分享图 ---------------- */
+function drawQR(canvas, text, size, margin){
+  if(typeof qrcode !== 'function') return null;
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cssCell = Math.max(2, Math.floor((size - margin*2) / n));
+  const total = cssCell*n + margin*2;
+  const k = 4;                                   // 超采样，保证截图和打印清晰
+  canvas.width = total*k; canvas.height = total*k;
+  canvas.style.width = total + 'px'; canvas.style.height = total + 'px';
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#182730';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c))
+    g.fillRect((margin + c*cssCell)*k, (margin + r*cssCell)*k, cssCell*k, cssCell*k);
+  return qr;
+}
+
+/* 直接把二维码画进任意画布，避免二次缩放导致模糊 */
+function drawQRBlock(g, text, x, y, size, color){
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount();
+  const cell = Math.floor(size / n);
+  const real = cell * n;
+  const ox = Math.round(x + (size - real) / 2), oy = Math.round(y + (size - real) / 2);
+  g.fillStyle = color || '#182730';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) g.fillRect(ox + c*cell, oy + r*cell, cell, cell);
+  return {n, real};
+}
+
+function qrBitmap(text, px){
+  const tmp = document.createElement('canvas');
+  drawQR(tmp, text, px, Math.round(px*0.05));
+  return tmp;
+}
+
+function wrapLines(g, text, maxW){
+  const cjk = /[\u4e00-\u9fa5]/.test(text);
+  const tokens = cjk ? [...text] : text.split(' ');
+  const sep = cjk ? '' : ' ';
+  const lines = [];
+  let cur = '';
+  tokens.forEach(tok => {
+    const test = cur ? cur + sep + tok : tok;
+    if(g.measureText(test).width > maxW && cur){ lines.push(cur); cur = tok; }
+    else cur = test;
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x+r, y);
+  g.arcTo(x+w, y, x+w, y+h, r);
+  g.arcTo(x+w, y+h, x, y+h, r);
+  g.arcTo(x, y+h, x, y, r);
+  g.arcTo(x, y, x+w, y, r);
+  g.closePath();
+}
+
+function buildShareCard(dest, tr, budget){
+  const v = view(dest);
+  const W = 1080, H = 1440;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const serif = '"Songti SC","STSong","Noto Serif SC",Georgia,serif';
+  const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif';
+  const SH = SHARE[lang];
+
+  g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#C9603C'; g.fillRect(0, 0, W, 12);
+
+  g.beginPath(); g.arc(104, 152, 7, 0, Math.PI*2); g.fillStyle = '#C9603C'; g.fill();
+  g.fillStyle = '#8B938F'; g.font = `600 24px ${sans}`;
+  g.fillText('SHAKE TO WANDER', 126, 161);
+
+  let fs = 124;
+  g.fillStyle = '#182730';
+  do { g.font = `600 ${fs}px ${serif}`; if(g.measureText(v.name).width <= W-192) break; fs -= 8; } while(fs > 52);
+  g.fillText(v.name, 96, 336);
+
+  g.fillStyle = '#4F5F66'; g.font = `400 38px ${sans}`;
+  g.fillText(v.region, 100, 398);
+
+  g.strokeStyle = '#E4DCCB'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(96, 452); g.lineTo(W-96, 452); g.stroke();
+
+  const meta = [
+    [lang === 'en' ? 'Dates' : '假期', `${fmtDate(parseISO(state.start))} – ${fmtDate(parseISO(state.end))}`],
+    [lang === 'en' ? 'Length' : '天数', S().days(state.days)],
+    [lang === 'en' ? 'Per person' : '人均', money(budget.total)]
+  ];
+  meta.forEach(([k, val], i) => {
+    const x = 96 + i * 300;
+    g.fillStyle = '#8B938F'; g.font = `500 24px ${sans}`;
+    g.fillText(k, x, 512);
+    g.fillStyle = '#182730'; g.font = `600 36px ${sans}`;
+    g.fillText(val, x, 562);
+  });
+
+  g.fillStyle = '#4F5F66'; g.font = `400 32px ${sans}`;
+  const lines = wrapLines(g, v.blurb, W-192).slice(0, 4);
+  lines.forEach((ln, i) => g.fillText(ln, 96, 654 + i*50));
+
+  let y = 654 + lines.length*50 + 58;
+  g.fillStyle = '#C9603C'; g.font = `600 24px ${sans}`;
+  g.fillText(lang === 'en' ? 'HIGHLIGHTS' : '此行亮点', 96, y);
+  y += 52;
+  v.highlights.slice(0, 3).forEach(h => {
+    const hl = wrapLines(g, h, W-300).slice(0, 2);
+    g.fillStyle = '#C9603C'; g.font = `600 30px ${sans}`;
+    g.fillText('·', 96, y);
+    g.fillStyle = '#182730'; g.font = `400 30px ${sans}`;
+    hl.forEach((ln, i) => g.fillText(ln, 128, y + i*42));
+    y += hl.length*42 + 22;
+  });
+
+  const qy = H - 392;
+  g.fillStyle = '#FFFDF8';
+  roundRect(g, 688, qy, 296, 296, 26); g.fill();
+  g.strokeStyle = '#E4DCCB'; g.lineWidth = 2; g.stroke();
+  drawQRBlock(g, location.href, 718, qy + 30, 236, '#182730');
+
+  g.fillStyle = '#182730'; g.font = `600 32px ${sans}`;
+  g.fillText(SH.caption, 96, qy + 60);
+  g.fillStyle = '#8B938F'; g.font = `400 24px ${sans}`;
+  g.fillText(location.host, 96, qy + 104);
+  g.fillStyle = '#B08A3E'; g.font = `600 24px ${sans}`;
+  g.fillText(lang === 'en' ? 'Shake it, go somewhere' : '摇一摇，去个没想过的地方', 96, qy + 156);
+
+  g.fillStyle = '#E4DCCB';
+  g.fillRect(96, H-64, W-192, 1);
+  g.fillStyle = '#8B938F'; g.font = `400 22px ${sans}`;
+  g.fillText(lang === 'en' ? 'Fares and hours are estimates, not live quotes.' : '票价与时长均为估算，非实时报价。', 96, H-28);
+
+  return c;
+}
+
+function copyText(text, cb){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(cb).catch(() => fallbackCopy(text, cb));
+  } else fallbackCopy(text, cb);
 }
 
 /* ---------------- 收藏 ---------------- */
 function isFav(name){ return state.favorites.includes(name); }
 function toggleFav(name, btn){
+  const t = S();
   if(isFav(name)){
     state.favorites = state.favorites.filter(x=>x!==name);
-    toast('已从收藏里去掉');
+    toast(t.tUnsaved);
   } else {
     state.favorites.unshift(name);
-    toast(store.persistent ? '收好了' : '收好了（本页面刷新后会清空）');
+    toast(store.persistent ? t.tSaved : t.tSavedMem);
   }
   store.set('shake-travel-favs', state.favorites);
-  if(btn) btn.textContent = isFav(name) ? '★ 已收着' : '☆ 收着';
+  if(btn) btn.textContent = isFav(name) ? t.favOn : t.fav;
   renderFavs();
 }
 function renderFavs(){
@@ -1555,33 +5040,37 @@ function renderFavs(){
   list.innerHTML = state.favorites.map(name => {
     const d = DESTS.find(x=>x.name===name);
     if(!d) return '';
-    return `<div class="fav-item"><div><b>${d.name}</b> <span>${d.region} · ${d.tags.join(' / ')}</span></div><span>${monthsText(d.months)}</span></div>`;
+    const v = view(d);
+    return `<div class="fav-item"><div><b>${v.name}</b> <span>${v.region} · ${d.tags.map(tagLabel).join(' / ')}</span></div><span>${monthsText(d.months)}</span></div>`;
   }).join('');
 }
 
 /* ---------------- 复制 ---------------- */
 function copyPlan(dest, tr, budget, portName){
+  const v = view(dest), t = S();
   const start = parseISO(state.start), end = parseISO(state.end);
-  const lines = [];
-  lines.push(`【${dest.name}·${dest.region}】${fmtDate(start)}–${fmtDate(end)} ${state.days}天 · 从${state.origin}（${state.hub.n}）出发`);
-  lines.push('');
-  lines.push(dest.blurb);
-  lines.push('');
-  lines.push(`怎么去：${state.origin}/${state.hub.n} → ${portName}，${tr.mode}约${hoursText(tr.hours)}${tr.transfer?'（含中转）':''}，接驳：${dest.gateway}，往返约${money(tr.price)}/人`);
-  lines.push(`住：${dest.stay}`);
-  lines.push('');
-  lines.push(`行程：`);
-  buildDays(dest, state.days, tr, state.origin, portName, legFor(dest, null)).forEach(day => {
-    lines.push(day.t);
-    day.slots.forEach(([k,v]) => lines.push(`  ${k}：${v}`));
+  const city = cityLabel(state.origin), hubName = portLabel(state.hub.n);
+  const legText = lang === 'en' ? legEN(dest) : legFor(dest, null);
+  const L = [];
+  L.push(`${v.name} · ${v.region}  |  ${fmtDate(start)} – ${fmtDate(end)}  |  ${t.days(state.days)}  |  ${city} → ${portName}`);
+  L.push('');
+  L.push(v.blurb);
+  L.push('');
+  L.push(`${t.secRoute}: ${city}/${hubName} → ${portName} · ${modeLabelOf(tr.mode)} ${hoursText(tr.hours)} · ${legText} · ${money(tr.price)}`);
+  L.push(`${t.stay}: ${v.stay}`);
+  L.push('');
+  L.push(`${t.secDay}:`);
+  buildDays(dest, state.days, tr, city, portName, legText).forEach(day => {
+    L.push(day.t);
+    day.slots.forEach(([k,val]) => L.push(`  ${k}: ${val}`));
   });
-  lines.push('');
-  lines.push(`预算（人均）：大交通${money(tr.price)} + 当地每天${money(dest.perDay*LEVEL_MULT[state.level])}×${state.days}天 ≈ ${money(budget.total)}（${state.level}档）`);
-  lines.push('');
-  lines.push(`提醒：${dest.tip}`);
-  const text = lines.join('\n');
+  L.push('');
+  L.push(`${t.secBudget}: ${money(budget.total)} (${levelLabel(state.level)})`);
+  L.push('');
+  L.push(`${t.secNotes}: ${v.tip}`);
+  const text = L.join('\n');
 
-  const done = () => toast('行程已复制，可以直接粘给同行的人');
+  const done = () => toast(t.tCopied);
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
   } else fallbackCopy(text, done);
@@ -1590,7 +5079,7 @@ function fallbackCopy(text, cb){
   const ta = document.createElement('textarea');
   ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); cb(); } catch(e){ toast('复制失败，手动选一下文字吧'); }
+  try { document.execCommand('copy'); cb(); } catch(e){ toast(S().tCopyFail); }
   document.body.removeChild(ta);
 }
 
@@ -1606,15 +5095,15 @@ function toast(msg){
 /* ---------------- 摇一摇 ---------------- */
 function startRoll(){
   if(state.rolling) return;
-  if(!state.start){ toast('先选个出发日期'); return; }
+  if(!state.start){ toast(S().tNoDate); return; }
   const pool = buildPool();
   if(!pool.length){
-    toast('这个条件下没匹配到地方，把天数或主题放宽一点');
+    toast(S().tNoMatch);
     return;
   }
   state.rolling = true;
   document.body.classList.add('rolling');
-  $('#orbLabel').textContent = '摇';
+  $('#orbLabel').textContent = lang === 'en' ? 'Shaking' : '摇';
   $('#orbSub').textContent = 'ROLLING';
   const line = $('#rollLine');
   line.classList.remove('empty');
@@ -1636,7 +5125,7 @@ function finishRoll(pool){
   const chosen = pickOne(pool);
   state.rolling = false;
   document.body.classList.remove('rolling');
-  $('#orbLabel').textContent = '摇一摇';
+  $('#orbLabel').textContent = S().orbLabel;
   $('#orbSub').textContent = 'SHAKE';
   if(navigator.vibrate) { try{ navigator.vibrate([12,40,18]); }catch(e){} }
 
@@ -1645,8 +5134,11 @@ function finishRoll(pool){
   state.recent = state.recent.slice(0,3);
 
   $('#rollLine').textContent = `${chosen.dest.name} · ${chosen.dest.region}`;
-  const fameWord = state.fame === 'hot' ? '热门' : state.fame === 'hidden' ? '小众' : '';
-  $('#poolNote').textContent = `从 ${pool.length} 个${fameWord}候选里抽中 · 按匹配度加权，不是纯随机`;
+  track('roll', { d: chosen.dest.name });
+  const fameWord = lang === 'en'
+    ? (state.fame === 'hot' ? 'popular ' : state.fame === 'hidden' ? 'offbeat ' : '')
+    : (state.fame === 'hot' ? '热门' : state.fame === 'hidden' ? '小众' : '');
+  $('#poolNote').textContent = S().poolNote(pool.length, fameWord);
   renderResult(chosen);
   const box = $('#result');
   if(box.scrollIntoView) box.scrollIntoView({behavior:'smooth', block:'start'});
@@ -1677,9 +5169,9 @@ function enableMotion(){
   if(motionReady) return;
   if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
     DeviceMotionEvent.requestPermission().then(res => {
-      if(res === 'granted'){ window.addEventListener('devicemotion', onMotion); motionReady = true; toast('摇一摇已打开'); }
-      else toast('没拿到动作权限，可以直接点按钮');
-    }).catch(()=>toast('这台设备不支持动作感应，点按钮吧'));
+      if(res === 'granted'){ window.addEventListener('devicemotion', onMotion); motionReady = true; toast(S().tMotion); }
+      else toast(S().tMotionDenied);
+    }).catch(()=>toast(S().tMotionNo));
     return;
   }
   if(typeof DeviceMotionEvent !== 'undefined' || 'ondevicemotion' in window){
@@ -1708,18 +5200,35 @@ function pointerShake(e){
 
 /* ---------------- 假期类型 / 出发门户 ---------------- */
 const LEAVE_HINT = {
-  '年假':'年假要提前跟主管报备；贴着法定假期请，能直接拼出一段长假。',
-  '调休':'调休有有效期，一般攒不了太久；适合 1–3 天的短途，别一次用光。',
-  '法定节假日':'日期由国务院统一安排，人最多、价最高；注意别把调休上班日算成休息。'
+  zh: {
+    '年假':'年假要提前跟主管报备；贴着法定假期请，能直接拼出一段长假。',
+    '调休':'调休有有效期，一般攒不了太久；适合 1–3 天的短途，别一次用光。',
+    '法定节假日':'日期由国务院统一安排，人最多、价最高；注意别把调休上班日算成休息。'
+  },
+  en: {
+    '年假':'Annual leave needs sign-off from your manager. Bolt it onto a public holiday and you get a long block.',
+    '调休':'Comp days expire, so do not bank them. Good for one to three days.',
+    '法定节假日':'Dates are set by the State Council and everyone travels at once. Watch the make-up workdays.'
+  }
 };
 
 function renderHubs(){
   const city = CITIES.find(c => c.n === state.origin) || CITIES[0];
   const box = $('#hub');
   box.innerHTML = city.hubs.map((h,i) =>
-    `<button class="chip hub-chip" data-hub="${i}" aria-pressed="${i === 0 ? 'true' : 'false'}">${h.n}${h.c ? `<em>${h.c}</em>` : ''}</button>`
+    `<button class="chip hub-chip" data-hub="${i}" aria-pressed="${i === 0 ? 'true' : 'false'}">${portLabel(h.n)}${h.c ? `<em>${h.c}</em>` : ''}</button>`
   ).join('');
   state.hub = city.hubs[0];
+}
+
+/* 切语言时只刷新文案，不动用户已选的门户 */
+function relabelHubs(){
+  const city = CITIES.find(c => c.n === state.origin) || CITIES[0];
+  const box = $('#hub');
+  box.querySelectorAll('[data-hub]').forEach((b,i) => {
+    const h = city.hubs[i];
+    if(h) b.innerHTML = portLabel(h.n) + (h.c ? `<em>${h.c}</em>` : '');
+  });
 }
 
 function setHubByType(type){
@@ -1736,12 +5245,13 @@ function renderHolidayChips(){
   $('#holidayChips').innerHTML = HOLIDAYS.filter(h => h.e >= today).map(h => {
     const a = parseISO(h.s), b = parseISO(h.e);
     const n = Math.round((b - a) / 86400000) + 1;
-    return `<button class="chip tone-accent" data-hol="${h.name}">${h.name}<em>${a.getMonth()+1}/${a.getDate()}–${b.getMonth()+1}/${b.getDate()} · ${n}天</em></button>`;
+    const unit = lang === 'en' ? `${n}d` : `${n}天`;
+    return `<button class="chip tone-accent" data-hol="${h.name}">${holidayLabel(h.name)}<em>${a.getMonth()+1}/${a.getDate()}–${b.getMonth()+1}/${b.getDate()} · ${unit}</em></button>`;
   }).join('');
 }
 
 function renderLeaveHint(){
-  $('#leaveHint').textContent = LEAVE_HINT[state.leaveType] || '';
+  $('#leaveHint').textContent = (LEAVE_HINT[lang] || LEAVE_HINT.zh)[state.leaveType] || '';
   $('#holidayChips').hidden = state.leaveType !== '法定节假日';
   if(state.leaveType === '法定节假日') renderHolidayChips();
 }
@@ -1753,6 +5263,88 @@ function applyHoliday(name){
   $('#startDate').value = h.s; $('#endDate').value = h.e;
   syncDays();
   document.querySelectorAll('[data-hol]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hol === name)));
+}
+
+/* ---------------- 静态文案与语言切换 ---------------- */
+const STATIC = {
+  zh: {
+    h1:'摇一个<span class="mark">没想过的地方</span><br>然后好好待几天',
+    lede:'选好假期和出发门户，摇一下——掉出一个你没主动想过去、但此刻刚好合适的地方，连怎么去、每天怎么过、大概花多少都算给你。',
+    statDestUnit:'个目的地', statCityUnit:'个出发城市', statHol:'年假期已收录',
+    setupTitle:'先说说你的假期', setupHint:'先定条件，再摇',
+    leaveLabel:'这是什么假', leaveNote:'决定拥挤程度和价格',
+    leaveAnnual:'年假', leaveComp:'调休', leaveHoliday:'法定节假日',
+    datesLabel:'出发与返回', originLabel:'从哪个城市出发', originNote:'具体到机场 / 车站',
+    themesLabel:'想去的感觉（可多选，也可以不选）',
+    scopeLabel:'范围', scopeAny:'都行', scopeDom:'国内', scopeAbroad:'出境',
+    fameLabel:'热度', fameNote:'热门省心，小众安静', fameAny:'都行', fameHot:'热门', fameHidden:'小众',
+    levelLabel:'花钱方式', levelFrugal:'能省就省', levelBalanced:'舒适不浪费', levelComfort:'舒服最重要',
+    orbLabel:'摇一摇', orbSub:'SHAKE',
+    orbHint:'手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b>',
+    rollInit:'还什么都没摇。先确认上面的假期，再动手。',
+    favsTitle:'收着的',
+    foot1:'<b>关于匹配</b>：所有结果来自本地加权算法——按季节、天数、偏好、预算、交通五项打分，再按分数加权随机抽取。所以同样的条件每次摇出来的不一样，但不会离谱到你根本去不了。',
+    foot2:'<b>关于数据</b>：票价、时长、花销均为按出发地距离估算的参考值，不含实时航班与酒店报价；出行前请自己核实班次、签证与天气。'
+  },
+  en: {
+    h1:'Land somewhere <span class="mark">unplanned</span><br>and stay a few days',
+    lede:'Set your dates and where you are leaving from, then shake. You get somewhere you would not have picked yourself — the route, the days and the bill already worked out.',
+    statDestUnit:'destinations', statCityUnit:'cities', statHol:'holidays built in',
+    setupTitle:'Tell me about the time off', setupHint:'set the terms, then shake',
+    leaveLabel:'What kind of leave', leaveNote:'drives crowds and prices',
+    leaveAnnual:'Annual leave', leaveComp:'Comp day', leaveHoliday:'Public holiday',
+    datesLabel:'Dates', originLabel:'Leaving from', originNote:'airport or station',
+    themesLabel:'What you are in the mood for (optional)',
+    scopeLabel:'Scope', scopeAny:'Anywhere', scopeDom:'In China', scopeAbroad:'Abroad',
+    fameLabel:'Crowds', fameNote:'popular is easier, offbeat is quieter', fameAny:'Any', fameHot:'Popular', fameHidden:'Offbeat',
+    levelLabel:'Spending', levelFrugal:'Frugal', levelBalanced:'Balanced', levelComfort:'Comfort first',
+    orbLabel:'Shake', orbSub:'SHAKE',
+    orbHint:'On a phone, <b>shake it</b>. On a computer, <b>click</b>, hit <b>space</b>, or <b>swipe left and right</b>.',
+    rollInit:'Nothing yet. Check the dates above, then go.',
+    favsTitle:'Saved',
+    foot1:'<b>About matching</b>: every result comes from a local weighted algorithm — season, trip length, taste, budget and access are scored, then drawn by weight. Same settings, different result each time, but never somewhere you could not actually go.',
+    foot2:'<b>About the data</b>: fares, durations and costs are estimates derived from distance, not live flight or hotel quotes. Verify schedules, visas and weather before you travel.'
+  }
+};
+
+function applyLang(l){
+  lang = l;
+  document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+  const D = STATIC[l] || STATIC.zh;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if(D[k] != null) el.textContent = D[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.dataset.i18nHtml;
+    if(D[k] != null) el.innerHTML = D[k];
+  });
+  document.querySelectorAll('#langSwitch [data-lang]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  document.querySelectorAll('[data-days]').forEach(b => b.textContent = S().chip(Number(b.dataset.days)));
+  document.querySelectorAll('[data-theme]').forEach(b => b.textContent = tagLabel(b.dataset.theme));
+
+  relabelHubs();
+  renderLeaveHint();
+  syncDays();
+  renderFavs();
+
+  $('#storeNote').textContent = store.persistent ? '' : (l === 'en'
+    ? 'This preview gives pages no storage permission, so saved places only last for this visit.'
+    : '当前预览环境不给页面存储权限，收藏只在这次浏览里有效。');
+
+  if(state.current){
+    const dd = DESTS.find(x => x.name === state.current);
+    if(dd){
+      const vv = view(dd);
+      $('#rollLine').textContent = `${vv.name} · ${vv.region}`;
+      if(!$('#result').hidden) renderResult(scoreDest(dd));
+    }
+  } else {
+    $('#rollLine').textContent = D.rollInit;
+    $('#poolNote').textContent = '';
+  }
 }
 
 /* ---------------- 初始化 ---------------- */
@@ -1775,7 +5367,7 @@ function syncDays(){
     if(diff >= 1) state.days = diff;
   }
   const label = $('#dayCount');
-  label.textContent = state.days + ' 天';
+  label.textContent = S().days(state.days);
   label.style.color = '#C9603C';
   document.querySelectorAll('[data-days]').forEach(b => {
     b.setAttribute('aria-pressed', String(Number(b.dataset.days) === state.days));
@@ -1900,6 +5492,16 @@ function init(){
 
   syncDays();
   renderLeaveHint();
+
+  $('#langSwitch').addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]');
+    if(!b || b.dataset.lang === lang) return;
+    applyLang(b.dataset.lang);
+    store.set('shake-travel-lang', lang);
+  });
+
+  applyLang(store.get('shake-travel-lang', 'zh'));
+  track('view');
 }
 
 let inited = false;
