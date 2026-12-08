@@ -4990,117 +4990,171 @@ function buildShareCard(dest, tr, budget, score){
   const v = view(dest);
   const t = S();
   const SH = SHARE[lang];
-  const W = 1080, H = 1740;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext && c.getContext('2d');
-  if(!g) return null;
+  const W = 1080, PAD = 96, CW = W - PAD*2;
   const serif = '"Songti SC","STSong","Songti TC","Noto Serif SC",Georgia,serif';
   const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif';
   const INK = '#182730', INK2 = '#4F5F66', INK3 = '#8B938F', ACCENT = '#C9603C', LINE = '#E4DCCB';
 
-  g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, H);
-  g.fillStyle = ACCENT; g.fillRect(0, 0, W, 12);
+  const probeCanvas = document.createElement('canvas');
+  const probe = probeCanvas.getContext && probeCanvas.getContext('2d');
+  if(!probe) return null;
 
-  // 品牌
-  g.beginPath(); g.arc(104, 150, 7, 0, Math.PI*2); g.fillStyle = ACCENT; g.fill();
-  g.fillStyle = INK3; g.font = `600 22px ${sans}`;
-  g.fillText('SHAKE TO WANDER', 126, 158);
+  // 预排版：先量宽度和行数，再决定画布高度
+  let nameSize = 128;
+  do { probe.font = `600 ${nameSize}px ${serif}`; if(probe.measureText(v.name).width <= CW) break; nameSize -= 8; } while(nameSize > 52);
+  probe.font = `400 30px ${sans}`;
+  const blurbLines = wrapLines(probe, v.blurb, CW).slice(0, 3);
+  const hls = v.highlights.slice(0, 4);
 
-  // 右上：热度 + 匹配度
-  const tags = [dest.tier === 'hidden' ? t.tierHidden : t.tierHot, `${score}`];
-  let tx = W - 96;
-  g.font = `600 22px ${sans}`;
-  tags.slice().reverse().forEach((label, i) => {
-    const txt = i === 0 ? `${label} ${lang === 'en' ? 'match' : '匹配'}` : label;
-    const w = g.measureText(txt).width + 34;
-    tx -= w;
-    g.fillStyle = i === 0 ? '#E5EDE3' : '#F6E3D6';
-    roundRect(g, tx, 128, w, 44, 22); g.fill();
-    g.fillStyle = i === 0 ? '#4C6A49' : '#9A4F30';
-    g.fillText(txt, tx + 17, 157);
-    tx -= 10;
-  });
+  const fromName = cityLabel(state.origin);
+  const portName = portLabel(tr.port ? tr.port.n : dest.name);
+  const legText = lang === 'en' ? legEN(dest) : legFor(dest, tr.port);
+  const plan = buildDays(dest, state.days, tr, fromName, portName, legText).slice(0, 12);
 
-  // 名称
-  let fs = 128;
-  g.fillStyle = INK;
-  do { g.font = `600 ${fs}px ${serif}`; if(g.measureText(v.name).width <= W-192) break; fs -= 8; } while(fs > 52);
-  g.fillText(v.name, 96, 352);
+  const hubRef = state.hub || CITIES[0].hubs[0];
+  const distKm = Math.round(haversine(hubRef, dest));
+  const coordLine = `${Math.abs(dest.lat).toFixed(1)}°${dest.lat >= 0 ? 'N' : 'S'} ${Math.abs(dest.lon).toFixed(1)}°${dest.lon >= 0 ? 'E' : 'W'}  ·  ${dirName(bearing(hubRef, dest))}  ·  ${distKm.toLocaleString('en-US')} km`;
 
-  g.fillStyle = INK2; g.font = `400 38px ${sans}`;
-  g.fillText(v.region, 100, 418);
+  const paint = (g) => {
+    let y = 0;
+    g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, 20000);
+    g.fillStyle = ACCENT; g.fillRect(0, 0, W, 12);
 
-  g.strokeStyle = LINE; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(96, 474); g.lineTo(W-96, 474); g.stroke();
+    // 品牌
+    y = 108;
+    g.beginPath(); g.arc(PAD + 8, y + 8, 7, 0, Math.PI*2); g.fillStyle = ACCENT; g.fill();
+    g.fillStyle = INK3; g.font = `600 22px ${sans}`;
+    g.fillText('SHAKE TO WANDER', PAD + 30, y + 15);
 
-  // 四格信息（两列，避免长文本挤在一起）
-  const cells = [
-    [t.metaDates, `${shortDate(parseISO(state.start))} – ${shortDate(parseISO(state.end))}`],
-    [t.metaFrom, cityLabel(state.origin)],
-    [lang === 'en' ? 'Length' : '天数', t.days(state.days)],
-    [t.metaPer, money(budget.total)]
-  ];
-  cells.forEach(([k, val], i) => {
-    const x = 96 + (i % 2) * 452;
-    const y = 536 + Math.floor(i / 2) * 96;
-    g.fillStyle = INK3; g.font = `500 22px ${sans}`;
-    g.fillText(k, x, y);
-    g.fillStyle = INK; g.font = `600 34px ${sans}`;
-    g.fillText(ellipsis(g, val, 420), x, y + 44);
-  });
+    // 右上徽标
+    let tx = W - PAD;
+    g.font = `600 22px ${sans}`;
+    const badges = [
+      [`${score} ${lang === 'en' ? 'match' : '匹配'}`, '#E5EDE3', '#4C6A49'],
+      [dest.tier === 'hidden' ? t.tierHidden : t.tierHot, '#F6E3D6', '#9A4F30']
+    ];
+    badges.forEach(([label, bg, fg]) => {
+      const w = g.measureText(label).width + 34;
+      tx -= w;
+      g.fillStyle = bg; roundRect(g, tx, y - 14, w, 44, 22); g.fill();
+      g.fillStyle = fg; g.fillText(label, tx + 17, y + 15);
+      tx -= 10;
+    });
 
-  // 简介
-  g.fillStyle = INK2; g.font = `400 30px ${sans}`;
-  const lines = wrapLines(g, v.blurb, W-192).slice(0, 3);
-  let y = 762;
-  lines.forEach(ln => { g.fillText(ln, 96, y); y += 48; });
+    // 名称 / 地区 / 坐标
+    g.fillStyle = INK; g.font = `600 ${nameSize}px ${serif}`;
+    g.fillText(v.name, PAD, 344);
+    g.fillStyle = INK2; g.font = `400 38px ${sans}`;
+    g.fillText(v.region, PAD + 4, 404);
+    g.fillStyle = INK3; g.font = `400 21px ${sans}`;
+    g.fillText(coordLine, PAD + 4, 446);
 
-  // 亮点
-  y += 34;
-  g.fillStyle = ACCENT; g.font = `600 22px ${sans}`;
-  g.fillText(lang === 'en' ? 'HIGHLIGHTS' : '此行亮点', 96, y);
-  y += 46;
-  v.highlights.slice(0, 4).forEach(h => {
-    g.fillStyle = ACCENT; g.font = `600 28px ${sans}`;
-    g.fillText('·', 96, y);
-    g.fillStyle = INK; g.font = `400 28px ${sans}`;
-    g.fillText(ellipsis(g, h, W-300), 126, y);
+    g.strokeStyle = LINE; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PAD, 490); g.lineTo(W - PAD, 490); g.stroke();
+
+    // 四格
+    const cells = [
+      [t.metaDates, `${shortDate(parseISO(state.start))} – ${shortDate(parseISO(state.end))}`],
+      [t.metaFrom, fromName],
+      [lang === 'en' ? 'Length' : '天数', t.days(state.days)],
+      [t.metaPer, money(budget.total)]
+    ];
+    cells.forEach(([k, val], i) => {
+      const x = PAD + (i % 2) * 452;
+      const cy = 552 + Math.floor(i / 2) * 92;
+      g.fillStyle = INK3; g.font = `500 22px ${sans}`;
+      g.fillText(k, x, cy);
+      g.fillStyle = INK; g.font = `600 34px ${sans}`;
+      g.fillText(ellipsis(g, val, 420), x, cy + 44);
+    });
+
+    // 简介
+    y = 772;
+    g.fillStyle = INK2; g.font = `400 30px ${sans}`;
+    blurbLines.forEach(ln => { g.fillText(ln, PAD, y); y += 48; });
+
+    // 亮点
+    y += 30;
+    g.fillStyle = ACCENT; g.font = `600 21px ${sans}`;
+    g.fillText(lang === 'en' ? 'HIGHLIGHTS' : '此行亮点', PAD, y);
     y += 44;
-  });
+    hls.forEach(h => {
+      g.fillStyle = ACCENT; g.font = `600 26px ${sans}`;
+      g.fillText('·', PAD, y);
+      g.fillStyle = INK; g.font = `400 27px ${sans}`;
+      g.fillText(ellipsis(g, h, CW - 40), PAD + 30, y);
+      y += 43;
+    });
 
-  // 怎么去 / 住哪
-  y += 18;
-  const row = (label, text) => {
-    g.fillStyle = INK3; g.font = `500 22px ${sans}`;
-    g.fillText(label, 96, y);
-    g.fillStyle = INK; g.font = `400 26px ${sans}`;
-    g.fillText(ellipsis(g, text, W-330), 230, y);
-    y += 44;
+    // 逐日行程
+    y += 34;
+    g.fillStyle = ACCENT; g.font = `600 21px ${sans}`;
+    g.fillText(lang === 'en' ? 'DAY BY DAY' : '每天怎么过', PAD, y);
+    y += 16;
+    plan.forEach((day, i) => {
+      y += 74;
+      g.fillStyle = i === 0 ? ACCENT : '#D8CDB8';
+      g.beginPath(); g.arc(PAD + 7, y - 8, 6, 0, Math.PI*2); g.fill();
+      if(i < plan.length - 1){
+        g.strokeStyle = '#EBE3D3'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(PAD + 7, y - 2); g.lineTo(PAD + 7, y + 56); g.stroke();
+      }
+      g.fillStyle = INK; g.font = `600 27px ${sans}`;
+      g.fillText(ellipsis(g, day.t, CW - 30), PAD + 30, y);
+      const sub = (day.slots[0] && day.slots[0][1]) || '';
+      g.fillStyle = INK3; g.font = `400 22px ${sans}`;
+      g.fillText(ellipsis(g, sub, CW - 30), PAD + 30, y + 34);
+    });
+    if(state.days > plan.length){
+      y += 62;
+      g.fillStyle = INK3; g.font = `400 22px ${sans}`;
+      g.fillText(lang === 'en' ? `+ ${state.days - plan.length} more days in the app` : `另有 ${state.days - plan.length} 天，见线上完整行程`, PAD + 30, y);
+    }
+    y += 30;
+
+    // 怎么去 / 住哪
+    y += 76;
+    const row = (label, text) => {
+      g.fillStyle = INK3; g.font = `500 21px ${sans}`;
+      g.fillText(label, PAD, y);
+      g.fillStyle = INK2; g.font = `400 24px ${sans}`;
+      g.fillText(ellipsis(g, text, CW - 140), PAD + 132, y);
+      y += 40;
+    };
+    row(t.secRoute, `${fromName} → ${portName} · ${hoursText(tr.hours)}`);
+    row(t.stay, v.stay);
+
+    // 二维码区
+    y += 26;
+    g.fillStyle = '#FFFDF8';
+    roundRect(g, W - PAD - 296, y, 296, 296, 26); g.fill();
+    g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
+    drawQRBlock(g, location.href, W - PAD - 266, y + 30, 236, INK);
+
+    g.fillStyle = INK; g.font = `600 28px ${sans}`;
+    g.fillText(SH.caption, PAD, y + 62);
+    g.fillStyle = INK3; g.font = `400 21px ${sans}`;
+    g.fillText(location.host, PAD, y + 102);
+    g.fillStyle = '#B08A3E'; g.font = `600 21px ${sans}`;
+    g.fillText(lang === 'en' ? 'Shake it, go somewhere' : '摇一摇，去个没想过的地方', PAD, y + 144);
+    g.fillStyle = INK3; g.font = `400 19px ${sans}`;
+    g.fillText(lang === 'en' ? 'Fares and hours are estimates.' : '票价与时长均为估算，非真实报价。', PAD, y + 186);
+
+    // 页脚
+    y += 296 + 44;
+    g.fillStyle = LINE; g.fillRect(PAD, y, CW, 1);
+    g.fillStyle = INK3; g.font = `400 19px ${sans}`;
+    g.fillText(lang === 'en' ? 'Made with Shake to Wander' : '由「摇一摇去旅行」生成', PAD, y + 26);
+    return y + 64;
   };
-  row(t.secRoute, `${cityLabel(state.origin)} → ${portLabel(tr.port ? tr.port.n : dest.name)} · ${hoursText(tr.hours)}`);
-  row(t.stay, v.stay);
 
-  // 底部二维码区
-  const qy = H - 392;
-  g.fillStyle = '#FFFDF8';
-  roundRect(g, 688, qy, 296, 296, 26); g.fill();
-  g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
-  drawQRBlock(g, location.href, 718, qy + 30, 236, INK);
-
-  g.fillStyle = INK; g.font = `600 30px ${sans}`;
-  g.fillText(SH.caption, 96, qy + 56);
-  g.fillStyle = INK3; g.font = `400 22px ${sans}`;
-  g.fillText(location.host, 96, qy + 98);
-  g.fillStyle = '#B08A3E'; g.font = `600 22px ${sans}`;
-  g.fillText(lang === 'en' ? 'Shake it, go somewhere' : '摇一摇，去个没想过的地方', 96, qy + 144);
-  g.fillStyle = INK3; g.font = `400 20px ${sans}`;
-  g.fillText(lang === 'en' ? 'Fares and hours are estimates.' : '票价与时长均为估算。', 96, qy + 186);
-
-  g.fillStyle = LINE; g.fillRect(96, H-64, W-192, 1);
-  g.fillStyle = INK3; g.font = `400 20px ${sans}`;
-  g.fillText(lang === 'en' ? 'Made with Shake to Wander' : '由「摇一摇去旅行」生成', 96, H-26);
-
+  // 第一遍量高度，第二遍按真实尺寸绘制
+  const probeH = paint(probe);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = Math.max(1400, Math.ceil(probeH));
+  const g = c.getContext && c.getContext('2d');
+  if(!g) return null;
+  paint(g);
   return c;
 }
 
