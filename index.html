@@ -279,7 +279,11 @@ input[type=date]:focus,select:focus{outline:2px solid var(--accent-soft);outline
 .share-copy span{font-size:11.5px;color:var(--ink3);line-height:1.55}
 .share-btns{display:flex;gap:8px;flex-wrap:wrap}
 .share-preview{margin-top:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.share-preview[hidden]{display:none!important}
 .share-preview img{width:100%;max-width:320px;border-radius:14px;border:1px solid var(--line);display:block}
+.share-save{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:320px}
+.share-save .btn{flex:0 0 auto;min-height:44px}
+.share-hint{font-size:11.5px;color:var(--ink3);flex:1 1 130px;line-height:1.6}
 .btn{
   flex:1 1 140px;border:1px solid var(--ink);background:var(--ink);color:#FFF8EC;
   border-radius:13px;padding:13px 16px;font-size:14px;font-family:var(--sans);cursor:pointer;
@@ -4386,8 +4390,8 @@ const STR = {
 const S = () => STR[lang];
 
 const SHARE = {
-  zh:{title:'分享这个盲盒', scan:'扫码打开这个网站', hint:'生成一张图，发朋友圈或群里', make:'生成分享图', save:'保存图片', copy:'复制链接', copied:'链接已复制', caption:'扫码摇一个没想过的地方'},
-  en:{title:'Share this roll', scan:'Scan to open the site', hint:'Make an image and post it', make:'Make share card', save:'Save image', copy:'Copy link', copied:'Link copied', caption:'Scan to roll somewhere unplanned'}
+  zh:{title:'分享这个盲盒', scan:'扫码打开这个网站', hint:'生成一张图，发朋友圈或群里', make:'生成分享图', save:'保存到相册', copy:'复制链接', copied:'链接已复制', caption:'扫码摇一个没想过的地方', hint2:'iPhone 上如果没弹出保存，长按图片也能存进相册'},
+  en:{title:'Share this roll', scan:'Scan to open the site', hint:'Make an image and post it', make:'Make share card', save:'Save to photos', copy:'Copy link', copied:'Link copied', caption:'Scan to roll somewhere unplanned', hint2:'On iPhone, long-press the image if the save sheet does not appear'}
 };
 
 /* ---------------- 工具 ---------------- */
@@ -4844,7 +4848,10 @@ function renderResult(s){
       </div>
       <div class="share-preview" id="sharePreview" hidden>
         <img id="shareImg" alt="">
-        <button class="btn small" id="saveBtn">${SHARE[lang].save}</button>
+        <div class="share-save">
+          <button class="btn" id="saveBtn">${SHARE[lang].save}</button>
+          <span class="share-hint">${SHARE[lang].hint2}</span>
+        </div>
       </div>
     </div>
   </article>`;
@@ -4870,17 +4877,14 @@ function renderResult(s){
   const shareUrl = location.href;
   drawQR($('#qrMini'), shareUrl, 132, 8);
   $('#cardBtn').addEventListener('click', () => {
-    const c = buildShareCard(d, tr.best, budget);
+    const c = buildShareCard(d, tr.best, budget, scorePct);
     if(!c){ toast(lang === 'en' ? 'This browser cannot draw the card' : '这个浏览器不支持生成图片'); return; }
+    const fname = `shake-${(d.en ? d.en.n : d.name).replace(/[^\w\u4e00-\u9fa5]+/g,'-')}.png`;
     $('#shareImg').src = c.toDataURL('image/png');
-    $('#sharePreview').hidden = false;
-    $('#sharePreview').querySelector('#saveBtn').onclick = () => {
-      const a = document.createElement('a');
-      a.href = c.toDataURL('image/png');
-      a.download = `shake-${(d.en ? d.en.n : d.name).replace(/[^\w\u4e00-\u9fa5]+/g,'-')}.png`;
-      a.click();
-      toast(lang === 'en' ? 'Image saved' : '图片已保存');
-    };
+    const box = $('#sharePreview');
+    box.hidden = false;
+    $('#saveBtn').onclick = () => saveCanvas(c, fname);
+    if(box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   $('#linkBtn').addEventListener('click', () => {
     copyText(shareUrl, () => toast(SHARE[lang].copied));
@@ -4971,84 +4975,164 @@ function roundRect(g, x, y, w, h, r){
   g.closePath();
 }
 
-function buildShareCard(dest, tr, budget){
+function ellipsis(g, text, maxW){
+  if(g.measureText(text).width <= maxW) return text;
+  let t = text;
+  while(t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+
+function shortDate(d){
+  return lang === 'en' ? `${EN_MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getMonth()+1}.${d.getDate()}`;
+}
+
+function buildShareCard(dest, tr, budget, score){
   const v = view(dest);
-  const W = 1080, H = 1440;
+  const t = S();
+  const SH = SHARE[lang];
+  const W = 1080, H = 1740;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext && c.getContext('2d');
   if(!g) return null;
-  const serif = '"Songti SC","STSong","Noto Serif SC",Georgia,serif';
+  const serif = '"Songti SC","STSong","Songti TC","Noto Serif SC",Georgia,serif';
   const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif';
-  const SH = SHARE[lang];
+  const INK = '#182730', INK2 = '#4F5F66', INK3 = '#8B938F', ACCENT = '#C9603C', LINE = '#E4DCCB';
 
   g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#C9603C'; g.fillRect(0, 0, W, 12);
+  g.fillStyle = ACCENT; g.fillRect(0, 0, W, 12);
 
-  g.beginPath(); g.arc(104, 152, 7, 0, Math.PI*2); g.fillStyle = '#C9603C'; g.fill();
-  g.fillStyle = '#8B938F'; g.font = `600 24px ${sans}`;
-  g.fillText('SHAKE TO WANDER', 126, 161);
+  // 品牌
+  g.beginPath(); g.arc(104, 150, 7, 0, Math.PI*2); g.fillStyle = ACCENT; g.fill();
+  g.fillStyle = INK3; g.font = `600 22px ${sans}`;
+  g.fillText('SHAKE TO WANDER', 126, 158);
 
-  let fs = 124;
-  g.fillStyle = '#182730';
+  // 右上：热度 + 匹配度
+  const tags = [dest.tier === 'hidden' ? t.tierHidden : t.tierHot, `${score}`];
+  let tx = W - 96;
+  g.font = `600 22px ${sans}`;
+  tags.slice().reverse().forEach((label, i) => {
+    const txt = i === 0 ? `${label} ${lang === 'en' ? 'match' : '匹配'}` : label;
+    const w = g.measureText(txt).width + 34;
+    tx -= w;
+    g.fillStyle = i === 0 ? '#E5EDE3' : '#F6E3D6';
+    roundRect(g, tx, 128, w, 44, 22); g.fill();
+    g.fillStyle = i === 0 ? '#4C6A49' : '#9A4F30';
+    g.fillText(txt, tx + 17, 157);
+    tx -= 10;
+  });
+
+  // 名称
+  let fs = 128;
+  g.fillStyle = INK;
   do { g.font = `600 ${fs}px ${serif}`; if(g.measureText(v.name).width <= W-192) break; fs -= 8; } while(fs > 52);
-  g.fillText(v.name, 96, 336);
+  g.fillText(v.name, 96, 352);
 
-  g.fillStyle = '#4F5F66'; g.font = `400 38px ${sans}`;
-  g.fillText(v.region, 100, 398);
+  g.fillStyle = INK2; g.font = `400 38px ${sans}`;
+  g.fillText(v.region, 100, 418);
 
-  g.strokeStyle = '#E4DCCB'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(96, 452); g.lineTo(W-96, 452); g.stroke();
+  g.strokeStyle = LINE; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(96, 474); g.lineTo(W-96, 474); g.stroke();
 
-  const meta = [
-    [lang === 'en' ? 'Dates' : '假期', `${fmtDate(parseISO(state.start))} – ${fmtDate(parseISO(state.end))}`],
-    [lang === 'en' ? 'Length' : '天数', S().days(state.days)],
-    [lang === 'en' ? 'Per person' : '人均', money(budget.total)]
+  // 四格信息（两列，避免长文本挤在一起）
+  const cells = [
+    [t.metaDates, `${shortDate(parseISO(state.start))} – ${shortDate(parseISO(state.end))}`],
+    [t.metaFrom, cityLabel(state.origin)],
+    [lang === 'en' ? 'Length' : '天数', t.days(state.days)],
+    [t.metaPer, money(budget.total)]
   ];
-  meta.forEach(([k, val], i) => {
-    const x = 96 + i * 300;
-    g.fillStyle = '#8B938F'; g.font = `500 24px ${sans}`;
-    g.fillText(k, x, 512);
-    g.fillStyle = '#182730'; g.font = `600 36px ${sans}`;
-    g.fillText(val, x, 562);
+  cells.forEach(([k, val], i) => {
+    const x = 96 + (i % 2) * 452;
+    const y = 536 + Math.floor(i / 2) * 96;
+    g.fillStyle = INK3; g.font = `500 22px ${sans}`;
+    g.fillText(k, x, y);
+    g.fillStyle = INK; g.font = `600 34px ${sans}`;
+    g.fillText(ellipsis(g, val, 420), x, y + 44);
   });
 
-  g.fillStyle = '#4F5F66'; g.font = `400 32px ${sans}`;
-  const lines = wrapLines(g, v.blurb, W-192).slice(0, 4);
-  lines.forEach((ln, i) => g.fillText(ln, 96, 654 + i*50));
+  // 简介
+  g.fillStyle = INK2; g.font = `400 30px ${sans}`;
+  const lines = wrapLines(g, v.blurb, W-192).slice(0, 3);
+  let y = 762;
+  lines.forEach(ln => { g.fillText(ln, 96, y); y += 48; });
 
-  let y = 654 + lines.length*50 + 58;
-  g.fillStyle = '#C9603C'; g.font = `600 24px ${sans}`;
+  // 亮点
+  y += 34;
+  g.fillStyle = ACCENT; g.font = `600 22px ${sans}`;
   g.fillText(lang === 'en' ? 'HIGHLIGHTS' : '此行亮点', 96, y);
-  y += 52;
-  v.highlights.slice(0, 3).forEach(h => {
-    const hl = wrapLines(g, h, W-300).slice(0, 2);
-    g.fillStyle = '#C9603C'; g.font = `600 30px ${sans}`;
+  y += 46;
+  v.highlights.slice(0, 4).forEach(h => {
+    g.fillStyle = ACCENT; g.font = `600 28px ${sans}`;
     g.fillText('·', 96, y);
-    g.fillStyle = '#182730'; g.font = `400 30px ${sans}`;
-    hl.forEach((ln, i) => g.fillText(ln, 128, y + i*42));
-    y += hl.length*42 + 22;
+    g.fillStyle = INK; g.font = `400 28px ${sans}`;
+    g.fillText(ellipsis(g, h, W-300), 126, y);
+    y += 44;
   });
 
+  // 怎么去 / 住哪
+  y += 18;
+  const row = (label, text) => {
+    g.fillStyle = INK3; g.font = `500 22px ${sans}`;
+    g.fillText(label, 96, y);
+    g.fillStyle = INK; g.font = `400 26px ${sans}`;
+    g.fillText(ellipsis(g, text, W-330), 230, y);
+    y += 44;
+  };
+  row(t.secRoute, `${cityLabel(state.origin)} → ${portLabel(tr.port ? tr.port.n : dest.name)} · ${hoursText(tr.hours)}`);
+  row(t.stay, v.stay);
+
+  // 底部二维码区
   const qy = H - 392;
   g.fillStyle = '#FFFDF8';
   roundRect(g, 688, qy, 296, 296, 26); g.fill();
-  g.strokeStyle = '#E4DCCB'; g.lineWidth = 2; g.stroke();
-  drawQRBlock(g, location.href, 718, qy + 30, 236, '#182730');
+  g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
+  drawQRBlock(g, location.href, 718, qy + 30, 236, INK);
 
-  g.fillStyle = '#182730'; g.font = `600 32px ${sans}`;
-  g.fillText(SH.caption, 96, qy + 60);
-  g.fillStyle = '#8B938F'; g.font = `400 24px ${sans}`;
-  g.fillText(location.host, 96, qy + 104);
-  g.fillStyle = '#B08A3E'; g.font = `600 24px ${sans}`;
-  g.fillText(lang === 'en' ? 'Shake it, go somewhere' : '摇一摇，去个没想过的地方', 96, qy + 156);
+  g.fillStyle = INK; g.font = `600 30px ${sans}`;
+  g.fillText(SH.caption, 96, qy + 56);
+  g.fillStyle = INK3; g.font = `400 22px ${sans}`;
+  g.fillText(location.host, 96, qy + 98);
+  g.fillStyle = '#B08A3E'; g.font = `600 22px ${sans}`;
+  g.fillText(lang === 'en' ? 'Shake it, go somewhere' : '摇一摇，去个没想过的地方', 96, qy + 144);
+  g.fillStyle = INK3; g.font = `400 20px ${sans}`;
+  g.fillText(lang === 'en' ? 'Fares and hours are estimates.' : '票价与时长均为估算。', 96, qy + 186);
 
-  g.fillStyle = '#E4DCCB';
-  g.fillRect(96, H-64, W-192, 1);
-  g.fillStyle = '#8B938F'; g.font = `400 22px ${sans}`;
-  g.fillText(lang === 'en' ? 'Fares and hours are estimates, not live quotes.' : '票价与时长均为估算，非实时报价。', 96, H-28);
+  g.fillStyle = LINE; g.fillRect(96, H-64, W-192, 1);
+  g.fillStyle = INK3; g.font = `400 20px ${sans}`;
+  g.fillText(lang === 'en' ? 'Made with Shake to Wander' : '由「摇一摇去旅行」生成', 96, H-26);
 
   return c;
+}
+
+/* 保存：优先唤起系统分享面板（iOS 上可直接存入相册），否则退回下载 */
+function saveCanvas(canvas, filename){
+  const finish = () => toast(lang === 'en' ? 'Saved to your device' : '已保存，去相册或下载里找');
+  const fallback = () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    finish();
+  };
+  if(!canvas.toBlob) return fallback();
+  canvas.toBlob(async blob => {
+    if(!blob) return fallback();
+    const file = new File([blob], filename, { type: 'image/png' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try {
+        await navigator.share({ files: [file], title: 'Shake to Wander' });
+        return;
+      } catch(e){
+        if(e && e.name === 'AbortError') return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    finish();
+  }, 'image/png');
 }
 
 function copyText(text, cb){
