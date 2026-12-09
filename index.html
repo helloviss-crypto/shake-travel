@@ -203,6 +203,9 @@ input[type=date]:focus,select:focus{outline:2px solid var(--accent-soft);outline
 .tier-badge{display:inline-block;margin-left:9px;padding:2px 8px 1px;border-radius:999px;font-size:9.5px;letter-spacing:.14em;vertical-align:2px;font-weight:600}
 .tier-badge.hot{background:#F6E3D6;color:#9A4F30}
 .tier-badge.hidden{background:#E5EDE3;color:#4C6A49}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.facts span{font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:6px 11px;line-height:1.5}
+.facts i{font-style:normal;color:var(--ink3);margin-right:6px;letter-spacing:.04em}
 .tierline{margin:12px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.68}
 
 .sec{margin-top:28px}
@@ -299,6 +302,24 @@ input[type=date]:focus,select:focus{outline:2px solid var(--accent-soft);outline
 .fav-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line2);font-size:14px}
 .fav-item b{font-family:var(--serif);font-size:16px;font-weight:600}
 .fav-item span{font-size:12px;color:var(--ink3)}
+/* destination index */
+.catalog{margin-top:34px}
+.catalog-lede{font-size:13.5px;color:var(--ink3);margin:-4px 0 18px;line-height:1.7}
+.catalog .field{margin-bottom:14px}
+.cat-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.cat-count{font-size:13px;color:var(--ink2)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.cat-card{text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--paper2);border-radius:16px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;color:var(--ink);font:inherit;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.cat-card:hover{transform:translateY(-2px);border-color:var(--sage);box-shadow:var(--shadow)}
+.cat-card b{font-family:var(--serif);font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cat-card b small{font-family:inherit;font-size:11.5px;color:var(--ink3);font-weight:400;letter-spacing:.04em}
+.cat-card p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cat-card .tags{margin-top:0;gap:5px}
+.cat-card .tags li{font-size:11px;padding:2px 8px}
+.cat-card .mini{font-size:11.5px;color:var(--ink2);line-height:1.6}
+.cat-card .mini i{font-style:normal;color:var(--ink3);margin-right:4px}
+.cat-empty{grid-column:1/-1;padding:28px 0;text-align:center;color:var(--ink3);font-size:13.5px}
+.cat-link{margin-top:14px}
 .empty-note{font-size:13px;color:var(--ink3);padding:10px 0}
 
 footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink3);line-height:1.9}
@@ -333,7 +354,7 @@ footer b{color:var(--ink2);font-weight:500}
 @media print{
   @page{size:A4;margin:14mm 13mm}
   body{background:#fff}
-  .setup,.shake-zone,.actions,.share,.favs,footer,.toast,.top .lede,.eyebrow,.top-meta{display:none!important}
+  .setup,.shake-zone,.actions,.share,.favs,.catalog,footer,.toast,.top .lede,.eyebrow,.top-meta{display:none!important}
   .dest{box-shadow:none;border:0;padding:0}
   .dest::before{display:none}
   .sec{break-inside:avoid}
@@ -442,6 +463,7 @@ footer b{color:var(--ink2);font-weight:500}
     <p class="orb-hint" id="orbHint" data-i18n-html="orbHint">手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b></p>
     <div class="rollline empty" id="rollLine" aria-live="polite" data-i18n="rollInit">还什么都没摇。先确认上面的假期，再动手。</div>
     <div class="pool-note" id="poolNote"></div>
+    <button class="btn ghost small cat-link" id="catLink" data-i18n="catLink">或者直接翻目的地库 ↓</button>
   </section>
 
   <section id="result" class="result" hidden></section>
@@ -449,6 +471,28 @@ footer b{color:var(--ink2);font-weight:500}
   <section class="favs" id="favs" hidden>
     <div class="sec-h"><h3 data-i18n="favsTitle">收着的</h3><em>Saved</em></div>
     <div id="favList"></div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div class="sec-h"><h3 data-i18n="catTitle">目的地库</h3><em>Index</em></div>
+    <p class="catalog-lede" data-i18n="catLede">摇不到的，可以直接翻。按地域、主题、最佳月份筛，点一张卡就能看完整行程。</p>
+    <div class="field">
+      <div class="label"><span data-i18n="catAreaLabel">地域</span></div>
+      <div class="chips" id="catArea"></div>
+    </div>
+    <div class="field">
+      <div class="label"><span data-i18n="catThemeLabel">主题</span></div>
+      <div class="chips" id="catTheme"></div>
+    </div>
+    <div class="field">
+      <div class="label"><span data-i18n="catMonthLabel">最佳月份</span></div>
+      <div class="chips" id="catMonth"></div>
+    </div>
+    <div class="cat-bar">
+      <span class="cat-count" id="catCount"></span>
+      <button class="chip" id="catReset" data-i18n="catReset">清除筛选</button>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
   </section>
 
   <footer>
@@ -2954,7 +2998,7 @@ const DESTS = [
  highlights:['环海路自驾或骑行','猫头山看海','火炬八街拍照','刘公岛','成山头看日出'],
  tip:'海边风大，五月底还要外套；海鲜按斤称，先问价再点。'},
 
-{name:'长白山', region:'吉林', scope:'d', lat:42.02, lon:128.06, tags:['雪山','自然','温泉'], months:[6,7,8,9,12,1,2], minDays:3, maxDays:5, perDay:450, rail:true, gateway:'长白山机场（30 分钟）/ 长白山站', stay:'二道白河镇，北坡最近', food:'朝鲜族冷面、狗肉汤、山野菜',
+{name:'长白山', region:'吉林', scope:'d', lat:42.02, lon:128.06, tags:['雪山','滑雪','自然','温泉'], months:[6,7,8,9,12,1,2], minDays:3, maxDays:5, perDay:450, rail:true, gateway:'长白山机场（30 分钟）/ 长白山站', stay:'二道白河镇，北坡最近', food:'朝鲜族冷面、狗肉汤、山野菜',
  blurb:'一座火山口积成了天池，能不能看到全看云。山下的二道白河是座森林小镇，晚上安静得只听见风。',
  highlights:['北坡上主峰看天池','长白瀑布与温泉鸡蛋','地下森林栈道','魔界看雾凇（冬季）','锦江大峡谷'],
  tip:'天池常年有云，上山前先看山顶实时画面；六月山上还得穿薄羽绒。'},
@@ -2974,7 +3018,7 @@ const DESTS = [
  highlights:['莫日格勒河看曲水','额尔古纳湿地','恩和与室韦的俄罗斯族村子','黑山头骑马','满洲里套娃广场（可选）'],
  tip:'草原上加油站少，进草原前加满；七月中到八月中蚊子最凶。'},
 
-{name:'敦煌', region:'甘肃', scope:'d', lat:40.14, lon:94.66, tags:['历史','自然'], months:[5,6,9,10], minDays:3, maxDays:4, perDay:450, rail:false, gateway:'敦煌机场（20 分钟）/ 敦煌站', stay:'市区沙洲夜市附近', food:'驴肉黄面、杏皮水、胡羊焖饼',
+{name:'敦煌', region:'甘肃', scope:'d', lat:40.14, lon:94.66, tags:['历史','沙漠','自然'], months:[5,6,9,10], minDays:3, maxDays:4, perDay:450, rail:false, gateway:'敦煌机场（20 分钟）/ 敦煌站', stay:'市区沙洲夜市附近', food:'驴肉黄面、杏皮水、胡羊焖饼',
  blurb:'沙漠、石窟、汉长城挤在三十公里之内。莫高窟是要提前一个月抢票的地方，鸣沙山则是傍晚去最好。',
  highlights:['莫高窟（提前预约，含数字影院）','鸣沙山月牙泉看日落','雅丹魔鬼城','玉门关与汉长城','沙洲夜市'],
  tip:'莫高窟旺季票要抢，B 类应急票看不到重点窟；四月沙尘多，口罩有用。'},
@@ -3074,7 +3118,7 @@ const DESTS = [
  highlights:['筑地场外市场吃早饭','中目黑到代官山的散步','teamLab 或森美术馆','浅草寺与隅田川','下北泽淘旧货'],
  tip:'地铁一日券不一定划算，按行程算；餐厅多数不收小费，别给。', visa:'需签证（日本个人旅游签）'},
 
-{name:'札幌', region:'日本', scope:'a', lat:43.06, lon:141.35, tags:['雪山','美食','自然'], months:[12,1,2,7,8], minDays:4, maxDays:6, perDay:950, rail:false, gateway:'新千岁机场 → 快速列车 40 分钟', stay:'大通公园或薄野外围', food:'汤咖喱、成吉思汗烤肉、海鲜丼、味噌拉面',
+{name:'札幌', region:'日本', scope:'a', lat:43.06, lon:141.35, tags:['雪山','滑雪','美食','自然'], months:[12,1,2,7,8], minDays:4, maxDays:6, perDay:950, rail:false, gateway:'新千岁机场 → 快速列车 40 分钟', stay:'大通公园或薄野外围', food:'汤咖喱、成吉思汗烤肉、海鲜丼、味噌拉面',
  blurb:'冬天是雪的城市，夏天是花和凉风的地方。往南到小樽看运河，往东到富良野看花田，都当天能回。',
  highlights:['大通公园与札幌电视塔','小樽运河半日','二条市场海鲜丼','定山溪泡温泉','富良野花田（夏季）/ 滑雪场（冬季）'],
  tip:'二月雪祭人极多，房价最高；冬天路面结冰，鞋底要防滑。', visa:'需签证（日本个人旅游签）'},
@@ -3289,6 +3333,362 @@ const DESTS = [
  blurb:'整座老城是一圈城墙围起来的石头，红屋顶对着亚得里亚海。夏天邮轮一到就挤爆，五月和九月最好。',
  highlights:['老城城墙走一圈','斯特拉顿大街','缆车看全景','洛克鲁姆岛','斯普利特一日（车程 3 小时）'],
  tip:'7–8 月邮轮日人极多，先查邮轮时刻避开；城墙要买单独票。', visa:'需签证（申根签证）'},
+
+// ===== 扩充批次（2026-12）：国内 30 个 =====
+{name:'北京', region:'北京', scope:'d', lat:39.90, lon:116.41, tags:['历史','古城','文艺'], months:[4,5,9,10], minDays:3, maxDays:5, perDay:650, rail:true, gateway:'首都机场（打车 45 分钟到市区）/ 大兴机场（地铁 40 分钟到市区）/ 北京南站',
+ stay:'胡同里的四合院民宿，东四或雍和宫一带', food:'烤鸭、铜锅涮肉、炸酱面，豆汁儿看勇气',
+ blurb:'北京的问题从来不是没得看，而是想看的太多。故宫、长城、胡同各占一个角，三天只能挑着来，剩下的留给下一次。',
+ highlights:['故宫（提前 7 天预约，从午门进）','慕田峪或金山岭长城','什刹海—鼓楼—雍和宫一线的胡同','国家博物馆的青铜器','798 或首钢园挑一个'],
+ tip:'故宫和国博都要实名预约，旺季几秒抢空；长城别信一日游低价团。'},
+
+{name:'上海', region:'上海', scope:'d', lat:31.23, lon:121.47, tags:['文艺','美食','历史'], months:[3,4,5,9,10,11], minDays:2, maxDays:4, perDay:700, rail:true, gateway:'虹桥机场（地铁 20 分钟到市区）/ 浦东机场（地铁 1 小时到市区）/ 虹桥站',
+ stay:'法租界的梧桐区，武康路一带', food:'生煎、小笼、葱油拌面、本帮红烧肉',
+ blurb:'上海适合漫无目的地走。梧桐区一栋接一栋的老洋房、外滩早上七点的阳光、街角的小笼，比任何一处打卡点都更像上海。',
+ highlights:['外滩清晨（人最少的时候）','武康路—安福路—乌鲁木齐中路','豫园与城隍庙的小笼','西岸美术馆与滨江骑行','苏州河沿岸步行'],
+ tip:'周末梧桐区人很多，工作日早上最好；地铁能到所有地方，别打车。'},
+
+{name:'香港', region:'香港', scope:'d', lat:22.32, lon:114.17, tags:['美食','文艺','海岛'], months:[11,12,1,2,3], minDays:2, maxDays:4, perDay:900, rail:true, gateway:'香港国际机场（机场快线 25 分钟到香港站）/ 西九龙站',
+ stay:'中环或湾仔，或者油麻地的老酒店', food:'茶餐厅、烧鹅、云吞面、菠萝油、鸡蛋仔',
+ blurb:'香港的节奏快到走路都要加速，但从中环坐 30 分钟船就到了离岛。城市和海挨得这么近的地方不多。',
+ highlights:['中环—半山扶梯—大馆','坐天星小轮过维港','大屿山与天坛大佛','长洲或南丫岛一日','油麻地街市与庙街夜市'],
+ tip:'记得办港澳通行证及签注；八达通用手机就能开，不用买实体卡。'},
+
+{name:'澳门', region:'澳门', scope:'d', lat:22.20, lon:113.54, tags:['美食','历史'], months:[11,12,1,2,3], minDays:2, maxDays:3, perDay:800, rail:false, gateway:'澳门国际机场（15 分钟到市区）',
+ stay:'新马路附近，或者氹仔旧城区', food:'葡挞、猪扒包、水蟹粥、葡国菜',
+ blurb:'澳门一天能从十六世纪的教堂走到威尼斯人的运河，再加三顿饭。地方小到可以全程走路。',
+ highlights:['议事亭前地到大三巴','福隆新街与郑家大屋','路环的慢节奏','氹仔旧城与官也街','一场正经葡国菜'],
+ tip:'口岸排队高峰在周末中午；澳门币和港币混用，注意汇率。'},
+
+{name:'武汉', region:'湖北', scope:'d', lat:30.59, lon:114.31, tags:['美食','历史','文艺'], months:[3,4,5,9,10,11], minDays:2, maxDays:3, perDay:400, rail:true, gateway:'天河机场（地铁 50 分钟到市区）/ 武汉站 / 汉口站',
+ stay:'昙华林或黎黄陂路附近', food:'热干面、豆皮、藕汤、小龙虾',
+ blurb:'武汉是一座过早（吃早饭）比什么都重要的城市。长江从中间穿过去，夏天热到不行，春秋最舒服。',
+ highlights:['黄鹤楼与武昌江滩','昙华林—粮道街过早','黎黄陂路与汉口老租界','东湖绿道骑行','湖北省博物馆（曾侯乙编钟）'],
+ tip:'7–8 月是火炉，别去；热干面要站着吃。'},
+
+{name:'长沙', region:'湖南', scope:'d', lat:28.23, lon:112.94, tags:['美食','文艺','历史'], months:[3,4,5,9,10,11], minDays:2, maxDays:3, perDay:380, rail:true, gateway:'黄花机场（地铁 40 分钟到市区）/ 长沙南站',
+ stay:'太平街或坡子街附近', food:'口味虾、臭豆腐、糖油粑粑、米粉',
+ blurb:'长沙把夜生活做成了产业，凌晨两点还在排队吃小龙虾。湘江边的杜甫江阁、岳麓山下的书院，是另一面的安静。',
+ highlights:['岳麓山与岳麓书院','橘子洲头','太平街—坡子街的夜宵','湖南省博物馆（马王堆）','文和友排队体验'],
+ tip:'夜宵摊的辣度默认很高，要提前说；周末网红店排队一小时起步。'},
+
+{name:'洛阳', region:'河南', scope:'d', lat:34.62, lon:112.45, tags:['历史','古城'], months:[4,5,9,10], minDays:2, maxDays:4, perDay:350, rail:true, gateway:'北郊机场（30 分钟到市区）/ 洛阳龙门站',
+ stay:'老城区的十字街附近', food:'水席、牛肉汤、浆面条、胡辣汤',
+ blurb:'十三朝古都只剩下龙门石窟和一堆土堆，但四月的牡丹和博物馆里的文物足够撑起三天。',
+ highlights:['龙门石窟（夜游也值得）','洛阳博物馆','白马寺','老城十字街的夜','邙山古墓博物馆'],
+ tip:'四月牡丹花期人最多，住宿提前两周；水席一个人点两三道就够。'},
+
+{name:'恩施', region:'湖北', scope:'d', lat:30.27, lon:109.49, tags:['自然','徒步'], months:[4,5,6,9,10], minDays:3, maxDays:5, perDay:380, rail:true, gateway:'许家坪机场（20 分钟到市区）/ 恩施站',
+ stay:'恩施市区，或者沐抚古镇', food:'土家腊肉、合渣、土豆饭、油茶汤',
+ blurb:'恩施大峡谷的石柱和云龙地缝的深，在湖北是孤例。土家族的吊脚楼散在山里，路不好走，所以人也不多。',
+ highlights:['恩施大峡谷一炷香','云龙地缝','鹿院坪徒步','清江闯滩','梭布垭石林'],
+ tip:'山路多，自驾要小心；景区之间距离远，两天最少。'},
+
+{name:'中卫', region:'宁夏', scope:'d', lat:37.51, lon:105.19, tags:['沙漠','自然','亲子'], months:[4,5,6,9,10], minDays:3, maxDays:4, perDay:420, rail:true, gateway:'沙坡头机场（20 分钟到市区）/ 中卫站',
+ stay:'沙坡头附近的沙漠酒店，或者黄河边的民宿', food:'蒿子面、硒砂瓜、羊肉',
+ blurb:'腾格里沙漠和黄河在这里只隔一条铁路。沙漠星星酒店和黄河宿集把中卫从没人知道变成了要提前一个月订。',
+ highlights:['沙坡头滑沙和羊皮筏子','腾格里沙漠看星空','66 号公路','高庙','寺口子'],
+ tip:'沙漠里昼夜温差大，带外套；星星酒店旺季要提前一两个月订。'},
+
+{name:'崇礼', region:'河北', scope:'d', lat:40.97, lon:115.28, tags:['滑雪','自然'], months:[12,1,2], minDays:2, maxDays:3, perDay:600, rail:true, gateway:'京张高铁太子城站（1 小时到北京北）',
+ stay:'太舞或万龙滑雪度假区的小镇', food:'柴锅炖菜、莜面、羊肉',
+ blurb:'2022 年冬奥会之后，崇礼成了离北京最近的正经滑雪场。雪季从 11 月底到 3 月底，周末人多，工作日很空。',
+ highlights:['太舞滑雪小镇','万龙度假天堂','云顶滑雪公园','富龙夜场','翠云山的森林步道'],
+ tip:'雪具和雪服现场能租，不用买；新手请教练两小时比自学安全。'},
+
+{name:'大连', region:'辽宁', scope:'d', lat:38.91, lon:121.61, tags:['海岛','美食','文艺'], months:[5,6,7,9,10], minDays:2, maxDays:4, perDay:500, rail:true, gateway:'周水子机场（20 分钟到市区）/ 大连北站',
+ stay:'中山广场附近，或者星海广场', food:'海鲜、焖子、烧烤、日式料理',
+ blurb:'大连有中国最北的海岸线，夏天的海是凉的。广场、老建筑、有轨电车，整座城市有点像东北里的异类。',
+ highlights:['滨海路徒步（走一段）','星海广场','俄罗斯风情街和老建筑','有轨电车 201 路','棒棰岛或金石滩'],
+ tip:'夏天海水凉，下水要挑中午；海鲜市场要盯着秤。'},
+
+{name:'武当山', region:'湖北', scope:'d', lat:32.40, lon:111.00, tags:['历史','徒步','自然'], months:[4,5,9,10], minDays:2, maxDays:3, perDay:400, rail:true, gateway:'武当山机场（30 分钟到山门）/ 武当山西站',
+ stay:'太子坡或者南岩的客栈', food:'道家斋菜、郧阳三合汤、武当道茶',
+ blurb:'武当山的金顶在 1600 米，从山脚爬上去要四五个小时。道教建筑散在山里，人比黄山少很多。',
+ highlights:['金顶看日出','南岩宫的龙头香','太子坡的九曲黄河墙','紫霄宫','太极晨练'],
+ tip:'爬金顶有索道，排队高峰在 10 点；山上晚上冷，带厚衣服。'},
+
+{name:'喀什', region:'新疆', scope:'d', lat:39.47, lon:75.99, tags:['历史','美食','古城'], months:[4,5,6,9,10], minDays:4, maxDays:6, perDay:420, rail:true, gateway:'喀什机场（20 分钟到古城）/ 喀什站',
+ stay:'古城里的民宿，选有院子的', food:'烤包子、手抓饭、拉条子、缸子肉、酸奶',
+ blurb:'喀什古城是活着的古城，不是景区。巷子里小孩在踢球，老人在门口喝茶，这在中国其他地方已经看不到了。',
+ highlights:['古城的开城仪式和巷子','艾提尕尔清真寺','高台民居','牛羊大巴扎（周日）','帕米尔高原两日（塔县）'],
+ tip:'新疆作息晚两小时，晚上十点天才黑；去塔县要办边防证。'},
+
+{name:'吐鲁番', region:'新疆', scope:'d', lat:42.95, lon:89.19, tags:['历史','自然'], months:[4,5,9,10], minDays:2, maxDays:3, perDay:350, rail:true, gateway:'交河机场（20 分钟到市区）/ 吐鲁番北站',
+ stay:'市区或者葡萄沟的民宿', food:'葡萄、烤全羊、拌面、烤鸡蛋',
+ blurb:'中国海拔最低、最热的地方。火焰山、交河故城和坎儿井，三样东西凑在一起就是吐鲁番。',
+ highlights:['交河故城（傍晚）','火焰山','坎儿井','葡萄沟','库木塔格沙漠（鄯善）'],
+ tip:'夏天地面温度 60 度，只能早上和傍晚出门；带够水。'},
+
+{name:'兴义', region:'贵州', scope:'d', lat:25.09, lon:102.90, tags:['自然','徒步'], months:[4,5,6,9,10], minDays:2, maxDays:3, perDay:350, rail:true, gateway:'万峰林机场（20 分钟到市区）/ 兴义站',
+ stay:'万峰林景区里的民宿', food:'羊肉粉、刷把头、鸡蛋炒饵块',
+ blurb:'万峰林是几十万座锥形山峰挤在一起的画面，徐霞客写过。山下是布依族的村子，节奏极慢。',
+ highlights:['万峰林骑行或者坐观光车','马岭河峡谷瀑布','八卦田','万佛寺','泥凼石林'],
+ tip:'万峰林最好的看法是早上的雾；山路骑行注意来车。'},
+
+{name:'张家界', region:'湖南', scope:'d', lat:29.32, lon:110.43, tags:['自然','徒步'], months:[4,5,9,10], minDays:3, maxDays:5, perDay:450, rail:true, gateway:'荷花机场（15 分钟到市区）/ 张家界西站',
+ stay:'武陵源门口，或者市区', food:'三下锅、腊肉、土家合渣、猕猴桃',
+ blurb:'张家界国家森林公园的石柱是《阿凡达》的原型。三天可以走完森林公园、天门山和大峡谷玻璃桥。',
+ highlights:['袁家界（哈利路亚山）','天子山看日出','天门山玻璃栈道','金鞭溪徒步','黄龙洞'],
+ tip:'景区内有环保车，不要自己走全程；门票四天有效。'},
+
+{name:'凤凰', region:'湖南', scope:'d', lat:27.95, lon:109.60, tags:['古城','文艺','自然'], months:[4,5,9,10], minDays:2, maxDays:3, perDay:350, rail:true, gateway:'铜仁凤凰机场（40 分钟到古城）/ 凤凰古城站',
+ stay:'沱江边的吊脚楼民宿，远离酒吧街', food:'血粑鸭、苗家酸汤鱼、姜糖、猕猴桃',
+ blurb:'凤凰古城的夜太亮，早上六点的沱江才是它本来的样子。沈从文写过的那个边城，在游客散去之后才出现。',
+ highlights:['沱江清晨的吊脚楼','虹桥和跳岩','沈从文故居','苗人谷或者山江苗寨一日','南方长城'],
+ tip:'节假日人山人海，尽量错开；住沱江上游一侧更安静。'},
+
+{name:'武功山', region:'江西', scope:'d', lat:27.46, lon:114.17, tags:['徒步','自然'], months:[5,6,9,10], minDays:2, maxDays:3, perDay:300, rail:true, gateway:'宜春明月山机场（1.5 小时到山脚）/ 萍乡北站（40 分钟到山脚）',
+ stay:'山脚下的民宿，或者山顶的帐篷', food:'萍乡小炒肉、米粉，山上自带干粮',
+ blurb:'武功山是华东最有名的高山草甸线，从萍乡上山两天一夜走完，帐篷搭在山顶看日出是标配。',
+ highlights:['金顶看日出','高山草甸徒步','发云界或者绝望坡','星空露营','下撤后的萍乡小炒肉'],
+ tip:'山上天气多变，雨衣必备；露营装备山脚能租。'},
+
+{name:'平遥', region:'山西', scope:'d', lat:37.19, lon:111.76, tags:['古城','历史'], months:[4,5,6,9,10], minDays:2, maxDays:3, perDay:320, rail:true, gateway:'太原武宿机场（1.5 小时到古城）/ 平遥古城站',
+ stay:'古城内的四合院客栈', food:'平遥牛肉、碗托、栲栳栳、沙棘汁',
+ blurb:'平遥古城墙是保存最完整的明清县城，票号和镖局的故事都在里面。周边的双林寺彩塑是被低估的国宝。',
+ highlights:['古城墙走一圈','日昇昌票号','双林寺彩塑','镇国寺','又见平遥演出'],
+ tip:'古城通票三天有效；双林寺要打车去，别错过。'},
+
+{name:'黄姚', region:'广西', scope:'d', lat:24.41, lon:111.20, tags:['古城','自然'], months:[4,5,9,10,11], minDays:2, maxDays:3, perDay:300, rail:true, gateway:'贺州机场（1 小时到古镇）/ 贺州站（1 小时车程到古镇）',
+ stay:'古镇内的老宅客栈', food:'豆豉焖排骨、豆腐酿、话梅',
+ blurb:'黄姚是广西最安静的古镇，喀斯特小山峰围着一条石板街，居民还在里面生活。',
+ highlights:['石板街和古戏台','带龙桥','姚江竹筏','郭家大院','附近的钟山十里画廊'],
+ tip:'周末人多，最好工作日去；晚上古镇没有路灯，带手电。'},
+
+{name:'龙脊', region:'广西', scope:'d', lat:25.73, lon:110.12, tags:['自然','徒步','亲子'], months:[5,6,9,10], minDays:2, maxDays:3, perDay:320, rail:true, gateway:'桂林两江机场（2.5 小时到梯田）/ 桂林站（2 小时车程到梯田）',
+ stay:'平安寨或者金坑大寨的木楼客栈', food:'竹筒饭、竹筒鸡、腊肉、米酒',
+ blurb:'龙脊梯田在五六月灌水、九十月变金，是两个完全不同的画面。壮族和红瑶的寨子散在梯田之间，走路是唯一的逛法。',
+ highlights:['金坑大寨的西山韶乐观日出','平安寨的九龙五虎','红瑶长发村','徒步两个寨子之间的石板路','吃一餐竹筒饭'],
+ tip:'梯田之间要走一小时山路，穿好走的鞋；灌水期和收割期最好看。'},
+
+{name:'九寨沟', region:'四川', scope:'d', lat:33.26, lon:103.92, tags:['自然','徒步'], months:[6,7,9,10], minDays:3, maxDays:4, perDay:500, rail:true, gateway:'九寨黄龙机场（1.5 小时到沟口）/ 黄龙九寨站（1.5 小时车程到沟口）',
+ stay:'沟口附近的酒店', food:'牦牛肉、藏式火锅、青稞饼',
+ blurb:'九寨沟的水是那种不真实的蓝，十月红叶配上水是最有时间感的一幕。',
+ highlights:['五花海','诺日朗瀑布','长海','珍珠滩','黄龙（车程 2 小时）'],
+ tip:'每天限流，门票和观光车票要提前订；十月人多，早上七点进沟。'},
+
+{name:'四姑娘山', region:'四川', scope:'d', lat:31.10, lon:102.90, tags:['雪山','徒步','自然'], months:[6,7,8,9,10], minDays:3, maxDays:4, perDay:380, rail:true, gateway:'成都天府机场（4 小时车程到日隆）/ 离堆公园站（3 小时车程到日隆）',
+ stay:'日隆镇（四姑娘山镇）的客栈', food:'牦牛肉、酥油茶、藏式火锅',
+ blurb:'四姑娘山的幺妹峰 6250 米，从猫鼻梁看过去是一座完整的金字塔。沟里的徒步路线不长，但每一条都对着雪山。',
+ highlights:['猫鼻梁看幺妹峰','双桥沟坐观光车','长坪沟徒步','海子沟看海子','骑马到木骡子'],
+ tip:'海拔 3200 米起步，注意高反；秋季红叶最好。'},
+
+{name:'阿拉善', region:'内蒙古', scope:'d', lat:38.85, lon:105.73, tags:['沙漠','自然','徒步'], months:[4,5,9,10], minDays:3, maxDays:4, perDay:450, rail:false, gateway:'巴彦浩特机场（20 分钟到市区）',
+ stay:'巴彦浩特的酒店，或者腾格里沙漠营地', food:'手把肉、驼掌、奶茶、沙葱',
+ blurb:'腾格里沙漠的东边在阿拉善，五湖穿越的吉普车线路会把人带进沙漠腹地。十月胡杨林黄的时候是它的旺季。',
+ highlights:['腾格里沙漠五湖穿越','越野车冲沙','沙漠营地看星空','阿拉善的胡杨林（10 月）','广宗寺'],
+ tip:'昼夜温差很大；胡杨林只在 10 月中旬前后两周好看。'},
+
+{name:'扬州', region:'江苏', scope:'d', lat:32.39, lon:119.41, tags:['美食','古城','历史'], months:[3,4,5,9,10], minDays:2, maxDays:3, perDay:380, rail:true, gateway:'扬州泰州机场（50 分钟到市区）/ 扬州东站',
+ stay:'东关街或者皮市街附近', food:'早茶（富春、冶春）、狮子头、阳春面、扬州炒饭',
+ blurb:'扬州早茶是中国最讲究的一顿早饭。瘦西湖的春天、个园的竹子、老城区的巷子，都适合慢慢走。',
+ highlights:['冶春或者富春的早茶','瘦西湖','个园与何园','东关街和皮市街','大明寺'],
+ tip:'早茶要赶早，八点以后排队；三月琼花、四月最美。'},
+
+{name:'泰山', region:'山东', scope:'d', lat:36.25, lon:117.10, tags:['历史','徒步'], months:[5,6,9,10], minDays:2, maxDays:3, perDay:320, rail:true, gateway:'济南遥墙机场（1.5 小时到泰安）/ 泰安站',
+ stay:'泰山脚下的红门附近', food:'煎饼卷大葱、泰安豆腐、驴油火烧',
+ blurb:'泰山是五岳之首，夜爬看日出是很多人年轻时的记忆。曲阜的孔庙孔府在 1 小时车程外。',
+ highlights:['红门夜爬看日出','十八盘','南天门和天街','岱庙','曲阜三孔一日'],
+ tip:'夜爬山顶冷，租军大衣或者带厚衣服；缆车下山省力。'},
+
+{name:'漠河', region:'黑龙江', scope:'d', lat:52.97, lon:122.53, tags:['自然','亲子'], months:[12,1,2,6,7], minDays:3, maxDays:4, perDay:450, rail:true, gateway:'古莲机场（15 分钟到县城）/ 漠河站',
+ stay:'北极村的木刻楞民宿', food:'铁锅炖、冷水鱼、蓝莓',
+ blurb:'漠河是中国最北的县，冬天零下 40 度，夏至有白夜。北极村的"找北"是件很仪式感的事。',
+ highlights:['北极村找北','黑龙江上的日出','圣诞村与驯鹿','白桦林','极光（看运气）'],
+ tip:'冬天去要穿三层，手机会冻关机；最好飞过去，火车 20 小时。'},
+
+{name:'武夷山', region:'福建', scope:'d', lat:27.76, lon:118.03, tags:['自然','徒步','美食'], months:[4,5,9,10,11], minDays:2, maxDays:3, perDay:400, rail:true, gateway:'武夷山机场（15 分钟到度假区）/ 武夷山东站',
+ stay:'三姑度假区或者武夷宫附近', food:'大红袍茶、竹笋、岚谷熏鹅、孝母饼',
+ blurb:'武夷山是乌龙茶的故乡，九曲溪的竹筏和天游峰的景色是福建的名片。',
+ highlights:['九曲溪竹筏','天游峰','大红袍母树','岩茶山场走一圈','下梅村'],
+ tip:'竹筏要提前订；春茶季（4–5 月）最好。'},
+
+{name:'广州', region:'广东', scope:'d', lat:23.13, lon:113.26, tags:['美食','文艺','亲子'], months:[11,12,1,2,3], minDays:2, maxDays:4, perDay:550, rail:true, gateway:'白云机场（地铁 40 分钟到市区）/ 广州南站',
+ stay:'东山口或者沙面附近', food:'早茶、肠粉、烧鹅、糖水、煲仔饭',
+ blurb:'广州是把吃当成头等大事的城市。早茶能吃两小时，老城区的骑楼下全是吃的。',
+ highlights:['早茶（点都德或者陶陶居）','东山口的洋楼与咖啡店','沙面岛','陈家祠','珠江夜游或者永庆坊'],
+ tip:'夏天又热又湿，秋冬最舒服；早茶要点一壶茶配几笼点心。'},
+
+{name:'神农架', region:'湖北', scope:'d', lat:31.74, lon:110.67, tags:['自然','徒步'], months:[5,6,7,9,10], minDays:3, maxDays:4, perDay:400, rail:true, gateway:'红坪机场（1 小时到木鱼镇）/ 兴山站（2 小时车程到木鱼镇）',
+ stay:'木鱼镇', food:'懒豆腐、腊肉、土鸡、猕猴桃',
+ blurb:'神农架是华中最大的原始森林，传说中的野人给它加了一层神秘感。夏天避暑，秋天看红叶。',
+ highlights:['神农顶','大九湖的晨雾','天生桥','官门山','金丝猴'],
+ tip:'景区之间有观光车，门票五天有效；山里天气变化快。'},
+
+// ===== 扩充批次（2026-12）：出境 29 个 =====
+{name:'琅勃拉邦', region:'老挝', scope:'a', lat:19.89, lon:102.14, tags:['古城','文艺','美食'], months:[11,12,1,2,3], minDays:3, maxDays:4, perDay:350, rail:false, gateway:'琅勃拉邦机场（15 分钟到古城）',
+ stay:'古城里的老宅客栈，湄公河一侧', food:'老挝香草肠、糯米饭、老挝沙拉、法棍',
+ blurb:'琅勃拉邦是湄公河和南康江交汇处的一座小城，清晨僧人沿街化缘，街上全是寺庙和法式老房子。节奏慢到让人不安。',
+ highlights:['清晨布施','光西瀑布','浦西山看日落','香通寺','湄公河边的咖啡和法棍'],
+ tip:'清晨布施要保持距离，不要用闪光灯；热季（3–4 月）很热。', visa:'落地签（可提前办电子签）'},
+
+{name:'杜马盖特', region:'菲律宾', scope:'a', lat:9.31, lon:123.31, tags:['海岛','自然','亲子'], months:[11,12,1,2,3,4], minDays:3, maxDays:4, perDay:380, rail:false, gateway:'杜马盖特机场（10 分钟到市区）',
+ stay:'海边度假村或者市区的民宿', food:'烤鸡、海鲜、芒果沙冰',
+ blurb:'杜马盖特是菲律宾最有名的一座小城，鲸鲨在奥斯洛布、海龟在APO岛，全部都能当天往返。',
+ highlights:['APO岛浮潜看海龟','奥斯洛布与鲸鲨同游','清晨看海豚','西利曼大学校区','道因的海边晚餐'],
+ tip:'鲸鲨互动要遵守距离规定；APO岛浮潜要提前订船。', visa:'需签证（菲律宾，持有效美签等可有条件免签，以最新为准）'},
+
+{name:'龙目岛', region:'印尼', scope:'a', lat:-8.65, lon:116.32, tags:['海岛','徒步','自然'], months:[5,6,7,8,9], minDays:4, maxDays:5, perDay:450, rail:false, gateway:'龙目岛机场（30 分钟到圣吉吉）',
+ stay:'圣吉吉海滩或者吉利群岛', food:'印尼炒饭、沙嗲、烤鱼、椰子',
+ blurb:'龙目岛像 20 年前的巴厘岛，吉利三岛的海水很清。林贾尼火山的两天徒步是东南亚最好的徒步之一。',
+ highlights:['吉利群岛浮潜','林贾尼火山两天徒步','圣吉吉海滩看日落','库塔海滩冲浪','Sasak 传统村落'],
+ tip:'林贾尼徒步需要许可，雨季（11–3 月）关闭；清真文化，穿着别太暴露。', visa:'落地签（印尼，可提前办电子落地签）'},
+
+{name:'河内', region:'越南', scope:'a', lat:21.03, lon:105.85, tags:['美食','历史','文艺'], months:[10,11,12,1,2,3], minDays:3, maxDays:4, perDay:320, rail:false, gateway:'内排机场（45 分钟到老城）',
+ stay:'还剑湖附近的老城区', food:'河粉、烤肉米线、蛋咖啡、法棍',
+ blurb:'河内老城的三十六行街，摩托车像水一样流。路边塑料凳上的河粉和一杯蛋咖啡，比任何一处景点都更河内。',
+ highlights:['还剑湖清晨的太极','三十六行街','火车街（看时刻表）','文庙与胡志明陵','蛋咖啡'],
+ tip:'过马路要走匀速，别停；火车街有时关闭，去之前确认。', visa:'需签证（越南电子签）'},
+
+{name:'甲米', region:'泰国', scope:'a', lat:8.09, lon:98.87, tags:['海岛','自然','亲子'], months:[11,12,1,2,3,4], minDays:4, maxDays:5, perDay:500, rail:false, gateway:'甲米机场（45 分钟到奥南海滩）',
+ stay:'奥南或者兰塔岛', food:'泰式炒河粉、咖喱蟹、芒果糯米饭、海鲜',
+ blurb:'甲米有莱雷海滩的喀斯特石壁和四岛的清澈海水，比普吉安静，比苏梅便宜。',
+ highlights:['莱雷海滩攀岩','四岛一日游','宏岛','皮皮岛一日','奥南的夜市'],
+ tip:'雨季（5–10 月）海上风浪大，船会停；防晒别省。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'槟城', region:'马来西亚', scope:'a', lat:5.41, lon:100.33, tags:['美食','古城','文艺'], months:[11,12,1,2,3,4], minDays:3, maxDays:4, perDay:380, rail:false, gateway:'槟城机场（30 分钟到乔治市）',
+ stay:'乔治市的老宅精品酒店', food:'炒粿条、槟城叻沙、福建面、煎蕊',
+ blurb:'乔治市是马六甲海峡边的老城，骑楼、壁画和闽南话混在一起。这里是马来西亚的美食之都。',
+ highlights:['乔治市街头壁画','姓周桥','蓝屋','极乐寺与升旗山','小印度与潮州菜'],
+ tip:'天气很热，中午躲进咖啡馆；槟城叻沙和炒粿条要排队。', visa:'免签（中马互免，政策以最新为准）'},
+
+{name:'马尔代夫', region:'马尔代夫', scope:'a', lat:4.17, lon:73.51, tags:['海岛','亲子','自然'], months:[11,12,1,2,3,4], minDays:4, maxDays:5, perDay:2500, rail:false, gateway:'马累机场（快艇或水上飞机到度假岛）',
+ stay:'一岛一酒店的度假村，快艇岛比水飞岛便宜', food:'度假村自助、金枪鱼咖喱、海鲜',
+ blurb:'马尔代夫的问题只有一个：贵。水清沙白，一岛一酒店，所有时间都在水上。适合什么都不想干的人。',
+ highlights:['浮潜看鲸鲨和魔鬼鱼','水上飞机','出海看海豚','沙滩晚餐','什么也不做'],
+ tip:'雨季（5–10 月）便宜一半，但天天下雨；一价全包比单订划算。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'撒马尔罕', region:'乌兹别克斯坦', scope:'a', lat:39.65, lon:66.96, tags:['历史','古城','文艺'], months:[4,5,9,10], minDays:4, maxDays:6, perDay:400, rail:false, gateway:'撒马尔罕机场（20 分钟到老城）',
+ stay:'雷吉斯坦广场附近的精品酒店', food:'抓饭、烤包子、馕、拉格曼面',
+ blurb:'撒马尔罕是丝绸之路上的明珠，雷吉斯坦广场的三座经学院是中亚最壮观的建筑。乌兹别克人热情到让人不知所措。',
+ highlights:['雷吉斯坦广场','比比哈努姆清真寺','古里·阿米尔陵','夏伊辛达陵','撒马尔罕纸坊'],
+ tip:'基础设施一般，用 Yandex Go 打车；夏天极热。', visa:'免签（乌兹别克斯坦对中国公民免签，停留天数以最新政策为准）'},
+
+{name:'阿拉木图', region:'哈萨克斯坦', scope:'a', lat:43.24, lon:76.89, tags:['自然','雪山','滑雪'], months:[12,1,2,6,7,8,9], minDays:3, maxDays:5, perDay:450, rail:false, gateway:'阿拉木图机场（30 分钟到市区）',
+ stay:'市中心的苏式老酒店或者新开的精品酒店', food:'手抓羊肉、马肉面、包尔萨克、马奶酒',
+ blurb:'阿拉木图背后就是天山，从市区坐缆车 30 分钟就能站在雪山面前。冬天滑雪，夏天爬到大阿拉木图湖。',
+ highlights:['琴布拉克滑雪场','大阿拉木图湖','科克托别山缆车','绿色巴扎','升天大教堂与潘菲洛夫公园'],
+ tip:'冬天零下 20 度；俄语为主，提前下载翻译。', visa:'免签（中国公民免签停留 30 天，以最新政策为准）'},
+
+{name:'佩特拉', region:'约旦', scope:'a', lat:30.33, lon:35.44, tags:['历史','徒步','自然'], months:[3,4,5,9,10,11], minDays:4, maxDays:6, perDay:700, rail:false, gateway:'安曼机场（3 小时车程到佩特拉）',
+ stay:'瓦地伦的沙漠营地，或者佩特拉入口的小镇', food:'Mansaf、烤肉、鹰嘴豆泥、Kunafa',
+ blurb:'佩特拉是纳巴泰人在玫瑰色的砂岩里凿出来的城，走进西克峡谷的最后一刻才看到卡兹尼神殿。瓦地伦的沙漠像火星。',
+ highlights:['卡兹尼神殿','修道院（Ad Deir）','瓦地伦沙漠营地','西克峡谷','夜游佩特拉'],
+ tip:'走完佩特拉至少要两天；带够水。', visa:'落地签（约旦，可提前在线办理）'},
+
+{name:'迪拜', region:'阿联酋', scope:'a', lat:25.20, lon:55.27, tags:['亲子','美食','文艺'], months:[11,12,1,2,3], minDays:3, maxDays:5, perDay:1300, rail:false, gateway:'迪拜国际机场（地铁 30 分钟到市区）',
+ stay:'市中心或者 Marina 一带，老城区更便宜', food:'骆驼肉、黎巴嫩菜、印度菜、阿拉伯甜点',
+ blurb:'迪拜是一座不可能存在的城市，最高楼、人工岛和室内滑雪场堆在一起。它不有趣，但够震撼。',
+ highlights:['哈利法塔顶','老城区与迪拜湾坐船','沙漠冲沙','朱美拉清真寺','迪拜 Mall 的水族馆'],
+ tip:'夏天 45 度，不能出门；斋月期间白天不能公开吃喝。', visa:'免签（中国公民免签停留 30 天，以最新政策为准）'},
+
+{name:'卢克索', region:'埃及', scope:'a', lat:25.70, lon:32.64, tags:['历史','徒步'], months:[11,12,1,2,3], minDays:4, maxDays:6, perDay:550, rail:false, gateway:'卢克索机场（20 分钟到市区）',
+ stay:'尼罗河西岸的民宿，看得到热气球', food:'Koshari、烤鸽、蚕豆泥、芒果汁',
+ blurb:'卢克索是古埃及的底比斯，卡纳克神庙的柱子和帝王谷的壁画，是其他地方都看不到的尺度。',
+ highlights:['卡纳克神庙','帝王谷','哈特谢普苏特神庙','热气球看西岸','尼罗河三桅帆船'],
+ tip:'打车要提前谈好价；给小费是习惯，备零钱。', visa:'落地签（埃及，需备好酒店与返程订单）'},
+
+{name:'马拉喀什', region:'摩洛哥', scope:'a', lat:31.63, lon:-7.99, tags:['历史','美食','文艺'], months:[3,4,5,9,10,11], minDays:4, maxDays:6, perDay:600, rail:false, gateway:'梅纳拉机场（20 分钟到老城）',
+ stay:'老城里的 Riyad（庭院客栈）', food:'塔吉锅、库斯库斯、薄荷茶、橙汁',
+ blurb:'马拉喀什的老城是一座迷宫，德吉玛广场晚上全是说书人、耍蛇人和小吃摊。这是一座需要迷路的城市。',
+ highlights:['德吉玛广场的夜','巴迪亚宫','巴希亚宫','马若雷勒花园','本·优素福神学院'],
+ tip:'老城里会有人主动带路，拒绝就好；周五很多店关门。', visa:'免签（摩洛哥对中国公民免签，停留 90 天）'},
+
+{name:'马赛马拉', region:'肯尼亚', scope:'a', lat:-1.49, lon:35.14, tags:['自然','亲子','徒步'], months:[7,8,9,1,2], minDays:5, maxDays:7, perDay:1500, rail:false, gateway:'内罗毕机场（5 小时车程或 45 分钟小飞机到马拉）',
+ stay:'保护区里的帐篷营地，全包', food:'营地自助、烤肉、英式早餐',
+ blurb:'马赛马拉是动物大迁徙的舞台，七八月角马过河是地球最有名的场面之一。即使不是迁徙季，看到的动物也够多了。',
+ highlights:['清晨游猎','马拉河看角马过河（7–9 月）','热气球看日出','马赛村','黄昏的 Sundowner'],
+ tip:'疟疾预防药和黄热病疫苗提前问医生；游猎要早起。', visa:'电子签（ETA，出发前在线申请）'},
+
+{name:'开普敦', region:'南非', scope:'a', lat:-33.92, lon:18.42, tags:['自然','美食','文艺'], months:[10,11,12,1,2,3], minDays:4, maxDays:6, perDay:900, rail:false, gateway:'开普敦国际机场（30 分钟到市区）',
+ stay:'V&A 码头或者 Bo-Kaap 一带', food:'海鲜、Braai 烤肉、南非葡萄酒、Gatsby',
+ blurb:'开普敦有桌山、好望角和两片大洋，还有非洲最好的葡萄酒庄。它是非洲最不像非洲的城市。',
+ highlights:['桌山缆车','好望角与企鹅滩','Bo-Kaap 的彩色房子','Stellenbosch 酒庄','V&A 码头'],
+ tip:'安全第一，晚上别独自走路；夏天风大。', visa:'需签证（南非访客签，建议提前 1 个月）'},
+
+{name:'罗马', region:'意大利', scope:'a', lat:41.90, lon:12.50, tags:['历史','美食','文艺'], months:[4,5,6,9,10], minDays:3, maxDays:5, perDay:1000, rail:false, gateway:'菲乌米奇诺机场（机场快线 32 分钟到市区）/ 钱皮诺机场（大巴 40 分钟到市区）',
+ stay:'特拉斯提弗列或者蒙特区', food:'罗马四大意面、烤乳猪、Supplì、Gelato',
+ blurb:'罗马是一座把两千年的历史叠在一起的城。斗兽场和万神殿要排队，但最好的部分是晚上在特拉斯提弗列的街上吃饭。',
+ highlights:['斗兽场与古罗马广场','万神殿','特雷维喷泉（早上）','梵蒂冈博物馆与圣彼得','特拉斯提弗列的晚餐'],
+ tip:'门票要提前订，万神殿现在也收费；防扒手。', visa:'需签证（申根签证）'},
+
+{name:'佛罗伦萨', region:'意大利', scope:'a', lat:43.77, lon:11.26, tags:['文艺','历史','美食'], months:[4,5,6,9,10], minDays:3, maxDays:5, perDay:1000, rail:false, gateway:'佛罗伦萨机场（20 分钟到市区）',
+ stay:'Oltrarno 区（阿诺河南岸）', food:'托斯卡纳牛排、Ribollita、Lampredotto、Crostini',
+ blurb:'佛罗伦萨是文艺复兴的原点，乌菲兹和学院美术馆要排队，但更好的是在 Oltrarno 的工坊里看人修椅子。',
+ highlights:['乌菲兹美术馆','学院美术馆的大卫','圣母百花大教堂穹顶','米开朗基罗广场看日落','Oltrarno 的工坊'],
+ tip:'博物馆都要预约；夏天人多，春秋最好。', visa:'需签证（申根签证）'},
+
+{name:'多洛米蒂', region:'意大利', scope:'a', lat:46.43, lon:11.86, tags:['徒步','自然','雪山'], months:[6,7,8,9], minDays:4, maxDays:6, perDay:1100, rail:false, gateway:'威尼斯机场（2.5 小时车程到山谷）/ 博尔扎诺机场（1 小时车程到山谷）',
+ stay:'Ortisei 或者 Cortina 的山间酒店', food:'意大利饺、Canederli、腊肉、苹果',
+ blurb:'多洛米蒂是石灰岩的尖峰和高山草甸，Tre Cime 和 Seceda 的照片是意大利最有辨识度的山。',
+ highlights:['Seceda 山脊','Tre Cime di Lavaredo 徒步','Lago di Braies 划船','Alpe di Siusi 日出','Sella Ronda 缆车'],
+ tip:'6 月还有残雪；山上天气变化快，带防风。', visa:'需签证（申根签证）'},
+
+{name:'圣托里尼', region:'希腊', scope:'a', lat:36.39, lon:25.46, tags:['海岛','文艺','美食'], months:[5,6,7,8,9], minDays:3, maxDays:4, perDay:1300, rail:false, gateway:'圣托里尼机场（20 分钟到费拉）',
+ stay:'伊亚的洞穴屋（贵）或者费拉', food:'番茄球、希腊沙拉、烤章鱼、Vinsanto 甜酒',
+ blurb:'圣托里尼的蓝顶教堂和火山口悬崖是希腊最有名的画面。人多，但日落依然值得。',
+ highlights:['伊亚日落','费拉悬崖步道','红沙滩与黑沙滩','Ancient Thira','Akrotiri 遗址'],
+ tip:'5–10 月是季；伊亚日落要提前两小时占位。', visa:'需签证（申根签证）'},
+
+{name:'布拉格', region:'捷克', scope:'a', lat:50.08, lon:14.44, tags:['古城','历史','文艺'], months:[4,5,9,10,11], minDays:3, maxDays:4, perDay:850, rail:false, gateway:'瓦茨拉夫·哈维尔机场（30 分钟到市区）',
+ stay:'老城或者小城区（Malá Strana）', food:'Goulash、Trdelník、啤酒、Svíčková',
+ blurb:'布拉格的老城广场、查理大桥和城堡，是一座保存得最完整的中世纪城。',
+ highlights:['查理大桥清晨','布拉格城堡与圣维特大教堂','老城广场的天文钟','犹太区','佩特任山'],
+ tip:'老城游客很多，早上七点最好；用克朗支付。', visa:'需签证（申根签证）'},
+
+{name:'布达佩斯', region:'匈牙利', scope:'a', lat:47.50, lon:19.04, tags:['温泉','历史','美食'], months:[4,5,9,10,11], minDays:3, maxDays:4, perDay:800, rail:false, gateway:'李斯特·费伦茨机场（30 分钟到市区）',
+ stay:'第七区或者布达一侧的城堡山下', food:'Gulyás、Lángos、烟囱卷、Tokaji 酒',
+ blurb:'布达佩斯的多瑙河两岸是欧洲最漂亮的城市景观之一，塞切尼温泉是在城市公园里泡一整天。',
+ highlights:['塞切尼温泉','渔人堡与马加什教堂','国会大厦','多瑙河夜游','Ruin Bar'],
+ tip:'温泉要带泳帽；用福林支付，注意汇率。', visa:'需签证（申根签证）'},
+
+{name:'伦敦', region:'英国', scope:'a', lat:51.51, lon:-0.13, tags:['历史','文艺','美食'], months:[5,6,7,8,9], minDays:4, maxDays:6, perDay:1300, rail:false, gateway:'希思罗机场（地铁 45 分钟到市区）/ 盖特威克机场（火车 30 分钟到市区）',
+ stay:'South Bank 或者 Shoreditch', food:'Fish and chips、周日烤肉、咖喱、Brunch',
+ blurb:'伦敦是一座博物馆和公园都免费的城市。大英博物馆、国家美术馆、海德公园，加上街角的 Pub，就能把一周填满。',
+ highlights:['大英博物馆','国家美术馆','海德公园与肯辛顿宫','Borough Market','泰晤士河南岸步行'],
+ tip:'博物馆免费，特展收费；地铁用 contactless 卡。', visa:'需签证（英国访客签，建议提前 1 个月）'},
+
+{name:'罗弗敦', region:'挪威', scope:'a', lat:68.15, lon:13.61, tags:['自然','雪山','徒步'], months:[6,7,8,9,12,1,2], minDays:4, maxDays:6, perDay:1500, rail:false, gateway:'莱克内斯机场（10 分钟到 Reine）/ 博多机场（3 小时轮渡到群岛）',
+ stay:'Reine 或者 Hamnøy 的渔屋（Rorbu）', food:'鳕鱼、Brown cheese、肉桂卷',
+ blurb:'罗弗敦是挪威北部的一串岛，红色的渔屋贴在花岗岩山峰和海之间。夏天午夜太阳，冬天极光。',
+ highlights:['Reinebringen 步道','Hamnøy 的渔屋','午夜太阳（6–7 月）','极光（9–3 月）','Nusfjord 渔村'],
+ tip:'天气说变就变，防风防雨；夏天蚊子多。', visa:'需签证（申根签证）'},
+
+{name:'库斯科', region:'秘鲁', scope:'a', lat:-13.53, lon:-71.97, tags:['历史','徒步','自然'], months:[5,6,7,8,9], minDays:6, maxDays:9, perDay:500, rail:false, gateway:'库斯科机场（20 分钟到老城）',
+ stay:'圣布拉斯区（San Blas）的庭院酒店', food:'Ceviche、Lomo Saltado、烤豚鼠、玉米汁',
+ blurb:'库斯科是印加帝国的首都，海拔 3400 米，从这儿去马丘比丘和圣谷。',
+ highlights:['马丘比丘','圣谷与 Pisac 市场','彩虹山徒步','萨克塞瓦曼','库斯科老城'],
+ tip:'先在低海拔适应一两天；马丘比丘门票和火车提前订。', visa:'免签（秘鲁对中国公民免签，停留期以最新政策为准）'},
+
+{name:'墨尔本', region:'澳大利亚', scope:'a', lat:-37.81, lon:144.96, tags:['文艺','美食','自然'], months:[3,4,5,9,10,11,12], minDays:4, maxDays:6, perDay:1200, rail:false, gateway:'墨尔本机场（机场巴士 30 分钟到市区）',
+ stay:'CBD 或者 Fitzroy', food:'Brunch、咖啡、Vegemite、澳洲牛排',
+ blurb:'墨尔本是咖啡和涂鸦的城市，巷子里的咖啡比咖啡馆好喝。大洋路自驾是必做的一件事。',
+ highlights:['巷子里的咖啡与涂鸦','维多利亚女王市场','大洋路自驾（1–2 天）','Fitzroy 的酒吧','企鹅岛一日'],
+ tip:'大洋路最好两天；南半球季节相反，12–2 月是夏天。', visa:'需签证（澳大利亚访客签，建议提前 1 个月）'},
+
+{name:'冲绳', region:'日本', scope:'a', lat:26.33, lon:127.80, tags:['海岛','亲子','美食'], months:[4,5,6,7,8,9,10], minDays:3, maxDays:5, perDay:800, rail:false, gateway:'那霸机场（轻轨 20 分钟到市区）',
+ stay:'那霸市区或者恩纳村的度假酒店', food:'冲绳荞麦面、苦瓜炒蛋、海葡萄、Andagi',
+ blurb:'冲绳是日本里最不像日本的地方，海水是东南亚的颜色，美国村和首里城是两种历史。',
+ highlights:['美丽海水族馆','首里城与守礼门','古宇利岛','美国村','青之洞窟浮潜'],
+ tip:'台风季 7–10 月，留意航班；开车靠左。', visa:'需签证（日本个人旅游签）'},
+
+{name:'箱根', region:'日本', scope:'a', lat:35.23, lon:139.03, tags:['温泉','自然','文艺'], months:[3,4,5,10,11,12], minDays:2, maxDays:3, perDay:850, rail:false, gateway:'羽田机场（2 小时车程或小田急浪漫特快 1.5 小时到箱根）',
+ stay:'强罗或者汤本的老牌温泉旅馆', food:'黑温泉蛋、荞麦面、豆腐料理、温泉馒头',
+ blurb:'箱根是东京旁边的温泉乡，芦之湖上的海盗船、大涌谷的硫磺气和山里的美术馆，一天看不完。',
+ highlights:['大涌谷的黑温泉蛋','芦之湖海盗船','雕刻之森美术馆','箱根神社的湖中鸟居','住一晚温泉旅馆'],
+ tip:'买箱根周游券；周末人很多。', visa:'需签证（日本个人旅游签）'},
+
+{name:'釜山', region:'韩国', scope:'a', lat:35.18, lon:129.08, tags:['海岛','美食','文艺'], months:[4,5,6,9,10,11], minDays:3, maxDays:4, perDay:750, rail:false, gateway:'釜山金海机场（轻轨 30 分钟到市区）',
+ stay:'海云台或者南浦洞', food:'猪肉汤饭、鱼糕、烤鳗鱼、海鲜锅',
+ blurb:'釜山是韩国的海边城市，海云台的海滩、甘川洞的彩色房子和札嘎其市场，比首尔松弛。',
+ highlights:['海云台海滩','甘川文化村','札嘎其市场','太宗台','五六岛天空步道'],
+ tip:'周末海云台人很多；地铁 2 号线直达海边。', visa:'需签证（韩国个人旅游签，济州岛除外）'},
+
+{name:'卡帕多奇亚', region:'土耳其', scope:'a', lat:38.64, lon:34.83, tags:['自然','文艺','徒步'], months:[4,5,6,9,10], minDays:3, maxDays:4, perDay:700, rail:false, gateway:'开塞利机场（1 小时车程到格雷梅）/ 内夫谢希尔机场（40 分钟车程到格雷梅）',
+ stay:'格雷梅的洞穴酒店', food:'土耳其烤肉、Testi Kebab、Gözleme、红茶',
+ blurb:'卡帕多奇亚的火山岩烟囱和洞穴教堂，在热气球上看起来像另一个星球。',
+ highlights:['清晨热气球','格雷梅露天博物馆','红谷日落','地下城（Kaymakli）','帕夏贝'],
+ tip:'热气球看天气，可能取消，留两天余量；冬天冷。', visa:'需签证（土耳其电子签，持有效申根/美签可在线申请）'}
 
 // __TIER_MARK__
 ];
@@ -3800,12 +4200,663 @@ const EN = {
  h:['Walk the full city walls','Stradun','Cable car for the panorama','Lokrum island','Split day trip (3 hours)'],
  t:'Check cruise schedules in July and August and go the other way. The walls need a separate ticket.',
  f:'Black risotto, oysters, Dalmatian red',
- s:'Inside the walls (expensive) or Lapad'}
+ s:'Inside the walls (expensive) or Lapad'},
+/* ===== 扩充批次（2026-12）：国内 30 个 ===== */
+'北京':{n:'Beijing',r:'Beijing',
+ b:'Beijing never lacks things to see; it has too many. The Forbidden City, the Great Wall and the hutongs each sit in a different corner, so three days means choosing and leaving the rest for next time.',
+ h:['Forbidden City (book 7 days ahead, enter at the Meridian Gate)','Mutianyu or Jinshanling Great Wall','Shichahai–Gulou–Yonghegong hutong walk','Bronzes at the National Museum','Pick one: 798 or Shougang Park'],
+ t:'The Forbidden City and National Museum both need real-name booking and sell out in seconds at peak. Skip the cheap Great Wall day tours.',
+ f:'Peking duck, copper-pot lamb hotpot, zhajiang noodles (and douzhir if you dare)',
+ s:'A courtyard guesthouse in the hutongs, around Dongsi or Yonghegong',
+ a:'First-time visitors to the capital and museum lovers'},
+'上海':{n:'Shanghai',r:'Shanghai',
+ b:'Shanghai is best walked without a plan. The old villas under the plane trees, the Bund at 7 am and a basket of xiaolongbao on a street corner feel more like Shanghai than any single sight.',
+ h:['The Bund at dawn (empty)','Wukang Road–Anfu Road–Wulumuqi Middle Road','Yu Garden and xiaolongbao at City God Temple','West Bund museums and the riverside cycle path','Walk the Suzhou Creek'],
+ t:'The former French Concession is packed on weekends; go on a weekday morning. The metro reaches everything.',
+ f:'Shengjian buns, xiaolongbao, scallion oil noodles, braised pork',
+ s:'The plane-tree streets of the former French Concession, around Wukang Road',
+ a:'City walkers, cafe hoppers, anyone who eats their way around a city'},
+'香港':{n:'Hong Kong, China',r:'Hong Kong, China',
+ b:'Hong Kong makes you walk faster, yet a 30-minute ferry from Central puts you on an island with no cars. Few cities keep the sea this close.',
+ h:['Central–Mid-Levels escalator–Tai Kwun','Cross the harbour on the Star Ferry','Lantau and the Big Buddha','A day on Cheung Chau or Lamma','Yau Ma Tei market and Temple Street night market'],
+ t:'Bring your mainland travel permit with a valid endorsement. An Octopus card lives in your phone now; no plastic card needed.',
+ f:'Cha chaan tengs, roast goose, wonton noodles, pineapple buns',
+ s:'Central or Wan Chai, or an old hotel in Yau Ma Tei',
+ a:'Food-first travellers, first-timers to the Greater Bay Area'},
+'澳门':{n:'Macao, China',r:'Macao, China',
+ b:'In one day Macao goes from 16th-century churches to the canals of the Venetian, with three meals in between. It is small enough to walk end to end.',
+ h:['Senado Square to the Ruins of St. Paul\'s','Rua da Felicidade and the Mandarin\'s House','The slow side: Coloane','Taipa village and Rua do Cunha','A proper Portuguese dinner'],
+ t:'Border queues peak at noon on weekends. MOP and HKD circulate together; watch the rate.',
+ f:'Egg tarts, pork chop buns, crab congee, Portuguese food',
+ s:'Near San Ma Lo, or the old streets of Taipa',
+ a:'Weekend trippers, eaters, anyone short on time'},
+'武汉':{n:'Wuhan',r:'Hubei',
+ b:'Wuhan takes breakfast, locally called guozao, more seriously than most things. The Yangtze cuts through the middle, summer is brutal, spring and autumn are the sweet spot.',
+ h:['Yellow Crane Tower and the Wuchang riverside','Guozao around Tanhualin and Liangdao Street','Lihuangpi Road and the old Hankou concessions','Cycling the East Lake greenway','Hubei Provincial Museum (the bells of Marquis Yi)'],
+ t:'July and August are furnace months. Hot dry noodles are eaten standing up.',
+ f:'Hot dry noodles, doupi, lotus root soup, crayfish',
+ s:'Around Tanhualin or Lihuangpi Road',
+ a:'Breakfast fanatics, Yangtze first-timers'},
+'长沙':{n:'Changsha',r:'Hunan',
+ b:'Changsha turned nightlife into an industry; people queue for crayfish at 2 am. Du Fu Pavilion on the river and the academy under Yuelu Mountain are its quieter half.',
+ h:['Yuelu Mountain and Yuelu Academy','Orange Isle','Night food on Taiping Street and Pozi Street','Hunan Museum (Mawangdui)','Queue once at Wenheyou'],
+ t:'Street food is hot by default; say so early. Trendy places queue an hour on weekends.',
+ f:'Spicy crayfish, stinky tofu, sugar rice cakes, rice noodles',
+ s:'Near Taiping Street or Pozi Street',
+ a:'Late-night eaters, spice lovers'},
+'洛阳':{n:'Luoyang',r:'Henan',
+ b:'Thirteen dynasties left Longmen Grottoes and a lot of burial mounds, but April peonies and the museum fill three days on their own.',
+ h:['Longmen Grottoes (also at night)','Luoyang Museum','White Horse Temple','The old town crossroads at night','Mangshan tombs museum'],
+ t:'Peony season in April is the busiest; book beds two weeks ahead. Two or three water-banquet dishes are plenty for one person.',
+ f:'Water banquet dishes, beef soup, jiang noodles, hu la tang',
+ s:'Near the old town food street',
+ a:'History buffs, peony season in April'},
+'恩施':{n:'Enshi',r:'Hubei',
+ b:'The pillars of Enshi Grand Canyon and the depth of Yunlong Rift are unmatched in Hubei. Tujia stilt houses sit in the hills, and the roads are hard enough that crowds stay thin.',
+ h:['The Yizhuxiang pillar at Enshi Grand Canyon','Yunlong Rift','Luyuanping hike','Qingjiang rafting','Suobuya stone forest'],
+ t:'Mountain roads demand care if you drive. Sights are far apart; two days minimum.',
+ f:'Tujia cured pork, hezha, potato rice, oil tea',
+ s:'Enshi city, or Mufu old town',
+ a:'Hikers who want big scenery without the crowds'},
+'中卫':{n:'Zhongwei',r:'Ningxia',
+ b:'The Tengger desert and the Yellow River are separated here by a single railway. Desert hotels and riverside guesthouses turned Zhongwei from unknown to book-a-month-ahead.',
+ h:['Sand sliding and sheepskin rafts at Shapotou','Stargazing in the Tengger desert','Route 66 photo stop','Gao Temple','Sikouzi'],
+ t:'Desert days and nights differ by 20 degrees; bring a layer. Star hotels book out a month or two ahead in season.',
+ f:'Haozi noodles, selenium melons, lamb',
+ s:'A desert hotel near Shapotou, or a guesthouse on the Yellow River',
+ a:'Families, stargazers, desert first-timers'},
+'崇礼':{n:'Chongli',r:'Hebei',
+ b:'Since the 2022 Winter Olympics Chongli has been the nearest proper ski area to Beijing. The season runs from late November to late March; weekends are busy, weekdays are empty.',
+ h:['Thaiwoo ski village','Wanlong resort','Genting Snow Park','Fulong night skiing','Cuiyunshan forest trails'],
+ t:'Rent skis and a suit on site. Two hours with an instructor beats teaching yourself.',
+ f:'Clay-pot stews, oat noodles, lamb',
+ s:'A chalet at Thaiwoo or Wanlong',
+ a:'Beginner and intermediate skiers, Beijing weekends'},
+'大连':{n:'Dalian',r:'Liaoning',
+ b:'Dalian has China\'s northernmost coast and the sea is cold even in summer. Squares, old architecture and trams make it an outlier in the Northeast.',
+ h:['Walk a stretch of Binhai Road','Xinghai Square','Russian street and the old buildings','Tram 201','Bangchuidao or Jinshitan'],
+ t:'Swim at midday in summer; the water is cold. Watch the scale at seafood markets.',
+ f:'Seafood, menzi, barbecue, Japanese food',
+ s:'Zhongshan Square area or Xinghai Square',
+ a:'Cool-summer escapers, seafood eaters'},
+'武当山':{n:'Wudangshan',r:'Hubei',
+ b:'The Golden Hall of Wudang sits at 1,600 m and takes four or five hours to climb. Taoist buildings scatter through the hills, with far fewer people than Huangshan.',
+ h:['Sunrise at the Golden Hall','Dragon-head incense at Nanyan','The Nine-Bend Yellow River Wall at Taizipo','Zixiao Palace','Tai chi at dawn'],
+ t:'A cable car runs to the summit; the queue peaks at 10. Nights are cold up there.',
+ f:'Taoist vegetarian food, Yunyang soup, Wudang tea',
+ s:'A guesthouse at Taizipo or Nanyan',
+ a:'Hikers, martial-arts and Taoist culture fans'},
+'喀什':{n:'Kashgar',r:'Xinjiang',
+ b:'Kashgar old town is a living town, not a scenic area. Kids play football in the lanes and old men drink tea in doorways, which is hard to find elsewhere now.',
+ h:['The old town\'s opening ceremony and lanes','Id Kah Mosque','Clay houses on the cliff','Sunday livestock bazaar','Two days on the Pamir (Tashkurgan)'],
+ t:'The local clock runs two hours later; dark falls at 10 pm. You need a border permit for Tashkurgan.',
+ f:'Baked buns, pilaf, hand-pulled noodles, meat in a mug, yogurt',
+ s:'A courtyard guesthouse inside the old town',
+ a:'Slow travellers, photographers, food adventurers'},
+'吐鲁番':{n:'Turpan',r:'Xinjiang',
+ b:'China\'s lowest and hottest place. Flaming Mountains, the ruins of Jiaohe and the karez wells together are Turpan.',
+ h:['Jiaohe ruins at dusk','Flaming Mountains','Karez wells','Grape Valley','Kumtag desert (Shanshan)'],
+ t:'Ground temperature hits 60°C in summer; go out at dawn and dusk only. Carry water.',
+ f:'Grapes, roast lamb, noodles, roasted eggs',
+ s:'The city, or a guesthouse in Grape Valley',
+ a:'History lovers who can take heat, off-season travellers'},
+'兴义':{n:'Xingyi',r:'Guizhou',
+ b:'Wanfenglin is a landscape of hundreds of thousands of cone-shaped peaks, which Xu Xiake wrote about. Bouyei villages sit below at a very slow pace.',
+ h:['Cycling or the shuttle through Wanfenglin','Malinghe Gorge waterfalls','The Eight-Trigram fields','Wanfo Temple','Nidang stone forest'],
+ t:'Morning mist is the best time for Wanfenglin. Watch for traffic on the lanes.',
+ f:'Mutton rice noodles, shuabatou, fried rice cakes',
+ s:'A guesthouse inside the Wanfenglin area',
+ a:'Cyclists, photographers, quiet seekers'},
+'张家界':{n:'Zhangjiajie',r:'Hunan',
+ b:'The stone pillars of Zhangjiajie forest park inspired Avatar. Three days cover the forest park, Tianmen Mountain and the Grand Canyon glass bridge.',
+ h:['Yuanjiajie (the Hallelujah peak)','Sunrise at Tianzi Mountain','Tianmen glass walkway','Golden Whip Stream walk','Yellow Dragon Cave'],
+ t:'Use the park shuttle rather than walking everything. Tickets are valid for four days.',
+ f:'Sanxiaguo hotpot, cured pork, Tujia hezha, kiwi',
+ s:'By the Wulingyuan gate, or in town',
+ a:'Hikers, families, anyone who wants dramatic scenery'},
+'凤凰':{n:'Fenghuang',r:'Hunan',
+ b:'Fenghuang is too bright at night; the Tuo River at 6 am is what it really looks like. The border town Shen Congwen wrote about appears once the day-trippers leave.',
+ h:['Stilt houses on the Tuo River at dawn','Hongqiao bridge and the stepping stones','Shen Congwen\'s house','A day in a Miao village','Southern Great Wall'],
+ t:'It is packed on public holidays; avoid them. The upstream bank is quieter.',
+ f:'Duck with blood rice, Miao sour fish soup, ginger sweets',
+ s:'A stilt-house guesthouse on the river, away from the bar street',
+ a:'Writers and readers, photographers, couples'},
+'武功山':{n:'Wugongshan',r:'Jiangxi',
+ b:'Wugongshan has the best-known alpine meadow route in eastern China: two days and one night from Pingxiang, with a tent on the summit for sunrise.',
+ h:['Sunrise at Jinding','Alpine meadow hiking','Fayunjie or the Despair Slope','Camping under the stars','Pingxiang fried pork on the way down'],
+ t:'Weather turns fast; carry a raincoat. Camping gear rents at the trailhead.',
+ f:'Pingxiang fried pork, rice noodles; bring your own food uphill',
+ s:'A guesthouse at the trailhead or a tent on the summit',
+ a:'Backpackers, campers, sunrise chasers'},
+'平遥':{n:'Pingyao',r:'Shanxi',
+ b:'Pingyao\'s walls are the best-preserved Ming-Qing county town, full of draft-bank and escort-agency stories. The painted sculptures at Shuanglin Temple nearby are an underrated treasure.',
+ h:['Walk the full city wall','Rishengchang draft bank','Shuanglin Temple sculptures','Zhenguo Temple','Impression Pingyao show'],
+ t:'The combined ticket lasts three days. Take a taxi to Shuanglin Temple; do not skip it.',
+ f:'Pingyao beef, wantuo, kaolaolao, sea-buckthorn juice',
+ s:'A courtyard inn inside the old town',
+ a:'History fans, slow travellers, architects'},
+'黄姚':{n:'Huangyao',r:'Guangxi',
+ b:'Huangyao is Guangxi\'s quietest old town: a stone street ringed by karst hills, with residents still living inside.',
+ h:['Stone streets and the old stage','Dailong Bridge','Bamboo raft on the Yao River','Guo family courtyard','Zhongshan karst scenery nearby'],
+ t:'Weekends are busy; go midweek. The town has no street lights at night, so bring a torch.',
+ f:'Pork ribs in black bean sauce, stuffed tofu, preserved plums',
+ s:'An old-house inn inside the town',
+ a:'Quiet seekers, writers, photographers'},
+'龙脊':{n:'Longji',r:'Guangxi',
+ b:'Longji terraces are flooded in May and June and gold in September and October: two entirely different pictures. Zhuang and Red Yao villages sit between them, and walking is the only way around.',
+ h:['Sunrise from Xishan Shaole at Dazhai','Nine dragons five tigers at Ping\'an','The Red Yao long-hair village','Stone paths between two villages','A bamboo-tube meal'],
+ t:'Villages are an hour apart on mountain paths; wear proper shoes. Flooding and harvest are the best seasons.',
+ f:'Bamboo rice, bamboo chicken, cured pork, rice wine',
+ s:'A wooden guesthouse in Ping\'an or Dazhai',
+ a:'Hikers, photographers, families with older kids'},
+'九寨沟':{n:'Jiuzhaigou',r:'Sichuan',
+ b:'The water in Jiuzhaigou is an unreal blue, and October leaves on it are the moment that makes the trip.',
+ h:['Five-Flower Lake','Nuorilang Waterfall','Long Lake','Pearl Shoal','Huanglong (2 hours away)'],
+ t:'Daily visitor cap; book tickets and the shuttle in advance. October is busy; enter at 7 am.',
+ f:'Yak meat, Tibetan hotpot, highland barley bread',
+ s:'A hotel near the valley entrance',
+ a:'Families, photographers, autumn travellers'},
+'四姑娘山':{n:'Siguniangshan',r:'Sichuan',
+ b:'Yaomei Peak rises to 6,250 m and looks like a perfect pyramid from Maobiliang. The valley walks are short, and every one faces snow peaks.',
+ h:['Yaomei Peak from Maobiliang','Shuangqiao Valley shuttle','Changping Valley walk','Lakes in Haizi Valley','Horseback to Muzijie'],
+ t:'You start above 3,200 m; mind the altitude. Autumn colours are best.',
+ f:'Yak meat, butter tea, Tibetan hotpot',
+ s:'A guesthouse in Siguniang town (Rilong)',
+ a:'Hikers, mountain photographers, first high-altitude trip'},
+'阿拉善':{n:'Alxa',r:'Inner Mongolia',
+ b:'The eastern Tengger desert is in Alxa; a 4x4 route across five lakes takes you deep into the sand. Mid-October, when the poplars turn, is high season.',
+ h:['Five-lake crossing of the Tengger desert','Dune bashing','A desert camp under the stars','Poplar forests (October)','Guangzong Temple'],
+ t:'Temperature swings are huge. The poplars only look right for two weeks around mid-October.',
+ f:'Hand-eaten lamb, camel hoof, milk tea, sand leeks',
+ s:'A hotel in Bayanhot, or a desert camp in the Tengger',
+ a:'Desert first-timers, stargazers, photographers'},
+'扬州':{n:'Yangzhou',r:'Jiangsu',
+ b:'Yangzhou morning tea is the most elaborate breakfast in China. Spring on Slender West Lake, the bamboo in Ge Garden and the lanes of the old town are for slow walking.',
+ h:['Morning tea at Yechun or Fuchun','Slender West Lake','Ge Garden and He Garden','Dongguan Street and Pishi Street','Daming Temple'],
+ t:'Arrive before 8 am or you queue for tea. April is the prettiest month.',
+ f:'Morning tea, lion\'s head meatballs, yangchun noodles, Yangzhou fried rice',
+ s:'Near Dongguan Street or Pishi Street',
+ a:'Food-led travellers, slow travellers, spring trips'},
+'泰山':{n:'Taishan',r:'Shandong',
+ b:'Mount Tai is first of the Five Great Mountains, and the night climb to sunrise is a rite of passage. The Confucian temples of Qufu are an hour away.',
+ h:['Night climb from Hongmen for sunrise','The Eighteen Bends','South Heaven Gate and the Heaven Street','Dai Temple','A day in Qufu'],
+ t:'The summit is cold at night; rent an army coat or bring a warm layer. Take the cable car down.',
+ f:'Pancake rolls with scallion, Taian tofu, lard pastry',
+ s:'Near the Hongmen trailhead',
+ a:'Student budgets, sunrise chasers, culture fans'},
+'漠河':{n:'Mohe',r:'Heilongjiang',
+ b:'Mohe is China\'s northernmost county: minus 40 in winter, white nights at the summer solstice. Finding north in Beiji village is a rite of passage.',
+ h:['Find north in Beiji village','Sunrise over the Amur','Christmas village and reindeer','Birch forest','Northern lights (if lucky)'],
+ t:'Dress in three layers in winter; phones shut down in the cold. Fly if you can; the train takes 20 hours.',
+ f:'Iron-pot stews, cold-water fish, blueberries',
+ s:'A log guesthouse in Beiji village',
+ a:'Winter adventurers, bucket-list travellers'},
+'武夷山':{n:'Wuyishan',r:'Fujian',
+ b:'Wuyishan is the home of oolong. Rafting the Nine-Bend Stream and the view from Tianyou Peak are Fujian\'s calling card.',
+ h:['Raft the Nine-Bend Stream','Tianyou Peak','The original Da Hong Pao bushes','Walk a rock-tea plot','Xiamei village'],
+ t:'Book the raft in advance. Spring tea season (April–May) is best.',
+ f:'Da Hong Pao tea, bamboo shoots, smoked goose, cakes',
+ s:'Sangu resort or near Wuyi Palace',
+ a:'Tea lovers, hikers, families'},
+'广州':{n:'Guangzhou',r:'Guangdong',
+ b:'Guangzhou treats eating as a priority. Morning tea lasts two hours, and the old arcade streets are wall to wall food.',
+ h:['Morning tea at Dian Dou De or Tao Tao Ju','Old villas and cafes in Dongshankou','Shamian Island','Chen Clan Ancestral Hall','Pearl River night cruise or Yongqing Fang'],
+ t:'Summer is hot and humid; autumn and winter are best. Order a pot of tea with your dim sum.',
+ f:'Morning tea, rice noodle rolls, roast goose, sweet soups, claypot rice',
+ s:'Dongshankou or near Shamian',
+ a:'Food-led travellers, families'},
+'神农架':{n:'Shennongjia',r:'Hubei',
+ b:'Shennongjia is the largest primeval forest in central China, with a legendary wild man on top. Cool in summer, red in autumn.',
+ h:['Shennong Peak','Morning mist over Dajiuhu','Tiansheng Bridge','Guantmen Mountain','Golden snub-nosed monkeys'],
+ t:'Shuttle buses link the sites; tickets are valid for five days. Weather turns quickly.',
+ f:'Lazy tofu, cured pork, free-range chicken, kiwi',
+ s:'Muyu town',
+ a:'Nature lovers, summer heat escapers, families'},
 
-
+/* ===== 扩充批次（2026-12）：出境 29 个 ===== */
+'琅勃拉邦':{n:'Luang Prabang',r:'Laos',
+ b:'A small town where the Mekong meets the Nam Khan: monks collect alms at dawn and the streets are all temples and French-era houses. The pace is almost unsettling.',
+ h:['Alms giving at dawn','Kuang Si Falls','Sunset from Mount Phousi','Wat Xieng Thong','Coffee and baguettes by the Mekong'],
+ t:'Keep your distance at the alms giving and never use a flash. March and April are very hot.',
+ f:'Lao sausage, sticky rice, Luang Prabang salad, baguettes',
+ s:'An old-house guesthouse in the old town, on the Mekong side',
+ a:'Slow travellers, temple lovers, anyone burned out'},
+'杜马盖特':{n:'Dumaguete',r:'Philippines',
+ b:'A small city famous for what lives nearby: whale sharks in Oslob, turtles at Apo Island, both doable in a day.',
+ h:['Snorkel with turtles at Apo Island','Swim with whale sharks at Oslob','Dolphins at dawn','Silliman University campus','Dinner by the sea in Dauin'],
+ t:'Keep the regulated distance from whale sharks. Book the Apo Island boat ahead.',
+ f:'Roast chicken, seafood, mango shakes',
+ s:'A resort by the sea or a guesthouse in town',
+ a:'Snorkellers, divers, families with teens'},
+'龙目岛':{n:'Lombok',r:'Indonesia',
+ b:'Lombok is Bali twenty years ago, with very clear water in the Gili Islands. The two-day trek up Mount Rinjani is among the best in Southeast Asia.',
+ h:['Snorkel the Gili Islands','Two-day Rinjani trek','Sunset at Senggigi','Surfing at Kuta Beach','A Sasak village'],
+ t:'Rinjani needs a permit and closes in the rainy season (Nov–Mar). It is a Muslim island; dress modestly.',
+ f:'Nasi goreng, satay, grilled fish, coconut',
+ s:'Senggigi or the Gili Islands',
+ a:'Hikers, snorkellers, Bali escapists'},
+'河内':{n:'Hanoi',r:'Vietnam',
+ b:'In the Old Quarter motorbikes flow like water. A bowl of pho on a plastic stool and an egg coffee are more Hanoi than any sight.',
+ h:['Tai chi by Hoan Kiem Lake at dawn','The Thirty-Six Streets','Train Street (check the schedule)','Temple of Literature and Ho Chi Minh Mausoleum','Egg coffee'],
+ t:'Cross roads at a steady pace and do not stop. Train Street closes some days; check before you go.',
+ f:'Pho, bun cha, egg coffee, banh mi',
+ s:'The Old Quarter near Hoan Kiem Lake',
+ a:'Street-food hunters, first-timers to Vietnam'},
+'甲米':{n:'Krabi',r:'Thailand',
+ b:'Krabi has the limestone walls of Railay and the clear water of the Four Islands, quieter than Phuket and cheaper than Samui.',
+ h:['Rock climbing at Railay','Four Islands day trip','Hong Islands','Phi Phi day trip','Night market in Ao Nang'],
+ t:'Boats stop in the rainy season (May–Oct) when seas are rough. Do not skimp on sunscreen.',
+ f:'Pad thai, crab curry, mango sticky rice, seafood',
+ s:'Ao Nang or Koh Lanta',
+ a:'Beach lovers, climbers, families'},
+'槟城':{n:'Penang',r:'Malaysia',
+ b:'George Town is an old port on the Strait of Malacca where shophouses, street art and Hokkien mix. It is Malaysia\'s food capital.',
+ h:['Street art around George Town','Chew Jetty','The Blue Mansion','Kek Lok Si Temple and Penang Hill','Little India and Teochew food'],
+ t:'It is hot; hide in a cafe at noon. Expect queues for assam laksa and char kway teow.',
+ f:'Char kway teow, assam laksa, Hokkien mee, cendol',
+ s:'A heritage boutique hotel in George Town',
+ a:'Food-led travellers, architecture and art fans'},
+'马尔代夫':{n:'Maldives',r:'Maldives',
+ b:'The Maldives has one problem: price. Clear water, white sand, one resort per island, and all your time on the water. For people who want to do nothing.',
+ h:['Snorkel with manta rays and whale sharks','Seaplane flight','Dolphin cruise','Dinner on the sand','Nothing at all'],
+ t:'The rainy season (May–Oct) is half the price and rains daily. All-inclusive beats à la carte.',
+ f:'Resort buffets, tuna curry, seafood',
+ s:'A one-island resort; speedboat islands cost less than seaplane ones',
+ a:'Honeymooners, divers, people who want to do nothing'},
+'撒马尔罕':{n:'Samarkand',r:'Uzbekistan',
+ b:'A jewel of the Silk Road: the three madrasahs of Registan Square are the grandest buildings in Central Asia. Uzbeks are warm to the point of embarrassment.',
+ h:['Registan Square','Bibi-Khanym Mosque','Gur-e-Amir mausoleum','Shah-i-Zinda','Samarkand paper mill'],
+ t:'Infrastructure is basic; use Yandex Go for taxis. Summer is extremely hot.',
+ f:'Plov, samsa, bread, lagman noodles',
+ s:'A boutique hotel near Registan Square',
+ a:'Silk Road historians, architecture photographers'},
+'阿拉木图':{n:'Almaty',r:'Kazakhstan',
+ b:'The Tien Shan rises right behind Almaty; a 30-minute cable car puts you in front of snow peaks. Ski in winter, hike to Big Almaty Lake in summer.',
+ h:['Shymbulak ski resort','Big Almaty Lake','Kok-Tobe cable car','Green Bazaar','Ascension Cathedral and Panfilov Park'],
+ t:'It hits minus 20 in winter. Russian is the main language; download a translator.',
+ f:'Hand-eaten lamb, horse-meat noodles, baursak, kumis',
+ s:'A Soviet-era hotel or a new boutique hotel downtown',
+ a:'Skiers, mountain lovers, Central Asia first-timers'},
+'佩特拉':{n:'Petra',r:'Jordan',
+ b:'Petra is a city the Nabataeans carved into rose-red sandstone; the Treasury appears only at the last turn of the Siq. Wadi Rum looks like Mars.',
+ h:['The Treasury','The Monastery (Ad Deir)','A night in a Wadi Rum desert camp','The Siq','Petra by night'],
+ t:'Petra needs at least two days. Carry plenty of water.',
+ f:'Mansaf, grilled meat, hummus, kunafa',
+ s:'A desert camp in Wadi Rum or a small hotel at Petra\'s entrance',
+ a:'Hikers, archaeology fans, desert photographers'},
+'迪拜':{n:'Dubai',r:'UAE',
+ b:'Dubai is a city that should not exist: the tallest tower, artificial islands and an indoor ski slope stacked together. Not subtle, but overwhelming.',
+ h:['Top of the Burj Khalifa','Old town and an abra across the creek','Dune bashing','Jumeirah Mosque','Dubai Mall aquarium'],
+ t:'It hits 45°C in summer; you cannot go out. No eating or drinking in public during Ramadan daylight hours.',
+ f:'Camel meat, Lebanese food, Indian food, Arabic sweets',
+ s:'Downtown or Dubai Marina; the old town is cheaper',
+ a:'Families, shopping, first trip to the Gulf'},
+'卢克索':{n:'Luxor',r:'Egypt',
+ b:'Luxor was ancient Thebes. The columns of Karnak and the tombs in the Valley of the Kings are on a scale you will not see anywhere else.',
+ h:['Karnak Temple','Valley of the Kings','Temple of Hatshepsut','Hot-air balloon over the west bank','Felucca on the Nile'],
+ t:'Agree the taxi fare before you get in. Tipping is expected; keep small notes.',
+ f:'Koshari, roast pigeon, ful medames, mango juice',
+ s:'A guesthouse on the west bank with balloon views',
+ a:'Archaeology fans, winter sun seekers'},
+'马拉喀什':{n:'Marrakech',r:'Morocco',
+ b:'The medina of Marrakech is a maze; at night Jemaa el-Fnaa fills with storytellers, snake charmers and food stalls. A city to get lost in.',
+ h:['Jemaa el-Fnaa at night','Bahia Palace','El Badi Palace','Jardin Majorelle','Ben Youssef Madrasa'],
+ t:'Decline anyone offering to guide you through the medina. Many shops close on Friday.',
+ f:'Tagine, couscous, mint tea, orange juice',
+ s:'A riad inside the medina',
+ a:'Souk shoppers, photographers, food adventurers'},
+'马赛马拉':{n:'Maasai Mara',r:'Kenya',
+ b:'The Mara is the stage of the great migration; wildebeest crossing the river in July and August is one of the most famous scenes on Earth. Even off-peak there is plenty of game.',
+ h:['Dawn game drive','Wildebeest crossing the Mara River (Jul–Sep)','Sunrise balloon flight','A Maasai village','Sundowner at dusk'],
+ t:'Ask a doctor about malaria prophylaxis and yellow fever vaccination. Game drives start early.',
+ f:'Camp buffets, barbecue, English breakfast',
+ s:'A fully catered tented camp inside the reserve',
+ a:'Wildlife lovers, families, bucket-list trips'},
+'开普敦':{n:'Cape Town',r:'South Africa',
+ b:'Cape Town has Table Mountain, the Cape of Good Hope and two oceans, plus Africa\'s best wine estates. It is the least African-feeling city in Africa.',
+ h:['Table Mountain cable car','Cape of Good Hope and the penguins','Bo-Kaap\'s coloured houses','Stellenbosch wine estates','V&A Waterfront'],
+ t:'Stay aware of safety and do not walk alone at night. It is windy in summer.',
+ f:'Seafood, braai, South African wine, Gatsby sandwiches',
+ s:'The V&A Waterfront or Bo-Kaap',
+ a:'Wine lovers, nature photographers, road trippers'},
+'罗马':{n:'Rome',r:'Italy',
+ b:'Rome stacks two thousand years of history in one place. The Colosseum and Pantheon have queues, but the best part is dinner in the streets of Trastevere.',
+ h:['Colosseum and Roman Forum','Pantheon','Trevi Fountain (in the morning)','Vatican Museums and St Peter\'s','Dinner in Trastevere'],
+ t:'Book tickets ahead; the Pantheon charges entry now. Watch for pickpockets.',
+ f:'Rome\'s four pastas, porchetta, supplì, gelato',
+ s:'Trastevere or Monti',
+ a:'History fans, food-led travellers, first trip to Europe'},
+'佛罗伦萨':{n:'Florence',r:'Italy',
+ b:'Florence is where the Renaissance began. The Uffizi and Accademia have queues, but it is better watching someone mend a chair in an Oltrarno workshop.',
+ h:['Uffizi Gallery','David at the Accademia','Brunelleschi\'s dome','Sunset from Piazzale Michelangelo','Oltrarno workshops'],
+ t:'Book every museum. Summer is crowded; spring and autumn are best.',
+ f:'Bistecca alla fiorentina, ribollita, lampredotto, crostini',
+ s:'Oltrarno, across the Arno',
+ a:'Art lovers, couples, slow travellers'},
+'多洛米蒂':{n:'Dolomites',r:'Italy',
+ b:'The Dolomites are limestone spires and alpine meadows; Tre Cime and Seceda are Italy\'s most recognisable mountains.',
+ h:['Seceda ridge','Tre Cime di Lavaredo walk','Rowing on Lago di Braies','Sunrise at Alpe di Siusi','Sella Ronda lifts'],
+ t:'Snow lingers in June. Mountain weather turns fast; bring a windproof layer.',
+ f:'Canederli dumplings, speck, apple strudel',
+ s:'A mountain hotel in Ortisei or Cortina',
+ a:'Hikers, mountain photographers, summer escapers'},
+'圣托里尼':{n:'Santorini',r:'Greece',
+ b:'Blue-domed churches on a volcanic cliff are Greece\'s most famous picture. It is crowded, but the sunset still earns it.',
+ h:['Sunset in Oia','Fira cliff walk','Red and black beaches','Ancient Thira','Akrotiri ruins'],
+ t:'The season is May–Oct. Claim a sunset spot in Oia two hours early.',
+ f:'Tomato fritters, Greek salad, grilled octopus, Vinsanto',
+ s:'A cave house in Oia (pricey) or Fira',
+ a:'Couples, honeymooners, photographers'},
+'布拉格':{n:'Prague',r:'Czechia',
+ b:'Prague\'s Old Town Square, Charles Bridge and castle are among the most complete medieval ensembles anywhere.',
+ h:['Charles Bridge at dawn','Prague Castle and St Vitus Cathedral','The astronomical clock','Jewish Quarter','Petřín hill'],
+ t:'The old town is crowded; 7 am is best. Pay in koruna.',
+ f:'Goulash, trdelník, beer, svíčková',
+ s:'The Old Town or Malá Strana',
+ a:'Couples, architecture fans, first trip to Central Europe'},
+'布达佩斯':{n:'Budapest',r:'Hungary',
+ b:'The two banks of the Danube in Budapest are among the most beautiful cityscapes in Europe, and the Széchenyi Baths let you soak all day in a city park.',
+ h:['Széchenyi Baths','Fisherman\'s Bastion and Matthias Church','Parliament','Danube night cruise','A ruin bar'],
+ t:'Bring a swim cap for the baths. Pay in forints and watch the rate.',
+ f:'Gulyás, lángos, chimney cake, Tokaji wine',
+ s:'District VII or the Buda side below the castle',
+ a:'City-break travellers, spa lovers'},
+'伦敦':{n:'London',r:'UK',
+ b:'London is a city where museums and parks are free. The British Museum, the National Gallery, Hyde Park and a corner pub fill a week.',
+ h:['British Museum','National Gallery','Hyde Park and Kensington Palace','Borough Market','South Bank walk'],
+ t:'Museums are free, special exhibitions are not. Use a contactless card on the Tube.',
+ f:'Fish and chips, Sunday roast, curry, brunch',
+ s:'South Bank or Shoreditch',
+ a:'Museum lovers, first trip to Europe, families'},
+'罗弗敦':{n:'Lofoten',r:'Norway',
+ b:'Lofoten is a chain of islands in northern Norway, red fishermen\'s huts pressed between granite peaks and the sea. Midnight sun in summer, northern lights in winter.',
+ h:['Reinebringen trail','Fishermen\'s huts at Hamnøy','Midnight sun (Jun–Jul)','Northern lights (Sep–Mar)','Nusfjord fishing village'],
+ t:'Weather turns in minutes; bring wind and rain gear. Mosquitoes are bad in summer.',
+ f:'Cod, brown cheese, cinnamon buns',
+ s:'A fishermen\'s hut (rorbu) in Reine or Hamnøy',
+ a:'Hikers, photographers, aurora chasers'},
+'库斯科':{n:'Cusco',r:'Peru',
+ b:'Cusco was the capital of the Inca Empire and sits at 3,400 m. From here you go to Machu Picchu and the Sacred Valley.',
+ h:['Machu Picchu','Sacred Valley and Pisac market','Rainbow Mountain trek','Sacsayhuamán','Cusco old town'],
+ t:'Take a day or two to acclimatise. Book Machu Picchu tickets and the train ahead.',
+ f:'Ceviche, lomo saltado, cuy, chicha morada',
+ s:'A courtyard hotel in San Blas',
+ a:'Hikers, archaeology fans, long-haul travellers'},
+'墨尔本':{n:'Melbourne',r:'Australia',
+ b:'Melbourne is a city of coffee and graffiti, and the laneway coffee is better than the cafe coffee. Driving the Great Ocean Road is a must.',
+ h:['Coffee and graffiti in the laneways','Queen Victoria Market','Great Ocean Road drive (1–2 days)','Bars in Fitzroy','A day on Phillip Island'],
+ t:'Allow two days for the Great Ocean Road. Seasons are reversed; Dec–Feb is summer.',
+ f:'Brunch, coffee, Vegemite, Australian steak',
+ s:'The CBD or Fitzroy',
+ a:'Coffee lovers, road trippers, families'},
+'冲绳':{n:'Okinawa',r:'Japan',
+ b:'Okinawa is the least Japanese part of Japan: water the colour of Southeast Asia, and American Village and Shuri Castle telling two different histories.',
+ h:['Churaumi Aquarium','Shuri Castle and Shurei Gate','Kouri Island','American Village','Snorkel the Blue Cave'],
+ t:'Typhoon season is Jul–Oct; watch your flight. Drive on the left.',
+ f:'Okinawa soba, goya champuru, sea grapes, andagi',
+ s:'Naha city or a resort in Onna',
+ a:'Families, snorkellers, first trip to Japan without temples'},
+'箱根':{n:'Hakone',r:'Japan',
+ b:'Hakone is the hot-spring town next to Tokyo: a pirate ship on Lake Ashi, sulphur at Owakudani and museums in the mountains. One day is not enough.',
+ h:['Black eggs at Owakudani','Pirate ship on Lake Ashi','Hakone Open-Air Museum','Hakone Shrine\'s lake torii','A night in a ryokan'],
+ t:'Buy the Hakone Free Pass. It is crowded on weekends.',
+ f:'Black eggs, soba, tofu dishes, onsen buns',
+ s:'A classic ryokan in Gora or Yumoto',
+ a:'Couples, art lovers, Tokyo day-trippers'},
+'釜山':{n:'Busan',r:'South Korea',
+ b:'Busan is Korea\'s coastal city: Haeundae Beach, the coloured houses of Gamcheon and Jagalchi Market, all more relaxed than Seoul.',
+ h:['Haeundae Beach','Gamcheon Culture Village','Jagalchi Market','Taejongdae','Oryukdo Sky Walk'],
+ t:'Haeundae is packed on weekends; metro line 2 runs to the beach.',
+ f:'Pork soup rice, fish cake, grilled eel, seafood stew',
+ s:'Haeundae or Nampo-dong',
+ a:'Beach-and-city travellers, food hunters'},
+'卡帕多奇亚':{n:'Cappadocia',r:'Türkiye',
+ b:'The volcanic rock chimneys and cave churches of Cappadocia look like another planet from a balloon.',
+ h:['Sunrise balloon flight','Göreme Open-Air Museum','Red Valley sunset','Kaymaklı underground city','Pasabag'],
+ t:'Balloons depend on weather and may be cancelled; keep two spare days. Winter is cold.',
+ f:'Kebabs, testi kebab, gözleme, tea',
+ s:'A cave hotel in Göreme',
+ a:'Couples, photographers, hikers'}
 };
 
 DESTS.forEach(d => { if(EN[d.name]) d.en = EN[d.name]; });
+
+/* 适合人群：中文在 AUD_ZH，英文在 EN[name].a（和其它英文内容放在一起） */
+const AUD_ZH = {
+'大理':'想环湖骑行、住海景民宿的人',
+'丽江':'喜欢古镇慢节奏、第一次上高原的人',
+'香格里拉':'想看雪山牧场、能适应 3400 米的人',
+'西双版纳':'带孩子的家庭、冬天想穿短袖的人',
+'腾冲':'想泡温泉、看火山和银杏的人',
+'阳朔':'喜欢骑行竹筏、带孩子的家庭',
+'涠洲岛':'想找个岛躺几天、爱吃海鲜的人',
+'厦门':'第一次看海、喜欢海边老城的人',
+'泉州':'喜欢老城巷子和小吃、对历史感兴趣的人',
+'平潭':'想看蓝眼泪和风车田、拍照的人',
+'杭州':'周末想慢下来、喝茶散步的人',
+'莫干山':'带孩子的家庭、想住山间民宿的人',
+'东极岛':'想看第一缕日出、能接受岛上条件简单的人',
+'苏州':'喜欢园林和老街、节奏慢的人',
+'南京':'对历史感兴趣、爱吃鸭子的人',
+'青岛':'想喝啤酒吃海鲜、看德式老建筑的人',
+'威海':'想安静看海、带老人孩子的家庭',
+'长白山':'想看天池和雪、泡温泉的人',
+'哈尔滨':'带孩子看冰雕、不怕冷的人',
+'阿尔山':'想看秋色、泡温泉、躲开人群的人',
+'呼伦贝尔':'想看草原和驯鹿、能开长线的家庭',
+'敦煌':'对丝路和壁画感兴趣的人',
+'张掖':'想看丹霞地貌、拍照的人',
+'青海湖':'想骑行环湖、看油菜花的人',
+'稻城亚丁':'体力好、想看雪山海子的人',
+'成都':'想吃火锅、看熊猫、节奏放松的人',
+'重庆':'爱吃辣、喜欢山城夜景的人',
+'西安':'对历史感兴趣、爱吃面食的人',
+'拉萨':'想看布达拉宫、能适应高海拔的人',
+'喀纳斯':'想看湖和秋色、不怕长途的人',
+'伊犁':'想看草原花海、能开长线的人',
+'婺源':'想看油菜花和徽派村落、拍照的人',
+'景德镇':'想玩陶、逛市集、带孩子的家庭',
+'三亚':'带孩子的家庭、想住度假酒店的人',
+'万宁':'想学冲浪、躲开三亚人流的人',
+'甘南':'想看寺庙草原、能适应高原的人',
+'大同':'对石窟和古建筑感兴趣的人',
+'宏村':'喜欢徽派村落、想住村里的人',
+'黄山':'体力好、想看云海和奇松的人',
+'京都':'喜欢寺庙和町屋、想慢逛的人',
+'东京':'第一次去日本、爱吃爱逛的人',
+'札幌':'想看雪、吃海鲜、滑雪的人',
+'首尔':'爱购物爱美食、喜欢城市夜生活的人',
+'济州岛':'想免签出海岛、带孩子的家庭',
+'曼谷':'爱吃街头小吃、喜欢热闹的人',
+'清迈':'想慢下来、逛古城和夜市的人',
+'普吉岛':'想躺海滩、带孩子的家庭',
+'新加坡':'带孩子、怕麻烦、想干净方便的人',
+'巴厘岛':'想冲浪、看梯田、住别墅的人',
+'会安':'喜欢灯笼古城、想定制衣服的人',
+'仙本那':'想潜水、看白沙滩的人',
+'暹粒':'对吴哥窟和考古感兴趣的人',
+'博卡拉':'体力好、想看雪山的人',
+'伊斯坦布尔':'喜欢历史、集市和美食的人',
+'里斯本':'想看海角老城、吃蛋挞的人',
+'雷克雅未克':'想看极光、冰湖和温泉、能接受高物价的人',
+'皇后镇':'想玩极限运动、看湖光山色的人',
+'因特拉肯':'想看雪山湖泊、能接受高消费的人',
+'巴黎':'对艺术和建筑感兴趣、想在城市里散步的人',
+'巴塞罗那':'喜欢建筑、海滩和美食的人',
+'丹巴':'想看藏式碉楼和村落、不怕山路的人',
+'若尔盖':'想看草原花湖、能适应高原的人',
+'元阳':'想拍梯田日出、能早起的人',
+'丙中洛':'想走怒江、看雪山村落的人',
+'肇兴侗寨':'想住侗寨、看鼓楼花桥、躲开人群的人',
+'荔波':'想看喀斯特水和森林、带孩子的家庭',
+'霞浦':'想拍滩涂日出、能早起的人',
+'松阳':'想住古村、喝茶、爬山的人',
+'小东江':'想拍晨雾、能早起的人',
+'碛口':'想看黄河古镇、对晋商感兴趣的人',
+'波浪谷':'想看丹霞波浪纹、拍照的人',
+'林芝':'想看桃花和雪山、能适应海拔的人',
+'南澳岛':'想周末去海边、吃海鲜的人',
+'金泽':'喜欢日本老街和手工艺、想躲开人流的人',
+'直岛':'喜欢当代艺术和濑户内海的人',
+'拜县':'想躺平、看山看田野的人',
+'大叻':'喜欢法式小镇、凉爽气候的人',
+'日惹':'对婆罗浮屠和爪哇文化感兴趣的人',
+'怡保':'爱吃白咖啡和街头小吃、想慢逛的人',
+'爱妮岛':'想跳岛、潜水和看石灰岩地貌的人',
+'加勒':'想看荷兰古堡、坐海边火车的人',
+'第比利斯':'喜欢高加索美食和酒、想慢逛的人',
+'波尔图':'想喝波特酒、看河岸老城的人',
+'杜布罗夫尼克':'想看地中海古城墙、不怕人多的人',
+'北京':'第一次来中国看古都的人、博物馆爱好者',
+'上海':'城市漫步爱好者、咖啡与老建筑迷',
+'香港':'爱吃的人、第一次来大湾区的人',
+'澳门':'周末短途、以吃为主的行程',
+'武汉':'过早爱好者、第一次到长江边',
+'长沙':'夜宵与辣味爱好者',
+'洛阳':'历史爱好者、四月牡丹季',
+'恩施':'想看大峡谷、不想排队的徒步者',
+'中卫':'带孩子的家庭、想看沙漠星空的人',
+'崇礼':'初中级滑雪者、北京周末',
+'大连':'避暑看海、爱吃海鲜的人',
+'武当山':'徒步与道教文化爱好者',
+'喀什':'慢旅行者、摄影和美食爱好者',
+'吐鲁番':'历史爱好者、不怕热的人',
+'兴义':'骑行与拍峰林的人',
+'张家界':'徒步者、带孩子的家庭',
+'凤凰':'喜欢老城和清晨的人、情侣',
+'武功山':'背包客、露营和日出爱好者',
+'平遥':'历史与古建爱好者',
+'黄姚':'想安静待着、不喜欢人多的人',
+'龙脊':'徒步者、摄影师、带大孩子的家庭',
+'九寨沟':'带孩子的家庭、秋天出行的人',
+'四姑娘山':'徒步者、第一次上高原的人',
+'阿拉善':'沙漠初体验、想看星空的人',
+'扬州':'以吃为主、喜欢慢节奏的人',
+'泰山':'学生党、想看日出的人',
+'漠河':'冬季挑战者、找北的人',
+'武夷山':'茶爱好者、徒步者、带孩子的家庭',
+'广州':'以吃为主、带孩子的家庭',
+'神农架':'自然爱好者、夏天避暑的家庭',
+'琅勃拉邦':'慢旅行者、寺庙爱好者、想放空的人',
+'杜马盖特':'浮潜和潜水爱好者、带青少年的家庭',
+'龙目岛':'徒步者、浮潜爱好者、想躲开巴厘岛人流的人',
+'河内':'街头美食爱好者、第一次去越南',
+'甲米':'海滩爱好者、攀岩者、带孩子的家庭',
+'槟城':'以吃为主、喜欢老建筑和街头艺术的人',
+'马尔代夫':'蜜月、潜水、什么都不想做的人',
+'撒马尔罕':'丝路与建筑爱好者',
+'阿拉木图':'滑雪者、山地爱好者、中亚初体验',
+'佩特拉':'徒步者、考古和沙漠摄影爱好者',
+'迪拜':'带孩子的家庭、购物、第一次去海湾',
+'卢克索':'考古爱好者、冬天想晒太阳的人',
+'马拉喀什':'市集和美食爱好者、摄影迷',
+'马赛马拉':'野生动物爱好者、带孩子的家庭',
+'开普敦':'葡萄酒爱好者、自驾和摄影',
+'罗马':'历史爱好者、第一次去欧洲',
+'佛罗伦萨':'艺术爱好者、情侣',
+'多洛米蒂':'徒步者、山地摄影',
+'圣托里尼':'情侣、蜜月、摄影',
+'布拉格':'情侣、建筑爱好者、第一次去中欧',
+'布达佩斯':'城市短假、温泉爱好者',
+'伦敦':'博物馆爱好者、第一次去欧洲、带孩子的家庭',
+'罗弗敦':'徒步者、摄影师、追极光的人',
+'库斯科':'徒步者、考古爱好者、长途旅行',
+'墨尔本':'咖啡爱好者、自驾和带孩子的家庭',
+'冲绳':'带孩子的家庭、浮潜、想看海的日本',
+'箱根':'情侣、艺术爱好者、东京周边游',
+'釜山':'海边加城市、以吃为主',
+'卡帕多奇亚':'情侣、摄影和徒步'
+};
+DESTS.forEach(d => { d.audience = AUD_ZH[d.name] || ''; });
+
+/* 原有 84 个目的地的英文“适合人群”（与 AUD_ZH 一一对应；新增目的地直接写在 EN[name].a） */
+const AUD_EN = {
+ '大理':'Riders who want a lakeside loop and a sea-view guesthouse',
+ '丽江':'Slow-travel fans and first-timers to altitude',
+ '香格里拉':'Travellers who want alpine meadows and can handle 3,400 m',
+ '西双版纳':'Families with kids, and anyone escaping winter in a T-shirt',
+ '腾冲':'Hot-spring lovers here for volcanoes and ginkgo trees',
+ '阳朔':'Families who like cycling and bamboo rafts',
+ '涠洲岛':'Beach idlers and seafood eaters',
+ '厦门':'First-timers to the coast who like an old seaside town',
+ '泉州':'History and street-food wanderers',
+ '平潭':'Photographers after bioluminescence and wind farms',
+ '杭州':'Weekenders who want tea and slow walks',
+ '莫干山':'Families and mountain-guesthouse seekers',
+ '东极岛':'Sunrise chasers who accept simple island living',
+ '苏州':'Garden lovers and slow walkers',
+ '南京':'History fans and duck lovers',
+ '青岛':'Beer, seafood and old-architecture fans',
+ '威海':'Families with elders or kids who want a quiet coast',
+ '长白山':'Travellers after the crater lake, snow and hot springs',
+ '哈尔滨':'Families who want ice sculptures and can take the cold',
+ '阿尔山':'Autumn-colour and hot-spring seekers avoiding crowds',
+ '呼伦贝尔':'Families ready for a long grassland road trip',
+ '敦煌':'Silk Road and mural fans',
+ '张掖':'Landscape photographers',
+ '青海湖':'Cyclists after the lake and rapeseed blooms',
+ '稻城亚丁':'Fit hikers after snow peaks and alpine lakes',
+ '成都':'Hotpot, pandas and slow days',
+ '重庆':'Spice lovers and night-view chasers',
+ '西安':'History buffs and noodle lovers',
+ '拉萨':'Travellers who can handle altitude and want the Potala',
+ '喀纳斯':'Lake and autumn-colour seekers who can take long drives',
+ '伊犁':'Road trippers after grasslands and flower fields',
+ '婺源':'Rapeseed and Huizhou-village photographers',
+ '景德镇':'Families who want to throw pottery and browse markets',
+ '三亚':'Families and resort lovers',
+ '万宁':'Surf learners avoiding the Sanya crowds',
+ '甘南':'Travellers who want monasteries and grasslands and can handle altitude',
+ '大同':'Grotto and ancient-architecture fans',
+ '宏村':'Huizhou-village lovers who want to stay the night',
+ '黄山':'Fit hikers after seas of cloud and pines',
+ '京都':'Temple and machiya lovers who like slow walks',
+ '东京':'First-timers to Japan who eat and shop their way around',
+ '札幌':'Snow, seafood and ski lovers',
+ '首尔':'Shoppers, eaters and night owls',
+ '济州岛':'Families who want a visa-free island',
+ '曼谷':'Street-food lovers who like a loud city',
+ '清迈':'Slow travellers who like old towns and night markets',
+ '普吉岛':'Beach-loving families',
+ '新加坡':'Families who want clean and easy',
+ '巴厘岛':'Surfers, rice-terrace walkers and villa lovers',
+ '会安':'Lantern-lit old-town lovers and tailoring fans',
+ '仙本那':'Divers and sandbar seekers',
+ '暹粒':'Angkor and archaeology fans',
+ '博卡拉':'Fit travellers after Himalayan views',
+ '伊斯坦布尔':'History, bazaar and food lovers',
+ '里斯本':'Old-town wanderers who like custard tarts',
+ '雷克雅未克':'Aurora, glacier and hot-spring seekers who accept high prices',
+ '皇后镇':'Adrenaline seekers and lake-and-mountain lovers',
+ '因特拉肯':'Alpine lake lovers who accept Swiss prices',
+ '巴黎':'Art and architecture fans who like city walks',
+ '巴塞罗那':'Architecture, beach and food lovers',
+ '丹巴':'Travellers after Tibetan watchtowers who can take mountain roads',
+ '若尔盖':'Grassland and lake seekers who can handle altitude',
+ '元阳':'Early risers after terraced-sunrise photos',
+ '丙中洛':'Nu River walkers after snow-peak villages',
+ '肇兴侗寨':'Travellers who want drum towers and covered bridges without crowds',
+ '荔波':'Families after karst water and forest',
+ '霞浦':'Mudflat-sunrise photographers',
+ '松阳':'Old-village and tea-country walkers',
+ '小东江':'Early-rising mist photographers',
+ '碛口':'Yellow River and Shanxi-merchant history fans',
+ '波浪谷':'Sandstone-wave photographers',
+ '林芝':'Peach-blossom and snow-peak seekers who can handle altitude',
+ '南澳岛':'Weekend beachgoers and seafood eaters',
+ '金泽':'Old-town and craft lovers avoiding crowds',
+ '直岛':'Contemporary-art lovers',
+ '拜县':'Do-nothing travellers who want mountains and rice fields',
+ '大叻':'Cool-climate and French-villa lovers',
+ '日惹':'Borobudur and Javanese-culture fans',
+ '怡保':'White coffee and street-food wanderers',
+ '爱妮岛':'Island-hoppers, divers and karst lovers',
+ '加勒':'Dutch-fort and coastal-train travellers',
+ '第比利斯':'Georgian food and wine lovers who like slow cities',
+ '波尔图':'Port wine and riverside old-town lovers',
+ '杜布罗夫尼克':'Walled-city lovers who accept crowds'
+};
+DESTS.forEach(d => { if(d.en && !d.en.a) d.en.a = AUD_EN[d.name] || ''; });
 
 /* 目的地可落地的门户：air=机场（c 为 IATA 代码），rail=高铁/动车站
    只收录真正能当入口用的，普速小站不算，避免给出不成立的高铁方案 */
@@ -3893,9 +4944,97 @@ const PORTS = {
   '加勒':[{t:'air',n:'科伦坡机场',c:'CMB'}],
   '第比利斯':[{t:'air',n:'第比利斯机场',c:'TBS'}],
   '波尔图':[{t:'air',n:'波尔图机场',c:'OPO'}],
-  '杜布罗夫尼克':[{t:'air',n:'杜布罗夫尼克机场',c:'DBV'}]
+  '杜布罗夫尼克':[{t:'air',n:'杜布罗夫尼克机场',c:'DBV'}],
+// ===== 扩充批次（2026-12）：国内 =====
+'北京':[{t:'air',n:'首都机场',c:'PEK'},{t:'air',n:'大兴机场',c:'PKX'},{t:'rail',n:'北京南站'}],
+'上海':[{t:'air',n:'虹桥机场',c:'SHA'},{t:'air',n:'浦东机场',c:'PVG'},{t:'rail',n:'虹桥站'}],
+'香港':[{t:'air',n:'香港国际机场',c:'HKG'},{t:'rail',n:'西九龙站'}],
+'澳门':[{t:'air',n:'澳门国际机场',c:'MFM'}],
+'武汉':[{t:'air',n:'天河机场',c:'WUH'},{t:'rail',n:'武汉站'},{t:'rail',n:'汉口站'}],
+'长沙':[{t:'air',n:'黄花机场',c:'CSX'},{t:'rail',n:'长沙南站'}],
+'洛阳':[{t:'air',n:'洛阳北郊机场',c:'LYA'},{t:'rail',n:'洛阳龙门站'}],
+'恩施':[{t:'air',n:'恩施许家坪机场',c:'ENH'},{t:'rail',n:'恩施站'}],
+'中卫':[{t:'air',n:'中卫沙坡头机场',c:'ZHY'},{t:'rail',n:'中卫站'}],
+'崇礼':[{t:'rail',n:'太子城站'}],
+'大连':[{t:'air',n:'大连周水子机场',c:'DLC'},{t:'rail',n:'大连北站'}],
+'武当山':[{t:'air',n:'武当山机场',c:'WDS'},{t:'rail',n:'武当山西站'}],
+'喀什':[{t:'air',n:'喀什机场',c:'KHG'},{t:'rail',n:'喀什站'}],
+'吐鲁番':[{t:'air',n:'吐鲁番交河机场',c:'TLQ'},{t:'rail',n:'吐鲁番北站'}],
+'兴义':[{t:'air',n:'兴义万峰林机场',c:'ACX'},{t:'rail',n:'兴义站'}],
+'张家界':[{t:'air',n:'张家界荷花机场',c:'DYG'},{t:'rail',n:'张家界西站'}],
+'凤凰':[{t:'air',n:'铜仁凤凰机场',c:'TEN'},{t:'rail',n:'凤凰古城站'}],
+'武功山':[{t:'air',n:'宜春明月山机场',c:'YIC'},{t:'rail',n:'萍乡北站'}],
+'平遥':[{t:'air',n:'太原武宿机场',c:'TYN'},{t:'rail',n:'平遥古城站'}],
+'黄姚':[{t:'air',n:'贺州机场',c:'HZX'},{t:'rail',n:'贺州站'}],
+'龙脊':[{t:'air',n:'桂林两江机场',c:'KWL'},{t:'rail',n:'桂林站'}],
+'九寨沟':[{t:'air',n:'九寨黄龙机场',c:'JZH'},{t:'rail',n:'黄龙九寨站'}],
+'四姑娘山':[{t:'air',n:'成都天府机场',c:'TFU'},{t:'rail',n:'离堆公园站'}],
+'阿拉善':[{t:'air',n:'巴彦浩特机场',c:'AXF'}],
+'扬州':[{t:'air',n:'扬州泰州机场',c:'YTY'},{t:'rail',n:'扬州东站'}],
+'泰山':[{t:'air',n:'济南遥墙机场',c:'TNA'},{t:'rail',n:'泰安站'}],
+'漠河':[{t:'air',n:'古莲机场',c:'OHE'},{t:'rail',n:'漠河站'}],
+'武夷山':[{t:'air',n:'武夷山机场',c:'WUS'},{t:'rail',n:'武夷山东站'}],
+'广州':[{t:'air',n:'白云机场',c:'CAN'},{t:'rail',n:'广州南站'}],
+'神农架':[{t:'air',n:'红坪机场',c:'HPG'},{t:'rail',n:'兴山站'}],
+// ===== 扩充批次（2026-12）：出境 =====
+'琅勃拉邦':[{t:'air',n:'琅勃拉邦机场',c:'LPQ'}],
+'杜马盖特':[{t:'air',n:'杜马盖特机场',c:'DGT'}],
+'龙目岛':[{t:'air',n:'龙目岛机场',c:'LOP'}],
+'河内':[{t:'air',n:'内排机场',c:'HAN'}],
+'甲米':[{t:'air',n:'甲米机场',c:'KBV'}],
+'槟城':[{t:'air',n:'槟城机场',c:'PEN'}],
+'马尔代夫':[{t:'air',n:'马累机场',c:'MLE'}],
+'撒马尔罕':[{t:'air',n:'撒马尔罕机场',c:'SKD'}],
+'阿拉木图':[{t:'air',n:'阿拉木图机场',c:'ALA'}],
+'佩特拉':[{t:'air',n:'安曼机场',c:'AMM'}],
+'迪拜':[{t:'air',n:'迪拜国际机场',c:'DXB'}],
+'卢克索':[{t:'air',n:'卢克索机场',c:'LXR'}],
+'马拉喀什':[{t:'air',n:'梅纳拉机场',c:'RAK'}],
+'马赛马拉':[{t:'air',n:'内罗毕机场',c:'NBO'}],
+'开普敦':[{t:'air',n:'开普敦国际机场',c:'CPT'}],
+'罗马':[{t:'air',n:'罗马菲乌米奇诺机场',c:'FCO'},{t:'air',n:'钱皮诺机场',c:'CIA'}],
+'佛罗伦萨':[{t:'air',n:'佛罗伦萨机场',c:'FLR'}],
+'多洛米蒂':[{t:'air',n:'威尼斯机场',c:'VCE'},{t:'air',n:'博尔扎诺机场',c:'BZO'}],
+'圣托里尼':[{t:'air',n:'圣托里尼机场',c:'JTR'}],
+'布拉格':[{t:'air',n:'布拉格瓦茨拉夫·哈维尔机场',c:'PRG'}],
+'布达佩斯':[{t:'air',n:'布达佩斯李斯特·费伦茨机场',c:'BUD'}],
+'伦敦':[{t:'air',n:'伦敦希思罗机场',c:'LHR'},{t:'air',n:'伦敦盖特威克机场',c:'LGW'}],
+'罗弗敦':[{t:'air',n:'莱克内斯机场',c:'LKN'},{t:'air',n:'博多机场',c:'BOO'}],
+'库斯科':[{t:'air',n:'库斯科机场',c:'CUZ'}],
+'墨尔本':[{t:'air',n:'墨尔本机场',c:'MEL'}],
+'冲绳':[{t:'air',n:'那霸机场',c:'OKA'}],
+'箱根':[{t:'air',n:'羽田机场',c:'HND'}],
+'釜山':[{t:'air',n:'釜山金海机场',c:'PUS'}],
+'卡帕多奇亚':[{t:'air',n:'开塞利机场',c:'ASR'},{t:'air',n:'内夫舍希尔机场',c:'NAV'}]
+
 };
 DESTS.forEach(d => { d.ports = PORTS[d.name] || []; });
+
+/* 地域分组：按省份 / 国家映射。新增目的地时在 AREA_BY_REGION 登记一次即可。 */
+const AREA_BY_REGION = {
+  '云南':'西南','贵州':'西南','四川':'西南','重庆':'西南','西藏':'西南',
+  '北京':'华北','天津':'华北','河北':'华北','山西':'华北','内蒙古':'华北',
+  '辽宁':'东北','吉林':'东北','黑龙江':'东北',
+  '上海':'华东','江苏':'华东','浙江':'华东','安徽':'华东','福建':'华东','江西':'华东','山东':'华东',
+  '河南':'华中','湖北':'华中','湖南':'华中',
+  '广东':'华南','广西':'华南','海南':'华南','香港':'华南','澳门':'华南',
+  '陕西':'西北','甘肃':'西北','青海':'西北','宁夏':'西北','新疆':'西北',
+  '日本':'东亚','韩国':'东亚',
+  '泰国':'东南亚','马来西亚':'东南亚','越南':'东南亚','新加坡':'东南亚','印尼':'东南亚','柬埔寨':'东南亚','菲律宾':'东南亚','老挝':'东南亚',
+  '尼泊尔':'南亚与中亚','斯里兰卡':'南亚与中亚','马尔代夫':'南亚与中亚','乌兹别克斯坦':'南亚与中亚','哈萨克斯坦':'南亚与中亚',
+  '土耳其':'西亚与非洲','格鲁吉亚':'西亚与非洲','约旦':'西亚与非洲','阿联酋':'西亚与非洲','埃及':'西亚与非洲','摩洛哥':'西亚与非洲','肯尼亚':'西亚与非洲','南非':'西亚与非洲',
+  '葡萄牙':'欧洲','冰岛':'欧洲','瑞士':'欧洲','法国':'欧洲','西班牙':'欧洲','克罗地亚':'欧洲','意大利':'欧洲','希腊':'欧洲','捷克':'欧洲','匈牙利':'欧洲','英国':'欧洲','挪威':'欧洲',
+  '秘鲁':'美洲',
+  '新西兰':'大洋洲','澳大利亚':'大洋洲'
+};
+const AREA_EN = {
+  '西南':'Southwest','华北':'North','东北':'Northeast','华东':'East','华中':'Central','华南':'South','西北':'Northwest',
+  '东亚':'East Asia','东南亚':'Southeast Asia','南亚与中亚':'South & Central Asia','西亚与非洲':'Middle East & Africa',
+  '欧洲':'Europe','美洲':'Americas','大洋洲':'Oceania'
+};
+const AREA_ORDER = ['华北','东北','华东','华中','华南','西南','西北','东亚','东南亚','南亚与中亚','西亚与非洲','欧洲','美洲','大洋洲'];
+DESTS.forEach(d => { d.area = AREA_BY_REGION[d.region] || ''; });
+
 
 /* 门户的英文显示名（只用于展示，内部仍用中文名做键） */
 const PORT_EN = {
@@ -4054,7 +5193,87 @@ const PORT_EN = {
 '黄山北站':'Huangshan North Station',
 '黄山屯溪机场':'Huangshan Tunxi Airport',
 '黄花机场':'Huanghua Airport',
-'关西国际机场':'Kansai International Airport'
+'关西国际机场':'Kansai International Airport',
+/* 扩充批次（2026-12）*/
+"巴彦浩特机场":"Bayanhot Airport",
+"虹桥站":"Shanghai Hongqiao Station",
+"香港国际机场":"Hong Kong International Airport",
+"西九龙站":"West Kowloon Station",
+"澳门国际机场":"Macao International Airport",
+"汉口站":"Hankou Station",
+"洛阳北郊机场":"Luoyang Beijiao Airport",
+"洛阳龙门站":"Luoyang Longmen Station",
+"恩施许家坪机场":"Enshi Xujiaping Airport",
+"恩施站":"Enshi Station",
+"中卫沙坡头机场":"Zhongwei Shapotou Airport",
+"中卫站":"Zhongwei Station",
+"太子城站":"Taizicheng Station",
+"大连周水子机场":"Dalian Zhoushuizi Airport",
+"大连北站":"Dalian North Station",
+"武当山机场":"Wudangshan Airport",
+"武当山西站":"Wudangshan West Station",
+"喀什机场":"Kashgar Airport",
+"喀什站":"Kashgar Station",
+"吐鲁番交河机场":"Turpan Jiaohe Airport",
+"吐鲁番北站":"Turpan North Station",
+"兴义万峰林机场":"Xingyi Wanfenglin Airport",
+"兴义站":"Xingyi Station",
+"张家界荷花机场":"Zhangjiajie Hehua Airport",
+"张家界西站":"Zhangjiajie West Station",
+"铜仁凤凰机场":"Tongren Fenghuang Airport",
+"凤凰古城站":"Fenghuang Ancient Town Station",
+"宜春明月山机场":"Yichun Mingyueshan Airport",
+"萍乡北站":"Pingxiang North Station",
+"平遥古城站":"Pingyao Ancient City Station",
+"贺州机场":"Hezhou Airport",
+"贺州站":"Hezhou Station",
+"桂林站":"Guilin Station",
+"九寨黄龙机场":"Jiuzhai Huanglong Airport",
+"黄龙九寨站":"Huanglongjiuzhai Station",
+"离堆公园站":"Lidui Park Station",
+"扬州泰州机场":"Yangzhou Taizhou Airport",
+"扬州东站":"Yangzhou East Station",
+"济南遥墙机场":"Jinan Yaoqiang Airport",
+"泰安站":"Tai'an Station",
+"古莲机场":"Gulian Airport",
+"漠河站":"Mohe Station",
+"武夷山机场":"Wuyishan Airport",
+"武夷山东站":"Wuyishan East Station",
+"红坪机场":"Hongping Airport",
+"兴山站":"Xingshan Station",
+"琅勃拉邦机场":"Luang Prabang Airport",
+"杜马盖特机场":"Dumaguete Airport",
+"龙目岛机场":"Lombok Airport",
+"内排机场":"Noi Bai Airport",
+"甲米机场":"Krabi Airport",
+"槟城机场":"Penang Airport",
+"马累机场":"Velana Airport",
+"撒马尔罕机场":"Samarkand Airport",
+"阿拉木图机场":"Almaty Airport",
+"安曼机场":"Amman Airport",
+"迪拜国际机场":"Dubai International Airport",
+"卢克索机场":"Luxor Airport",
+"梅纳拉机场":"Marrakech Menara Airport",
+"内罗毕机场":"Nairobi Airport",
+"开普敦国际机场":"Cape Town International Airport",
+"罗马菲乌米奇诺机场":"Rome Fiumicino Airport",
+"钱皮诺机场":"Rome Ciampino Airport",
+"佛罗伦萨机场":"Florence Airport",
+"威尼斯机场":"Venice Airport",
+"博尔扎诺机场":"Bolzano Airport",
+"圣托里尼机场":"Santorini Airport",
+"布拉格瓦茨拉夫·哈维尔机场":"Prague Airport",
+"布达佩斯李斯特·费伦茨机场":"Budapest Airport",
+"伦敦希思罗机场":"London Heathrow Airport",
+"伦敦盖特威克机场":"London Gatwick Airport",
+"莱克内斯机场":"Leknes Airport",
+"博多机场":"Bodo Airport",
+"库斯科机场":"Cusco Airport",
+"墨尔本机场":"Melbourne Airport",
+"那霸机场":"Naha Airport",
+"釜山金海机场":"Busan Gimhae Airport",
+"开塞利机场":"Kayseri Airport",
+"内夫舍希尔机场":"Nevsehir Airport"
 };
 
 /* 热度分层：默认热门，列出的小众
@@ -4063,7 +5282,11 @@ const HIDDEN = [
   '腾冲','东极岛','阿尔山','甘南','喀纳斯','大同','万宁',
   '会安','仙本那','暹粒','博卡拉','里斯本','雷克雅未克','皇后镇','因特拉肯','伊斯坦布尔',
   '丹巴','若尔盖','元阳','丙中洛','肇兴侗寨','荔波','霞浦','松阳','小东江','碛口','波浪谷','林芝','南澳岛',
-  '金泽','直岛','拜县','大叻','日惹','怡保','爱妮岛','加勒','第比利斯','波尔图','杜布罗夫尼克'
+  '金泽','直岛','拜县','大叻','日惹','怡保','爱妮岛','加勒','第比利斯','波尔图','杜布罗夫尼克',
+  // 扩充批次（2026-12）
+  '恩施','中卫','武当山','吐鲁番','兴义','黄姚','龙脊','四姑娘山','阿拉善','漠河','神农架',
+  '琅勃拉邦','杜马盖特','龙目岛','撒马尔罕','阿拉木图','佩特拉','卢克索','马拉喀什','马赛马拉','开普敦',
+  '佛罗伦萨','多洛米蒂','布拉格','布达佩斯','罗弗敦','库斯科','箱根'
 ];
 DESTS.forEach(d => { d.tier = HIDDEN.includes(d.name) ? 'hidden' : 'hot'; });
 
@@ -4083,7 +5306,7 @@ const MAKEUP_WORKDAYS = ['2027-01-31','2027-02-14','2027-05-08','2027-09-26','20
 /* ---------------- 状态 ---------------- */
 const LEVEL_MULT = {'经济':0.72, '舒适':1.0, '品质':1.5};
 const LEVEL_IDEAL = {'经济':320, '舒适':560, '品质':1050};
-const THEMES = ['自然','古城','海岛','雪山','美食','文艺','温泉','徒步','历史','亲子'];
+const THEMES = ['自然','古城','海岛','雪山','美食','文艺','温泉','徒步','历史','亲子','沙漠','滑雪'];
 
 const state = {
   origin:'深圳', hub:null, start:'', end:'', days:5, leaveType:'年假',
@@ -4113,7 +5336,7 @@ let lang = 'zh';
 
 const EN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const EN_DIRS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-const EN_TAGS = {'自然':'Nature','古城':'Old town','海岛':'Island','雪山':'Snow peaks','美食':'Food','文艺':'Artsy','温泉':'Hot springs','徒步':'Hiking','历史':'History','亲子':'Family'};
+const EN_TAGS = {'自然':'Nature','古城':'Old town','海岛':'Island','雪山':'Snow peaks','美食':'Food','文艺':'Artsy','温泉':'Hot springs','徒步':'Hiking','历史':'History','亲子':'Family','沙漠':'Desert','滑雪':'Skiing'};
 const EN_LEVEL = {'经济':'Frugal','舒适':'Balanced','品质':'Comfort first'};
 const EN_LEAVE = {'年假':'annual leave','调休':'a comp day','法定节假日':'a public holiday'};
 const EN_HOLIDAY = {'元旦':'New Year','春节':'Spring Festival','清明':'Qingming','劳动节':'Labour Day','端午':'Dragon Boat','中秋':'Mid-Autumn','国庆':'National Day'};
@@ -4139,7 +5362,17 @@ const VISA_EN = {
 '需签证（越南电子签）':'Vietnam e-visa required',
 '需签证（越南电子签，约 3–5 个工作日出）':'Vietnam e-visa, allow 3–5 working days',
 '需签证（韩国个人旅游签，济州岛除外）':'Korea tourist visa required (Jeju excepted)',
-'需签证（马来西亚电子签/免签政策以最新为准）':'Malaysia e-visa, or check the current exemption policy'
+'需签证（马来西亚电子签/免签政策以最新为准）':'Malaysia e-visa, or check the current exemption policy',
+/* 扩充批次（2026-12）*/
+'免签（乌兹别克斯坦对中国公民免签，停留天数以最新政策为准）':'Visa-free for Chinese passports; check the current stay limit',
+'落地签（约旦，可提前在线办理）':'Visa on arrival, or apply online in advance',
+'落地签（可提前办电子签）':'Visa on arrival, or apply for an e-visa in advance',
+'落地签（埃及，需备好酒店与返程订单）':'Visa on arrival; have hotel and return-flight bookings ready',
+'免签（摩洛哥对中国公民免签，停留 90 天）':'Visa-free for Chinese passports, 90 days',
+'需签证（南非访客签，建议提前 1 个月）':'South African visitor visa; apply a month ahead',
+'需签证（英国访客签，建议提前 1 个月）':'UK visitor visa; apply a month ahead',
+'免签（秘鲁对中国公民免签，停留期以最新政策为准）':'Visa-free for Chinese passports; check the current stay limit',
+'需签证（澳大利亚访客签，建议提前 1 个月）':'Australian visitor visa; apply a month ahead'
 };
 
 const GATEWAY_EN = {
@@ -4173,7 +5406,18 @@ const GATEWAY_EN = {
 '拜县':'3 h drive from Chiang Mai','大叻':'40 min from Lien Khuong','日惹':'40 min to the centre',
 '怡保':'2.5 h by train from Kuala Lumpur','爱妮岛':'5 h drive from Puerto Princesa',
 '加勒':'2 h by coastal train from Colombo','第比利斯':'30 min by metro','波尔图':'30 min by metro',
-'杜布罗夫尼克':'30 min to the old town'
+'杜布罗夫尼克':'30 min to the old town',
+/* 扩充批次（2026-12）*/
+'琅勃拉邦':'15 min to the old town','杜马盖特':'10 min to town','龙目岛':'30 min to Senggigi','河内':'45 min to the Old Quarter',
+'甲米':'45 min to Ao Nang','槟城':'30 min to George Town','马尔代夫':'speedboat or seaplane to your island',
+'撒马尔罕':'20 min to the old town','阿拉木图':'30 min to the centre','佩特拉':'3 h drive from Amman','迪拜':'30 min by metro',
+'卢克索':'20 min to town','马拉喀什':'20 min to the medina','马赛马拉':'5 h by road or 45 min by light aircraft from Nairobi',
+'开普敦':'30 min to the centre','罗马':'32 min by airport express, or 40 min by bus from Ciampino','佛罗伦萨':'20 min to the centre',
+'多洛米蒂':'2.5 h drive from Venice or 1 h from Bolzano','圣托里尼':'20 min to Fira','布拉格':'30 min to the centre',
+'布达佩斯':'30 min to the centre','伦敦':'45 min by Tube from Heathrow, 30 min by train from Gatwick',
+'罗弗敦':'10 min to Reine, or a 3 h ferry from Bodo','库斯科':'20 min to the old town','墨尔本':'30 min by airport bus',
+'冲绳':'20 min by monorail','箱根':'2 h from Haneda by road, or 1.5 h by Romancecar','釜山':'30 min by light rail',
+'卡帕多奇亚':'1 h drive from Kayseri or 40 min from Nevsehir'
 };
 
 /* 英文模式下取接驳说明 */
@@ -4201,9 +5445,9 @@ const noteLabel = k => { const n = NOTE_TXT[k]; return n ? n[lang === 'en' ? 1 :
 /* 按当前语言取目的地内容 */
 function view(d){
   if(lang === 'en' && d.en){
-    return {name:d.en.n, region:d.en.r, blurb:d.en.b, highlights:d.en.h, tip:d.en.t, food:d.en.f, stay:d.en.s};
+    return {name:d.en.n, region:d.en.r, blurb:d.en.b, highlights:d.en.h, tip:d.en.t, food:d.en.f, stay:d.en.s, audience:(d.en.a || d.audience)};
   }
-  return {name:d.name, region:d.region, blurb:d.blurb, highlights:d.highlights, tip:d.tip, food:d.food, stay:d.stay};
+  return {name:d.name, region:d.region, blurb:d.blurb, highlights:d.highlights, tip:d.tip, food:d.food, stay:d.stay, audience:d.audience};
 }
 
 const STR = {
@@ -4235,6 +5479,8 @@ const STR = {
     access:(hub,km,mode,h)=>`从${hub}过去 ${km} 公里，${mode} ${h}`,
     accessPort:(hub,km,mode,h,p)=>`从${hub}过去 ${km} 公里，${mode} ${h}，落 ${p}`,
     from:'出发', land:'落地', leg:'接驳', fare:'往返', alt:'备选', care:'注意', stay:'住哪', landAt:'落地在',
+    fFor:'适合', fDays:'建议', fBest:'最佳季', daysRange:(a,b)=>`${a}–${b} 天`,
+    catCount:(n,m)=>`符合条件的 ${n} 个 · 全库 ${m} 个`, catEmpty:'这个组合下没有目的地，换一个月份或主题试试。',
     fareVal:(p,note,noLeg)=>`约 ${p}／人（${note}${noLeg?'，不含接驳段':''}）`,
     altVal:(m,h,p)=>`${m} ${h}，约 ${p}／人`,
     careVal: hub=>`你选的是车站出发，到 ${hub} 后还要市内交通去机场，预留 60–90 分钟`,
@@ -4325,6 +5571,8 @@ const STR = {
     access:(hub,km,mode,h)=>`${km} km from ${hub}, ${h} by ${mode}`,
     accessPort:(hub,km,mode,h,p)=>`${km} km from ${hub}, ${h} by ${mode}, landing at ${p}`,
     from:'Leaving', land:'Landing', leg:'Transfer', fare:'Return', alt:'Alternative', care:'Note', stay:'Sleep', landAt:'Land at',
+    fFor:'For', fDays:'Stay', fBest:'Best', daysRange:(a,b)=>`${a}–${b} days`,
+    catCount:(n,m)=>`${n} of ${m} destinations`, catEmpty:'Nothing matches that combination. Try another month or theme.',
     fareVal:(p,note,noLeg)=>`about ${p} per person (${note}${noLeg?', transfer not included':''})`,
     altVal:(m,h,p)=>`${m} ${h}, about ${p} per person`,
     careVal: hub=>`You chose a station departure — from ${hub} you still need city transport to the airport. Allow 60–90 minutes`,
@@ -4765,6 +6013,11 @@ function renderResult(s){
 
     <p class="blurb">${v.blurb}</p>
     <ul class="tags">${d.tags.map(x=>`<li>${tagLabel(x)}</li>`).join('')}<li>${d.scope === 'a' ? (lang === 'en' ? 'Abroad' : '出境') : (lang === 'en' ? 'China' : '国内')}</li></ul>
+    <div class="facts">
+      <span><i>${t.fFor}</i>${v.audience || '—'}</span>
+      <span><i>${t.fDays}</i>${t.daysRange(d.minDays, d.maxDays)}</span>
+      <span><i>${t.fBest}</i>${monthsText(d.months)}</span>
+    </div>
     <p class="tierline">${d.tier === 'hidden' ? t.tierHiddenLine : t.tierHotLine}</p>
 
     <div class="sec">
@@ -5460,6 +6713,7 @@ const STATIC = {
     orbHint:'手机上直接<b>摇动</b>；电脑上<b>点一下</b>、按<b>空格</b>，或者按住鼠标<b>快速左右甩</b>',
     rollInit:'还什么都没摇。先确认上面的假期，再动手。',
     favsTitle:'收着的',
+    catTitle:'目的地库', catLede:'摇不到的，可以直接翻。按地域、主题、最佳月份筛，点一张卡就能看完整行程。', catAreaLabel:'地域', catThemeLabel:'主题', catMonthLabel:'最佳月份', catReset:'清除筛选', catLink:'或者直接翻目的地库 ↓',
     foot1:'<b>关于匹配</b>：所有结果来自本地加权算法——按季节、天数、偏好、预算、交通五项打分，再按分数加权随机抽取。所以同样的条件每次摇出来的不一样，但不会离谱到你根本去不了。',
     foot2:'<b>关于数据</b>：票价、时长、花销均为按出发地距离估算的参考值，不含实时航班与酒店报价；出行前请自己核实班次、签证与天气。'
   },
@@ -5479,6 +6733,7 @@ const STATIC = {
     orbHint:'On a phone, <b>shake it</b>. On a computer, <b>click</b>, hit <b>space</b>, or <b>swipe left and right</b>.',
     rollInit:'Nothing yet. Check the dates above, then go.',
     favsTitle:'Saved',
+    catTitle:'Destination index', catLede:'Not lucky with the shake? Browse instead. Filter by region, theme or best month, then tap a card for the full plan.', catAreaLabel:'Region', catThemeLabel:'Theme', catMonthLabel:'Best month', catReset:'Clear filters', catLink:'Or browse the destination index ↓',
     foot1:'<b>About matching</b>: every result comes from a local weighted algorithm — season, trip length, taste, budget and access are scored, then drawn by weight. Same settings, different result each time, but never somewhere you could not actually go.',
     foot2:'<b>About the data</b>: fares, durations and costs are estimates derived from distance, not live flight or hotel quotes. Verify schedules, visas and weather before you travel.'
   }
@@ -5506,6 +6761,7 @@ function applyLang(l){
   renderLeaveHint();
   syncDays();
   renderFavs();
+  renderCatalog();
 
   $('#storeNote').textContent = store.persistent ? '' : (l === 'en'
     ? 'This preview gives pages no storage permission, so saved places only last for this visit.'
@@ -5522,6 +6778,77 @@ function applyLang(l){
     $('#rollLine').textContent = D.rollInit;
     $('#poolNote').textContent = '';
   }
+}
+
+
+/* ---------------- 目的地库（浏览 / 筛选 / 直达） ---------------- */
+const cat = { area:'', theme:'', month:0 };
+const areaLabel = a => lang === 'en' ? (AREA_EN[a] || a) : a;
+const monLabel  = m => lang === 'en' ? EN_MONTHS[m-1] : `${m} 月`;
+const anyLabel  = () => lang === 'en' ? 'Any' : '不限';
+
+function renderCatalog(){
+  if(!$('#catGrid')) return;
+  const t = S();
+  const areas = AREA_ORDER.filter(a => DESTS.some(d => d.area === a));
+  const btn = (attr, val, text, cur) => `<button class="chip tone-sage" ${attr}="${val}" aria-pressed="${String(cur === val)}">${text}</button>`;
+  $('#catArea').innerHTML  = [btn('data-cat-area', '', anyLabel(), cat.area)].concat(areas.map(a => btn('data-cat-area', a, areaLabel(a), cat.area))).join('');
+  $('#catTheme').innerHTML = [btn('data-cat-theme', '', anyLabel(), cat.theme)].concat(THEMES.map(x => btn('data-cat-theme', x, tagLabel(x), cat.theme))).join('');
+  $('#catMonth').innerHTML = [btn('data-cat-month', '0', anyLabel(), cat.month)].concat(Array.from({length:12}, (_, i) => btn('data-cat-month', String(i+1), monLabel(i+1), cat.month))).join('');
+
+  const list = DESTS.filter(d =>
+    (!cat.area || d.area === cat.area) &&
+    (!cat.theme || d.tags.includes(cat.theme)) &&
+    (!cat.month || d.months.includes(cat.month)));
+
+  $('#catCount').textContent = t.catCount(list.length, DESTS.length);
+  const grid = $('#catGrid');
+  grid.innerHTML = list.length ? list.map(d => {
+    const v = view(d);
+    return `<button class="cat-card" data-cat-name="${d.name}">
+      <b>${v.name}<small>${v.region}</small><span class="tier-badge ${d.tier}">${d.tier === 'hidden' ? t.tierHidden : t.tierHot}</span></b>
+      <p>${v.blurb}</p>
+      <ul class="tags">${d.tags.map(x => `<li>${tagLabel(x)}</li>`).join('')}</ul>
+      <span class="mini"><i>${t.fFor}</i>${v.audience || '—'}</span>
+      <span class="mini"><i>${t.fDays}</i>${t.daysRange(d.minDays, d.maxDays)} · <i>${t.fBest}</i>${monthsText(d.months)}</span>
+    </button>`;
+  }).join('') : `<div class="cat-empty">${t.catEmpty}</div>`;
+}
+
+function openDest(name){
+  const d = DESTS.find(x => x.name === name);
+  if(!d) return;
+  state.current = d.name;
+  const v = view(d);
+  $('#rollLine').textContent = `${v.name} · ${v.region}`;
+  $('#rollLine').classList.remove('empty');
+  $('#poolNote').textContent = lang === 'en' ? `From the index, not the shake · ${daysTextNote(d)}` : `从目的地库直接打开 · ${daysTextNote(d)}`;
+  track('open', { d: d.name });
+  renderResult(scoreDest(d));
+  const box = $('#result');
+  if(box.scrollIntoView) box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function daysTextNote(d){ return lang === 'en' ? `suggested stay ${d.minDays}–${d.maxDays} days` : `建议游玩 ${d.minDays}–${d.maxDays} 天`; }
+
+function initCatalog(){
+  renderCatalog();
+  $('#catalog').addEventListener('click', e => {
+    const a = e.target.closest('[data-cat-area]');
+    const th = e.target.closest('[data-cat-theme]');
+    const mo = e.target.closest('[data-cat-month]');
+    const nm = e.target.closest('[data-cat-name]');
+    if(a){ cat.area = a.dataset.catArea; }
+    else if(th){ cat.theme = th.dataset.catTheme; }
+    else if(mo){ cat.month = Number(mo.dataset.catMonth); }
+    else if(nm){ openDest(nm.dataset.catName); return; }
+    else if(e.target.closest('#catReset')){ cat.area = ''; cat.theme = ''; cat.month = 0; }
+    else return;
+    renderCatalog();
+  });
+  $('#catLink').addEventListener('click', () => {
+    const el = $('#catalog');
+    if(el.scrollIntoView) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
 }
 
 /* ---------------- 初始化 ---------------- */
@@ -5665,6 +6992,7 @@ function init(){
 
   state.favorites = store.get('shake-travel-favs', []);
   renderFavs();
+  initCatalog();
   $('#storeNote').textContent = store.persistent ? '' : '当前预览环境不给页面存储权限，收藏只在这次浏览里有效。';
 
   syncDays();
