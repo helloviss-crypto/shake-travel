@@ -406,12 +406,10 @@ footer b{color:var(--ink2);font-weight:500}
         <input type="date" id="endDate" aria-label="返回日期">
       </div>
       <div class="chips" style="margin-top:10px">
-        <button class="chip" data-days="2">2 天</button>
         <button class="chip" data-days="3">3 天</button>
         <button class="chip" data-days="5">5 天</button>
         <button class="chip" data-days="7">7 天</button>
         <button class="chip" data-days="10">10 天</button>
-        <button class="chip" data-days="14">14 天</button>
       </div>
     </div>
 
@@ -3688,7 +3686,99 @@ const DESTS = [
  stay:'格雷梅的洞穴酒店', food:'土耳其烤肉、Testi Kebab、Gözleme、红茶',
  blurb:'卡帕多奇亚的火山岩烟囱和洞穴教堂，在热气球上看起来像另一个星球。',
  highlights:['清晨热气球','格雷梅露天博物馆','红谷日落','地下城（Kaymakli）','帕夏贝'],
- tip:'热气球看天气，可能取消，留两天余量；冬天冷。', visa:'需签证（土耳其电子签，持有效申根/美签可在线申请）'}
+ tip:'热气球看天气，可能取消，留两天余量；冬天冷。', visa:'需签证（土耳其电子签，持有效申根/美签可在线申请）'},
+
+// ===== 扩充批次（2026-12-09）：美洲 9 个 =====
+{name:'墨西哥城', region:'墨西哥', scope:'a', lat:19.43, lon:-99.13, tags:['历史','美食','文艺'], months:[10,11,12,1,2,3], minDays:4, maxDays:6, perDay:600, rail:false, gateway:'墨西哥城机场（地铁 40 分钟到老城）',
+ stay:'罗马区或中心区的老宅酒店，选有院子的', food:'塔可、玉米粽、墨西哥卷饼、龙舌兰酒',
+ blurb:'墨西哥城把阿兹特克的遗址、西班牙的教堂和当代艺术叠在同一座盆地里。两千多万人的城市，吃的密度和博物馆的密度都高到离谱。',
+ highlights:['人类学博物馆（至少半天）','宪法广场和大神庙遗址','霍奇米尔科的花船','弗里达·卡罗故居','罗马区和康德萨区的餐厅'],
+ tip:'海拔 2200 米，头两天走慢一点；只喝瓶装水，街头吃的挑人多的摊。', visa:'需签证（墨西哥，持有效美/加/英/日或申根签证可免签，以最新为准）'},
+
+{name:'哈瓦那', region:'古巴', scope:'a', lat:23.13, lon:-82.38, tags:['历史','文艺','美食'], months:[11,12,1,2,3], minDays:4, maxDays:5, perDay:700, rail:false, gateway:'何塞·马蒂机场（30 分钟到老城）',
+ stay:'老城里的民宿（casa particular）', food:'黑豆饭、烤猪肉、莫吉托、龙虾',
+ blurb:'哈瓦那的老城是停在五十年代的彩色房子和老爷车。网络很差，很多东西要靠现金，但这里的节奏和音乐别处没有。',
+ highlights:['老城四个广场走一遍','海堤 Malecón 看日落','老爷车兜风一圈','朗姆酒博物馆','特立尼达两日（车程 5 小时）'],
+ tip:'上网卡要在营业点排队买；多换一些欧元现金，刷卡基本不可行。', visa:'需签证（古巴旅游卡，可随机票办理）'},
+
+{name:'班夫', region:'加拿大', scope:'a', lat:51.18, lon:-115.57, tags:['自然','雪山','徒步'], months:[6,7,8,9], minDays:5, maxDays:7, perDay:1400, rail:false, gateway:'卡尔加里机场（2 小时车程到班夫镇）',
+ stay:'班夫镇或者露易丝湖附近的酒店', food:'艾伯塔牛排、斑豆汤、枫糖点心',
+ blurb:'班夫是落基山脉最出名的国家公园，露易丝湖的蓝和冰原大道两边的雪峰是加拿大的名片。夏天徒步，冬天滑雪。',
+ highlights:['露易丝湖（早上七点前）','冰原大道开到哥伦比亚冰原','梦莲湖','约翰斯顿峡谷','班夫温泉'],
+ tip:'夏天的露易丝湖要提前订接驳车，自驾不让停；七月晚上也接近零度。', visa:'需签证（加拿大访问签，需录指纹，建议提前 2 个月）'},
+
+{name:'黄石', region:'美国', scope:'a', lat:44.43, lon:-110.59, tags:['自然','徒步','亲子'], months:[6,7,8,9], minDays:5, maxDays:7, perDay:1200, rail:false, gateway:'博兹曼机场（2 小时车程到北门）/ 盐湖城机场（5 小时车程到西门）',
+ stay:'园内的老忠实酒店，或者西黄石镇', food:'园内餐厅和烧烤，最好自带部分干粮',
+ blurb:'黄石是世界第一个国家公园，间歇泉、彩色的热泉和成群的野牛挤在一座火山口上。大提顿就在南边，可以连着走。',
+ highlights:['老忠实间歇泉','大棱镜温泉','黄石大峡谷','拉马尔山谷看野生动物','大提顿一日'],
+ tip:'和野牛、熊保持 20 米以上距离；园内没信号，提前下离线地图。', visa:'需签证（美国 B1/B2 签，需面签，建议提前 2 个月）'},
+
+{name:'里约热内卢', region:'巴西', scope:'a', lat:-22.91, lon:-43.17, tags:['海岛','美食','文艺'], months:[12,1,2,3,4], minDays:5, maxDays:7, perDay:750, rail:false, gateway:'加利昂机场（45 分钟到市区）',
+ stay:'伊帕内玛或者科帕卡巴纳', food:'黑豆炖肉、巴西烤肉、蔗梨汁',
+ blurb:'里约把海滩、花岗岩山和桑巴塞在同一座城里。面包山和基督像是明信片，但最好的部分是在伊帕内玛的沙滩上待一个下午。',
+ highlights:['基督像（早上去）','面包山缆车','伊帕内玛海滩','塞拉隆台阶','马拉卡纳球场'],
+ tip:'别在沙滩上露财物；二月狂欢节期间价格翻倍，住宿要提前几个月订。', visa:'免签（巴西对中国公民免签，停留天数以最新政策为准）'},
+
+{name:'百内', region:'智利', scope:'a', lat:-51.00, lon:-73.00, tags:['徒步','雪山','自然'], months:[11,12,1,2,3], minDays:6, maxDays:8, perDay:1300, rail:false, gateway:'纳塔莱斯港机场（2 小时车程到公园）/ 蓬塔阿雷纳斯机场（3 小时车程到公园）',
+ stay:'公园外的民宿，或者提前订好的营地床位', food:'智利烤羊、海鲜、红酒',
+ blurb:'百内的花岗岩塔楼和蓝湖是巴塔哥尼亚的象征。走完著名的 W 线要四到五天，风大到能把人吹着走。',
+ highlights:['W 线徒步（4–5 天）','三塔日出','法国谷','格雷冰川','回纳塔莱斯港吃一顿烤羊'],
+ tip:'旺季（12 月到 2 月）营地和床位要提前几个月订；风大，帐篷桩要打牢。', visa:'免签（智利对中国公民免签，停留 90 天）'},
+
+{name:'卡拉法特', region:'阿根廷', scope:'a', lat:-50.34, lon:-72.87, tags:['自然','雪山'], months:[11,12,1,2,3], minDays:5, maxDays:7, perDay:1250, rail:false, gateway:'卡拉法特机场（30 分钟到镇上）',
+ stay:'卡拉法特镇上的旅店', food:'阿根廷烤肉、红酒、焦糖牛奶饼',
+ blurb:'卡拉法特是看莫雷诺冰川的地方，一堵六十米高的冰墙每隔几分钟就塌下一块。往北的查尔腾是徒步和看菲茨罗伊峰的据点。',
+ highlights:['莫雷诺冰川栈道','冰川游船','冰川上徒步','查尔腾与菲茨罗伊峰','查尔腾的骑马或直升机'],
+ tip:'往返航班常因风延误，别把回程排得太紧；十一月风最大。', visa:'需签证（阿根廷旅游签，或持有效美国签证在线申请电子签，以最新为准）'},
+
+{name:'哥斯达黎加', region:'哥斯达黎加', scope:'a', lat:10.46, lon:-84.70, tags:['自然','亲子','海岛'], months:[12,1,2,3], minDays:6, maxDays:8, perDay:900, rail:false, gateway:'利韦里亚机场（30 分钟到拉福图纳）',
+ stay:'拉福图纳的丛林酒店，或者曼努埃尔安东尼奥的海边度假村', food:'Gallo pinto（米饭配豆子）、热带水果、咖啡',
+ blurb:'哥斯达黎加把火山、雨林和两片海挤在一个很小的国家里。树懒、猴子和蜂鸟是日常，不是运气。',
+ highlights:['阿雷纳尔火山温泉','雨林吊桥和滑索','曼努埃尔安东尼奥国家公园','找树懒和猴子','太平洋岸边看日落'],
+ tip:'雨季（5 到 11 月）下午天天下雨，行程排上午；国家公园的闭园日要查。', visa:'需签证（哥斯达黎加，持有效美/加/欧盟签证可免签，以最新为准）'},
+
+// ===== 扩充批次（2026-12-09）：大洋洲 6 个 =====
+{name:'罗托鲁瓦', region:'新西兰', scope:'a', lat:-38.14, lon:176.25, tags:['自然','亲子','温泉'], months:[10,11,12,1,2,3], minDays:4, maxDays:5, perDay:1100, rail:false, gateway:'罗托鲁瓦机场（15 分钟到市区）/ 奥克兰机场（3 小时车程）',
+ stay:'湖边的温泉酒店', food:'毛利杭吉大餐、羊排、青口贝',
+ blurb:'罗托鲁瓦的地热在路边冒着硫磺气，间歇泉和彩色的热泉就在城市边上。这里也是了解毛利文化最方便的地方。',
+ highlights:['瓦卡雷瓦雷瓦地热村','怀奥塔普地热公园','毛利文化村和杭吉大餐','红木树林滑索','霍比屯一日（车程 1 小时）'],
+ tip:'硫磺味很重是正常的；霍比屯要提前订。', visa:'需签证（新西兰访客签，建议提前 1 个月）'},
+
+{name:'悉尼', region:'澳大利亚', scope:'a', lat:-33.87, lon:151.21, tags:['海岛','美食','文艺'], months:[11,12,1,2,3], minDays:4, maxDays:5, perDay:1000, rail:false, gateway:'悉尼机场（火车 20 分钟到市区）',
+ stay:'环形码头一带或者邦代海滩', food:'早午餐、海鲜、肉派、澳洲牛排',
+ blurb:'悉尼把海港、歌剧院和几十片海滩放进同一座城市。沿着海岸步道从邦代走到库吉，是这里最好的半天。',
+ highlights:['歌剧院和海港大桥','邦代到库吉海岸步道','曼利渡轮','岩石区周末市集','塔龙加动物园看考拉'],
+ tip:'紫外线极强，防晒别省；周末的岩石区人很多，早上去。', visa:'需签证（澳大利亚访客签，建议提前 1 个月）'},
+
+{name:'凯恩斯', region:'澳大利亚', scope:'a', lat:-16.92, lon:145.77, tags:['海岛','自然','亲子'], months:[6,7,8,9,10], minDays:4, maxDays:5, perDay:950, rail:false, gateway:'凯恩斯机场（15 分钟到市区）',
+ stay:'滨海大道一带，或者棕榈湾', food:'海鲜、澳洲肉派、热带水果',
+ blurb:'凯恩斯是去大堡礁和戴恩树雨林的门口。六到十月是旱季，海水能见度最好，出海不那么晕。',
+ highlights:['大堡礁浮潜或潜水','外堡礁一日','戴恩树雨林','库兰达小火车和缆车','棕榈湾发呆'],
+ tip:'十一月到五月是水母季，下水要穿防蛰衣；船容易满，提前两天订。', visa:'需签证（澳大利亚访客签，建议提前 1 个月）'},
+
+{name:'乌鲁鲁', region:'澳大利亚', scope:'a', lat:-25.34, lon:131.04, tags:['沙漠','自然','文艺'], months:[5,6,7,8,9], minDays:3, maxDays:4, perDay:1100, rail:false, gateway:'乌鲁鲁机场（30 分钟到度假村）',
+ stay:'艾尔斯岩度假村的酒店或帐篷营地', food:'丛林风味餐、澳洲烧烤',
+ blurb:'乌鲁鲁是一块在红色沙漠里单独矗立的巨岩，日出日落时颜色一直在变。原住民的故事让这块石头有了重量。',
+ highlights:['日出观景台','环岩步道走一段','原住民文化中心','日落观景台配一杯酒','星空晚宴或观星'],
+ tip:'攀登路线已于 2019 年关闭，不要攀爬；日夜温差大，冬天夜里接近零度。', visa:'需签证（澳大利亚访客签，建议提前 1 个月）'},
+
+{name:'斐济', region:'斐济', scope:'a', lat:-17.80, lon:177.44, tags:['海岛','亲子','自然'], months:[5,6,7,8,9,10], minDays:5, maxDays:6, perDay:1100, rail:false, gateway:'楠迪机场（20 分钟到丹那劳）',
+ stay:'丹那劳的度假村，或者外岛的水上屋', food:'Kokoda 生鱼沙拉、椰奶芋头、海鲜',
+ blurb:'斐济是南太平洋的一串岛，离得远，所以游客比东南亚少很多。外岛的海水能见度三十米，度假村里每天只管吃和浮潜。',
+ highlights:['外岛跳岛一日','浮潜看软珊瑚','丹那劳的日落','参加一次 Kava 仪式','在珊瑚礁边发呆'],
+ tip:'雨季（11 月到 4 月）又热又湿；外岛交通靠小飞机和船，留出机动时间。', visa:'免签（中国公民免签停留 30 天）'},
+
+{name:'帕劳', region:'帕劳', scope:'a', lat:7.50, lon:134.62, tags:['海岛','自然','徒步'], months:[11,12,1,2,3], minDays:5, maxDays:6, perDay:1300, rail:false, gateway:'科罗尔机场（30 分钟到科罗尔）',
+ stay:'科罗尔岛的酒店，或者潜水度假村', food:'椰子蟹、海鲜、热带水果',
+ blurb:'帕劳是潜水员的圣地，水母湖里无害的水母、德国水道和蓝角的水流，别处没有。全国只有两万人，节奏极慢。',
+ highlights:['水母湖浮潜','蓝角潜水或浮潜','德国水道','牛奶湖','洛克群岛跳岛一日'],
+ tip:'进洛克群岛要买许可证；水母湖不能涂防晒下水。', visa:'落地签（帕劳，停留期以最新政策为准）'},
+
+{name:'大溪地', region:'法属波利尼西亚', scope:'a', lat:-17.55, lon:-149.57, tags:['海岛','文艺','自然'], months:[5,6,7,8,9], minDays:6, maxDays:8, perDay:2500, rail:false, gateway:'帕皮提机场（10 分钟到市区）/ 莫雷阿岛乘船 30 分钟',
+ stay:'波拉波拉的水上屋（贵），或者塔希提、莫雷阿的民宿', food:'生鱼沙拉、椰奶面包、香草',
+ blurb:'法属波利尼西亚是南太平洋最贵的地方，也是火山岛加泻湖这个画面的原点。波拉波拉的水上屋是蜜月的终极版。',
+ highlights:['波拉波拉泻湖','莫雷阿岛环岛','浮潜与魔鬼鱼同游','塔希提岛内陆瀑布','香草产地塔哈岛'],
+ tip:'物价是国内的四五倍，提前做好心理准备；旱季（5 月到 10 月）最舒服。', visa:'需签证（法属波利尼西亚，以最新政策为准）'}
 
 // __TIER_MARK__
 ];
@@ -4616,7 +4706,115 @@ const EN = {
  t:'Balloons depend on weather and may be cancelled; keep two spare days. Winter is cold.',
  f:'Kebabs, testi kebab, gözleme, tea',
  s:'A cave hotel in Göreme',
- a:'Couples, photographers, hikers'}
+ a:'Couples, photographers, hikers'},
+/* ===== 扩充批次（2026-12-09）：美洲 9 个 ===== */
+'墨西哥城':{n:'Mexico City',r:'Mexico',
+ b:'Mexico City stacks Aztec ruins, Spanish churches and contemporary art in one mountain basin. Twenty million people, with a density of food and museums that is almost absurd.',
+ h:['Anthropology Museum (half a day at least)','Zócalo and the Templo Mayor','Xochimilco trajineras','Frida Kahlo\'s house','Restaurants in Roma and Condesa'],
+ t:'It sits at 2,200 m; take the first two days slowly. Drink bottled water and pick street stalls with a crowd.',
+ f:'Tacos, tamales, tortas, tequila',
+ s:'An old-house hotel in Roma or Centro, ideally with a courtyard',
+ a:'City lovers, museum fans, first trip to Latin America'},
+'哈瓦那':{n:'Havana',r:'Cuba',
+ b:'Havana\'s old town is frozen in the 1950s: pastel houses and vintage cars. The internet is bad and much runs on cash, but the rhythm and the music exist nowhere else.',
+ h:['Walk all four old-town squares','Sunset on the Malecón','A lap in a vintage car','Rum Museum','Two days in Trinidad (5 hours away)'],
+ t:'Buy internet cards at the offices and queue. Bring euro cash; cards barely work.',
+ f:'Black beans and rice, roast pork, mojitos, lobster',
+ s:'A casa particular in the old town',
+ a:'Photographers, music lovers, travellers who can handle being offline'},
+'班夫':{n:'Banff',r:'Canada',
+ b:'Banff is the most famous park in the Rockies; the blue of Lake Louise and the peaks along the Icefields Parkway are Canada\'s postcard. Hike in summer, ski in winter.',
+ h:['Lake Louise (before 7 am)','Icefields Parkway to the Columbia Icefield','Moraine Lake','Johnston Canyon','Banff Upper Hot Springs'],
+ t:'In summer you must book the shuttle to Lake Louise; private cars cannot park. Nights are near zero even in July.',
+ f:'Alberta steak, split-pea soup, maple sweets',
+ s:'Banff town or near Lake Louise',
+ a:'Hikers, mountain photographers, first trip to the Rockies'},
+'黄石':{n:'Yellowstone',r:'USA',
+ b:'Yellowstone was the world\'s first national park: geysers, coloured hot springs and bison herds on one volcanic caldera. Grand Teton sits just to the south.',
+ h:['Old Faithful','Grand Prismatic Spring','Grand Canyon of the Yellowstone','Lamar Valley for wildlife','A day in Grand Teton'],
+ t:'Keep 20 m or more from bison and bears. There is no signal in the park; download offline maps.',
+ f:'Park lodges and barbecue; bring some of your own food',
+ s:'Old Faithful Inn in the park, or West Yellowstone',
+ a:'Families, wildlife watchers, road-trippers'},
+'里约热内卢':{n:'Rio de Janeiro',r:'Brazil',
+ b:'Rio squeezes beaches, granite peaks and samba into one city. Sugarloaf and Christ the Redeemer are the postcards, but the best part is an afternoon on Ipanema beach.',
+ h:['Christ the Redeemer (in the morning)','Sugarloaf cable car','Ipanema beach','Selarón Steps','Maracanã stadium'],
+ t:'Do not show valuables on the beach. Prices double at Carnival in February; book months ahead.',
+ f:'Feijoada, Brazilian barbecue, açaí',
+ s:'Ipanema or Copacabana',
+ a:'Beach-and-city travellers, carnival goers'},
+'百内':{n:'Torres del Paine',r:'Chile',
+ b:'The granite towers and blue lakes of Torres del Paine are the symbol of Patagonia. The famous W trek takes four to five days, in wind that can move you.',
+ h:['The W trek (4–5 days)','Sunrise at the three towers','French Valley','Grey Glacier','Roast lamb back in Puerto Natales'],
+ t:'In high season (Dec–Feb) campsites and refugios book out months ahead. Stake tents well; it is windy.',
+ f:'Patagonian roast lamb, seafood, red wine',
+ s:'A guesthouse outside the park, or pre-booked campsite beds',
+ a:'Hikers, trekkers, wind-hardened photographers'},
+'卡拉法特':{n:'El Calafate',r:'Argentina',
+ b:'El Calafate is the base for Perito Moreno, a 60-metre wall of ice that calves every few minutes. El Chaltén to the north is the hiking base for Fitz Roy.',
+ h:['Perito Moreno walkways','A boat trip on the lake','Mini-trekking on the glacier','El Chaltén and Fitz Roy','Horse riding or a helicopter in El Chaltén'],
+ t:'Flights are often delayed by wind; keep slack before your flight home. November is the windiest month.',
+ f:'Argentine steak, Malbec, dulce de leche',
+ s:'A hotel in El Calafate town',
+ a:'Glacier watchers, hikers, long-haul travellers'},
+'哥斯达黎加':{n:'Costa Rica',r:'Costa Rica',
+ b:'Costa Rica packs volcanoes, rainforest and two oceans into a small country. Sloths, monkeys and hummingbirds are everyday, not luck.',
+ h:['Arenal volcano hot springs','Rainforest hanging bridges and ziplines','Manuel Antonio National Park','Spotting sloths and monkeys','Sunset on the Pacific'],
+ t:'In the rainy season (May–Nov) it rains every afternoon; plan activities for the morning. Check national park closing days.',
+ f:'Gallo pinto, tropical fruit, coffee',
+ s:'A jungle lodge in La Fortuna or a resort near Manuel Antonio',
+ a:'Families, wildlife lovers, soft-adventure travellers'},
+
+/* ===== 扩充批次（2026-12-09）：大洋洲 6 个 ===== */
+'罗托鲁瓦':{n:'Rotorua',r:'New Zealand',
+ b:'Geothermal steam rises from the roadside in Rotorua, with geysers and coloured pools on the edge of town. It is also the easiest place to encounter Maori culture.',
+ h:['Te Puia geothermal valley','Wai-O-Tapu thermal park','A Maori village and hangi dinner','Redwoods treewalk and ziplines','Hobbiton day trip (1 hour away)'],
+ t:'The sulphur smell is normal. Book Hobbiton ahead.',
+ f:'Maori hangi, lamb, green-lipped mussels',
+ s:'A lakeside thermal hotel',
+ a:'Families, culture lovers, Lord of the Rings fans'},
+'悉尼':{n:'Sydney',r:'Australia',
+ b:'Sydney puts a harbour, an opera house and dozens of beaches in one city. The coastal walk from Bondi to Coogee is the best half day here.',
+ h:['Opera House and Harbour Bridge','Bondi to Coogee coastal walk','The Manly ferry','The Rocks weekend market','Koalas at Taronga Zoo'],
+ t:'UV is extreme; use sunscreen. The Rocks is crowded on weekends; go early.',
+ f:'Brunch, seafood, meat pies, Australian steak',
+ s:'Around Circular Quay or Bondi Beach',
+ a:'First-timers to Australia, city-and-beach travellers'},
+'凯恩斯':{n:'Cairns',r:'Australia',
+ b:'Cairns is the gateway to the Great Barrier Reef and the Daintree rainforest. June to October is the dry season, with the best visibility and calmer boats.',
+ h:['Snorkel or dive the Great Barrier Reef','Outer reef day trip','Daintree rainforest','Kuranda railway and cable car','Doing nothing at Palm Cove'],
+ t:'Stinger season is November to May; wear a stinger suit. Boats fill up; book two days ahead.',
+ f:'Seafood, Australian meat pies, tropical fruit',
+ s:'The Esplanade or Palm Cove',
+ a:'Snorkellers, divers, families'},
+'乌鲁鲁':{n:'Uluru',r:'Australia',
+ b:'Uluru is a single slab of rock standing alone in red desert, changing colour through sunrise and sunset. Aboriginal stories give the stone its weight.',
+ h:['Sunrise viewing area','Walk a section of the base walk','Cultural Centre','Sunset with a drink','Field of Light or stargazing'],
+ t:'The climb closed in 2019; do not attempt it. Days and nights differ by 20 degrees; winter nights are near zero.',
+ f:'Bush-tucker menu, Australian barbecue',
+ s:'A hotel or tented camp at Ayers Rock Resort',
+ a:'Couples, photographers, outback first-timers'},
+'斐济':{n:'Fiji',r:'Fiji',
+ b:'Fiji is a chain of islands far enough away to have far fewer visitors than Southeast Asia. Visibility on the outer islands reaches thirty metres, and the resort only expects you to eat and snorkel.',
+ h:['An island-hopping day trip','Snorkel the soft coral','Sunset at Denarau','Join a kava ceremony','Do nothing on the reef'],
+ t:'The wet season (Nov–Apr) is hot and humid. Getting between islands needs small planes and boats; keep slack in the plan.',
+ f:'Kokoda raw fish salad, coconut taro, seafood',
+ s:'A resort at Denarau or an overwater bure on an outer island',
+ a:'Families, honeymooners, snorkellers'},
+'帕劳':{n:'Palau',r:'Palau',
+ b:'Palau is a diver\'s pilgrimage: harmless jellyfish in Jellyfish Lake, German Channel and the currents at Blue Corner, found nowhere else. Only about twenty thousand people live here, and the pace is very slow.',
+ h:['Snorkel Jellyfish Lake','Dive or snorkel Blue Corner','German Channel','Milky Way lagoon','A day trip through the Rock Islands'],
+ t:'You need a permit for the Rock Islands. No sunscreen in Jellyfish Lake.',
+ f:'Coconut crab, seafood, tropical fruit',
+ s:'A hotel in Koror or a dive resort',
+ a:'Divers, snorkellers, honeymooners'},
+'大溪地':{n:'Tahiti',r:'French Polynesia',
+ b:'French Polynesia is the most expensive corner of the South Pacific and the origin of the volcanic island with a lagoon. The overwater bungalow in Bora Bora is the honeymoon in its final form.',
+ h:['The Bora Bora lagoon','A loop of Moorea','Snorkel with rays','Waterfalls inland on Tahiti','Vanilla farms on Taha\'a'],
+ t:'Prices are four or five times China\'s. The dry season (May–Oct) is the most comfortable.',
+ f:'Poisson cru raw fish salad, coconut bread, vanilla',
+ s:'An overwater bungalow in Bora Bora (pricey), or a guesthouse on Tahiti or Moorea',
+ a:'Honeymooners, divers, bucket-list trips'}
 };
 
 DESTS.forEach(d => { if(EN[d.name]) d.en = EN[d.name]; });
@@ -4765,7 +4963,22 @@ const AUD_ZH = {
 '冲绳':'带孩子的家庭、浮潜、想看海的日本',
 '箱根':'情侣、艺术爱好者、东京周边游',
 '釜山':'海边加城市、以吃为主',
-'卡帕多奇亚':'情侣、摄影和徒步'
+'卡帕多奇亚':'情侣、摄影和徒步',
+'墨西哥城':'喜欢城市和博物馆、第一次去拉美的人',
+'哈瓦那':'摄影和音乐爱好者、能接受离线的人',
+'班夫':'徒步者、山地摄影、第一次去落基山',
+'黄石':'带孩子的家庭、看野生动物、自驾',
+'里约热内卢':'海滩加城市、狂欢节',
+'百内':'徒步者、能扛风的背包客',
+'卡拉法特':'看冰川的人、长途旅行',
+'哥斯达黎加':'带孩子的家庭、看野生动物',
+'罗托鲁瓦':'带孩子的家庭、喜欢温泉和毛利文化的人',
+'悉尼':'第一次去澳洲、海滩加城市',
+'凯恩斯':'浮潜和潜水爱好者、带孩子的家庭',
+'乌鲁鲁':'情侣、摄影、沙漠初体验',
+'斐济':'家庭、蜜月、浮潜',
+'帕劳':'潜水员、蜜月',
+'大溪地':'蜜月、潜水、不差钱的长假'
 };
 DESTS.forEach(d => { d.audience = AUD_ZH[d.name] || ''; });
 
@@ -5006,6 +5219,24 @@ const PORTS = {
 '箱根':[{t:'air',n:'羽田机场',c:'HND'}],
 '釜山':[{t:'air',n:'釜山金海机场',c:'PUS'}],
 '卡帕多奇亚':[{t:'air',n:'开塞利机场',c:'ASR'},{t:'air',n:'内夫舍希尔机场',c:'NAV'}]
+,
+// ===== 扩充批次（2026-12-09）：美洲 =====
+'墨西哥城':[{t:'air',n:'墨西哥城机场',c:'MEX'}],
+'哈瓦那':[{t:'air',n:'何塞·马蒂机场',c:'HAV'}],
+'班夫':[{t:'air',n:'卡尔加里机场',c:'YYC'}],
+'黄石':[{t:'air',n:'博兹曼机场',c:'BZN'},{t:'air',n:'盐湖城机场',c:'SLC'}],
+'里约热内卢':[{t:'air',n:'加利昂机场',c:'GIG'}],
+'百内':[{t:'air',n:'纳塔莱斯港机场',c:'PNT'},{t:'air',n:'蓬塔阿雷纳斯机场',c:'PUQ'}],
+'卡拉法特':[{t:'air',n:'卡拉法特机场',c:'FTE'}],
+'哥斯达黎加':[{t:'air',n:'利韦里亚机场',c:'LIR'}],
+// ===== 扩充批次（2026-12-09）：大洋洲 =====
+'罗托鲁瓦':[{t:'air',n:'罗托鲁瓦机场',c:'ROT'},{t:'air',n:'奥克兰机场',c:'AKL'}],
+'悉尼':[{t:'air',n:'悉尼机场',c:'SYD'}],
+'凯恩斯':[{t:'air',n:'凯恩斯机场',c:'CNS'}],
+'乌鲁鲁':[{t:'air',n:'乌鲁鲁机场',c:'AYQ'}],
+'斐济':[{t:'air',n:'楠迪机场',c:'NAN'}],
+'帕劳':[{t:'air',n:'科罗尔机场',c:'ROR'}],
+'大溪地':[{t:'air',n:'帕皮提机场',c:'PPT'}]
 
 };
 DESTS.forEach(d => { d.ports = PORTS[d.name] || []; });
@@ -5024,8 +5255,8 @@ const AREA_BY_REGION = {
   '尼泊尔':'南亚与中亚','斯里兰卡':'南亚与中亚','马尔代夫':'南亚与中亚','乌兹别克斯坦':'南亚与中亚','哈萨克斯坦':'南亚与中亚',
   '土耳其':'西亚与非洲','格鲁吉亚':'西亚与非洲','约旦':'西亚与非洲','阿联酋':'西亚与非洲','埃及':'西亚与非洲','摩洛哥':'西亚与非洲','肯尼亚':'西亚与非洲','南非':'西亚与非洲',
   '葡萄牙':'欧洲','冰岛':'欧洲','瑞士':'欧洲','法国':'欧洲','西班牙':'欧洲','克罗地亚':'欧洲','意大利':'欧洲','希腊':'欧洲','捷克':'欧洲','匈牙利':'欧洲','英国':'欧洲','挪威':'欧洲',
-  '秘鲁':'美洲',
-  '新西兰':'大洋洲','澳大利亚':'大洋洲'
+  '墨西哥':'美洲','古巴':'美洲','加拿大':'美洲','美国':'美洲','巴西':'美洲','智利':'美洲','阿根廷':'美洲','哥斯达黎加':'美洲','秘鲁':'美洲',
+  '新西兰':'大洋洲','澳大利亚':'大洋洲','斐济':'大洋洲','帕劳':'大洋洲','法属波利尼西亚':'大洋洲'
 };
 const AREA_EN = {
   '西南':'Southwest','华北':'North','东北':'Northeast','华东':'East','华中':'Central','华南':'South','西北':'Northwest',
@@ -5273,7 +5504,26 @@ const PORT_EN = {
 "那霸机场":"Naha Airport",
 "釜山金海机场":"Busan Gimhae Airport",
 "开塞利机场":"Kayseri Airport",
-"内夫舍希尔机场":"Nevsehir Airport"
+"内夫舍希尔机场":"Nevsehir Airport",
+/* 扩充批次（2026-12-09）*/
+"墨西哥城机场":"Mexico City Airport",
+"何塞·马蒂机场":"José Martí Airport",
+"卡尔加里机场":"Calgary Airport",
+"博兹曼机场":"Bozeman Airport",
+"盐湖城机场":"Salt Lake City Airport",
+"加利昂机场":"Galeão Airport",
+"纳塔莱斯港机场":"Puerto Natales Airport",
+"蓬塔阿雷纳斯机场":"Punta Arenas Airport",
+"卡拉法特机场":"El Calafate Airport",
+"利韦里亚机场":"Liberia Airport",
+"罗托鲁瓦机场":"Rotorua Airport",
+"奥克兰机场":"Auckland Airport",
+"悉尼机场":"Sydney Airport",
+"凯恩斯机场":"Cairns Airport",
+"乌鲁鲁机场":"Uluru (Ayers Rock) Airport",
+"楠迪机场":"Nadi Airport",
+"科罗尔机场":"Koror Airport",
+"帕皮提机场":"Papeete Airport"
 };
 
 /* 热度分层：默认热门，列出的小众
@@ -5286,7 +5536,9 @@ const HIDDEN = [
   // 扩充批次（2026-12）
   '恩施','中卫','武当山','吐鲁番','兴义','黄姚','龙脊','四姑娘山','阿拉善','漠河','神农架',
   '琅勃拉邦','杜马盖特','龙目岛','撒马尔罕','阿拉木图','佩特拉','卢克索','马拉喀什','马赛马拉','开普敦',
-  '佛罗伦萨','多洛米蒂','布拉格','布达佩斯','罗弗敦','库斯科','箱根'
+  '佛罗伦萨','多洛米蒂','布拉格','布达佩斯','罗弗敦','库斯科','箱根',
+  // 扩充批次（2026-12-09）
+  '墨西哥城','哈瓦那','班夫','黄石','百内','卡拉法特','哥斯达黎加','罗托鲁瓦','乌鲁鲁','斐济','帕劳','大溪地'
 ];
 DESTS.forEach(d => { d.tier = HIDDEN.includes(d.name) ? 'hidden' : 'hot'; });
 
@@ -5372,7 +5624,18 @@ const VISA_EN = {
 '需签证（南非访客签，建议提前 1 个月）':'South African visitor visa; apply a month ahead',
 '需签证（英国访客签，建议提前 1 个月）':'UK visitor visa; apply a month ahead',
 '免签（秘鲁对中国公民免签，停留期以最新政策为准）':'Visa-free for Chinese passports; check the current stay limit',
-'需签证（澳大利亚访客签，建议提前 1 个月）':'Australian visitor visa; apply a month ahead'
+'需签证（澳大利亚访客签，建议提前 1 个月）':'Australian visitor visa; apply a month ahead',
+/* 扩充批次（2026-12-09）*/
+'需签证（墨西哥，持有效美/加/英/日或申根签证可免签，以最新为准）':'Mexican visa required, though a valid US, Canadian, UK, Japanese or Schengen visa may exempt you — check',
+'需签证（古巴旅游卡，可随机票办理）':'Cuban tourist card, usually issued with your flight',
+'需签证（加拿大访问签，需录指纹，建议提前 2 个月）':'Canadian visitor visa with biometrics; apply two months ahead',
+'需签证（美国 B1/B2 签，需面签，建议提前 2 个月）':'US B1/B2 visa with an interview; apply two months ahead',
+'免签（巴西对中国公民免签，停留天数以最新政策为准）':'Visa-free for Chinese passports; check the current stay limit',
+'免签（智利对中国公民免签，停留 90 天）':'Visa-free for Chinese passports, 90 days',
+'需签证（阿根廷旅游签，或持有效美国签证在线申请电子签，以最新为准）':'Argentine tourist visa, or an e-visa online with a valid US visa — check',
+'需签证（哥斯达黎加，持有效美/加/欧盟签证可免签，以最新为准）':'Costa Rican visa required, though a valid US, Canadian or EU visa may exempt you — check',
+'落地签（帕劳，停留期以最新政策为准）':'Palau visa on arrival; check the current stay limit',
+'需签证（法属波利尼西亚，以最新政策为准）':'Visa required for French Polynesia; check the current policy'
 };
 
 const GATEWAY_EN = {
@@ -5417,7 +5680,12 @@ const GATEWAY_EN = {
 '布达佩斯':'30 min to the centre','伦敦':'45 min by Tube from Heathrow, 30 min by train from Gatwick',
 '罗弗敦':'10 min to Reine, or a 3 h ferry from Bodo','库斯科':'20 min to the old town','墨尔本':'30 min by airport bus',
 '冲绳':'20 min by monorail','箱根':'2 h from Haneda by road, or 1.5 h by Romancecar','釜山':'30 min by light rail',
-'卡帕多奇亚':'1 h drive from Kayseri or 40 min from Nevsehir'
+'卡帕多奇亚':'1 h drive from Kayseri or 40 min from Nevsehir',
+/* 扩充批次（2026-12-09）*/
+'墨西哥城':'40 min by metro','哈瓦那':'30 min to the old town','班夫':'2 h drive from Calgary','黄石':'2 h drive from Bozeman to the north entrance',
+'里约热内卢':'45 min to the beaches','百内':'2 h drive from Puerto Natales','卡拉法特':'30 min to town','哥斯达黎加':'30 min to La Fortuna',
+'罗托鲁瓦':'15 min to town','悉尼':'20 min by train','凯恩斯':'15 min to town','乌鲁鲁':'30 min to the resort','斐济':'20 min to Denarau',
+'帕劳':'30 min to Koror','大溪地':'10 min to town'
 };
 
 /* 英文模式下取接驳说明 */
