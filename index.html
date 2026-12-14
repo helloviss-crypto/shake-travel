@@ -97,6 +97,17 @@ select{
 }
 .pool-note{font-size:11.5px;color:var(--ink3);text-align:center;letter-spacing:.04em;margin:-6px 0 0;min-height:17px}
 .hint{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.65}
+.bal{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:10px}
+.bal-k{font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+.bal input[type=number]{width:104px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--sans);font-size:14px;color:var(--ink)}
+.bal input[type=number]:focus{outline:2px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
+.leave-calc{margin-top:10px;font-size:13px;line-height:1.65;padding:9px 13px;border-radius:12px;background:#F2ECDF;color:var(--ink2)}
+.leave-calc.ok{background:var(--sage-soft)}
+.leave-calc.warn{background:#FBEDE6;color:#8A3B1F}
+.leave-calc b{font-weight:600;color:var(--ink)}
+.leave-calc.warn b{color:#8A3B1F}
+.leave-calc .sub{display:block;font-size:11.5px;opacity:.82;margin-top:2px}
+.leave-calc button{margin-left:8px;font-size:12px;font-family:var(--sans);border:1px solid currentColor;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:inherit}
 .chip em{font-style:normal;opacity:.5;font-size:10.5px;letter-spacing:.05em;margin-left:3px}
 .hub-chip{font-size:13px}
 .ports{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #DED2BB}
@@ -396,6 +407,11 @@ footer b{color:var(--ink2);font-weight:500}
         <button data-leave="法定节假日" aria-pressed="false" data-i18n="leaveHoliday">法定节假日</button>
       </div>
       <div class="chips" id="holidayChips" style="margin-top:10px" hidden></div>
+      <div class="bal" id="leaveBal">
+        <span class="bal-k" data-i18n="leaveBalLabel">还剩几天假</span>
+        <div class="chips" id="balChips"></div>
+        <input type="number" id="balInput" min="0" max="40" step="1" inputmode="numeric" aria-label="自定义假期余额" placeholder="自定义">
+      </div>
       <div class="hint" id="leaveHint"></div>
     </div>
 
@@ -405,6 +421,7 @@ footer b{color:var(--ink2);font-weight:500}
         <input type="date" id="startDate" aria-label="出发日期">
         <input type="date" id="endDate" aria-label="返回日期">
       </div>
+      <div class="leave-calc" id="leaveCalc" hidden></div>
       <div class="chips" style="margin-top:10px">
         <button class="chip" data-days="3">3 天</button>
         <button class="chip" data-days="5">5 天</button>
@@ -5561,7 +5578,7 @@ const LEVEL_IDEAL = {'经济':320, '舒适':560, '品质':1050};
 const THEMES = ['自然','古城','海岛','雪山','美食','文艺','温泉','徒步','历史','亲子','沙漠','滑雪'];
 
 const state = {
-  origin:'深圳', hub:null, start:'', end:'', days:5, leaveType:'年假',
+  origin:'深圳', hub:null, start:'', end:'', days:5, leaveType:'年假', leaveBal:null,
   themes:new Set(), level:'舒适', scope:'all', fame:'all',
   current:null, prefPort:{}, recent:[], rolling:false, favorites:[]
 };
@@ -5741,9 +5758,29 @@ const STR = {
     themeMiss:()=>'不是你勾的主题，但换个口味有时候更值',
     themeNone:()=>'你没设偏好，那它就是纯随机掉出来的',
     budgetLine:(lv,daily,total)=>`按「${lv}」档估，人均每天约 ${daily}，整趟 ${total}`,
-    leavePeak:(name,s,e)=>`${name}（${s}–${e}）是全民放假的窗口，不用请假，但人多价高`,
-    leaveMismatch:()=>'选的是法定节假日，但这几天不在 2027 年任何一段假期里，实际要额外请假',
     leaveQuiet:(lv,d)=>`${lv} ${d} 天，避开法定假期出行，人流和价格都更友好`,
+    wd: n => '周' + '日一二三四五六'[n],
+    leaveTag: need => `请 ${need} 天假`,
+    leaveFit:(lv,total,need,bal)=>`${total} 天行程只要请 ${need} 天${lv}，你有 ${bal} 天，够用`,
+    leaveNeed:(lv,total,need)=>`${total} 天行程里有 ${need} 天是工作日，需要请${lv}`,
+    leaveShort:(lv,need,bal,short)=>`要请 ${need} 天${lv}，你只剩 ${bal} 天，差 ${short} 天`,
+    leaveMismatch: need => `你选了法定节假日，但这 ${need} 天都是工作日，一天假都不省`,
+    leaveMismatchWk: () => '你选了法定节假日，但这两天只是普通周末，不在任何一段法定假期里',
+    leavePeakHol:(name,s,e,off)=>`${name}（${s}–${e}）是全民放假的窗口，其中 ${off} 天不用请假，但人多价高`,
+    calIntro:(lv,total,off,need)=>`${total} 天里 ${off} 天是周末或假期，实际要请 <b>${need}</b> 天${lv}。`,
+    calOk:(lv,total,off,need,bal)=>`${total} 天里 ${off} 天是周末或假期，要请 <b>${need}</b> 天${lv}；你有 ${bal} 天，够用。`,
+    calShort:(lv,need,bal,short)=>`要请 <b>${need}</b> 天${lv}，你只剩 ${bal} 天，差 <b>${short}</b> 天。`,
+    calFix:(s,e,n,need)=>`改成 ${s}–${e}（${n} 天）只要请 ${need} 天假`,
+    calFixHol:(name,s,e,n)=>`直接去${name}：${s}–${e}（${n} 天），一天假都不用请`,
+    calNoFix: bal => `这 ${bal} 天假不够走一趟，要么再攒几天，要么改看法定假期。`,
+    calHoliday:(total,hol)=>`这 ${total} 天全在${hol}里，一天假都不用请。`,
+    calHolMixed:(total,hol,off,need)=>`其中 ${off} 天落在${hol}，另外 <b>${need}</b> 天是工作日，要请假。`,
+    calPick:'选一下上面「还剩几天假」，我帮你算够不够。',
+    calYearLimit:'节假日表只收录到 2027 年，这几天的法定假期按工作日算了。',
+    calApply:'就用这组日期',
+    nLeaveShort:(lv,need,bal,fix)=>`请假核算：这趟要请 ${need} 天${lv}，你只有 ${bal} 天。${fix}`,
+    nLeaveFix:(s,e,n,need)=>`把日期改成 ${s}–${e}（${n} 天）就只要请 ${need} 天。`,
+    nLeaveNoFix: () => '缩短到一天也还是超，先别定这趟。',
     access:(hub,km,mode,h)=>`从${hub}过去 ${km} 公里，${mode} ${h}`,
     accessPort:(hub,km,mode,h,p)=>`从${hub}过去 ${km} 公里，${mode} ${h}，落 ${p}`,
     from:'出发', land:'落地', leg:'接驳', fare:'往返', alt:'备选', care:'注意', stay:'住哪', landAt:'落地在',
@@ -5760,6 +5797,8 @@ const STR = {
     peakHint:(name,pct)=>`已含${name}溢价上浮 ${pct}%：机票与住宿按旺季价估算，不是实时报价。`,
     nPeak:(name,s,e,pct)=>`${name}（${s}–${e}）期间出行：机票和住宿按上浮 ${pct}% 估算，提前一个月订能省一大截。`,
     nMakeup: ds=>`注意：${ds} 是调休上班日，实际不休息，别把它们算进假期。`,
+    copyLeave:(total,off,need)=>`其中 ${off} 天是周末或假期，需要请假 ${need} 天`,
+    nLeaveHol: need => `请假核算：行程里有 ${need} 天是工作日，记得提前请假。`,
     nLeaveMiss:()=>'你选的是法定节假日，但这几天不在 2027 年任何一段法定假期内，属于额外请假。',
     nVisa: v=>`签证/入境：${v}。护照有效期留足 6 个月以上，返程机票和住宿订单提前存离线。`,
     nMoney: a=>`汇率与支付：${a}`,
@@ -5833,9 +5872,29 @@ const STR = {
     themeMiss:()=>'Not what you picked, but a change of taste sometimes pays better',
     themeNone:()=>'You set no taste, so this came out of pure chance',
     budgetLine:(lv,daily,total)=>`On the ${lv} setting: about ${daily} per person per day, ${total} for the trip`,
-    leavePeak:(name,s,e)=>`${name} (${s}–${e}) is when the whole country travels — no leave needed, but crowds and peak prices`,
-    leaveMismatch:()=>'You picked a public holiday, but these dates are not inside any 2027 holiday — you will need extra leave',
     leaveQuiet:(lv,d)=>`${d} days of ${lv}, outside public holidays — friendlier on both crowds and prices`,
+    wd: n => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n],
+    leaveTag: need => `${need} days of leave`,
+    leaveFit:(lv,total,need,bal)=>`${total} days away, only ${need} days of ${lv} needed. You have ${bal}, so it works`,
+    leaveNeed:(lv,total,need)=>`${need} of the ${total} days are working days and need ${lv}`,
+    leaveShort:(lv,need,bal,short)=>`${need} days of ${lv} needed, you only have ${bal} — ${short} short`,
+    leaveMismatch: need => `You picked a public holiday, but all ${need} days are working days. No leave saved`,
+    leaveMismatchWk: () => 'You picked a public holiday, but these two days are just an ordinary weekend, not a public holiday',
+    leavePeakHol:(name,s,e,off)=>`${name} (${s}–${e}) is when the whole country travels — ${off} days need no leave, but expect crowds and peak prices`,
+    calIntro:(lv,total,off,need)=>`${off} of these ${total} days are weekends or holidays, so you need <b>${need}</b> days of ${lv}.`,
+    calOk:(lv,total,off,need,bal)=>`${off} of these ${total} days are weekends or holidays, so you need <b>${need}</b> days of ${lv}. You have ${bal} — enough.`,
+    calShort:(lv,need,bal,short)=>`You need <b>${need}</b> days of ${lv} and only have ${bal} — <b>${short}</b> short.`,
+    calFix:(s,e,n,need)=>`Move to ${s}–${e} (${n} days) and it costs only ${need} days of leave`,
+    calFixHol:(name,s,e,n)=>`Go over ${name} instead: ${s}–${e} (${n} days), no leave needed`,
+    calNoFix: bal => `${bal} days is not enough for even the shortest trip. Save up a little longer, or aim for a public holiday.`,
+    calHoliday:(total,hol)=>`All ${total} days fall inside ${hol}. No leave needed.`,
+    calHolMixed:(total,hol,off,need)=>`${off} days fall inside ${hol}; the other <b>${need}</b> are working days and need leave.`,
+    calPick:'Pick how many leave days you have left above, and I will check whether this fits.',
+    calYearLimit:'The holiday table only covers 2027, so public holidays in this range were counted as working days.',
+    calApply:'Use these dates',
+    nLeaveShort:(lv,need,bal,fix)=>`Leave check: this trip needs ${need} days of ${lv} and you have ${bal}. ${fix}`,
+    nLeaveFix:(s,e,n,need)=>`Move the dates to ${s}–${e} (${n} days) and it needs only ${need} days.`,
+    nLeaveNoFix: () => 'Even a one-day trip is over. Park this one for now.',
     access:(hub,km,mode,h)=>`${km} km from ${hub}, ${h} by ${mode}`,
     accessPort:(hub,km,mode,h,p)=>`${km} km from ${hub}, ${h} by ${mode}, landing at ${p}`,
     from:'Leaving', land:'Landing', leg:'Transfer', fare:'Return', alt:'Alternative', care:'Note', stay:'Sleep', landAt:'Land at',
@@ -5852,6 +5911,8 @@ const STR = {
     peakHint:(name,pct)=>`Includes a ${pct}% ${name} surcharge: flights and beds are priced at peak-season rates, not live quotes.`,
     nPeak:(name,s,e,pct)=>`Travelling over ${name} (${s}–${e}): flights and beds estimated ${pct}% higher. Book a month ahead and it hurts less.`,
     nMakeup: ds=>`Careful — ${ds} is a make-up workday. It is not actually time off.`,
+    copyLeave:(total,off,need)=>`${off} of these days are weekends or holidays; ${need} days of leave needed`,
+    nLeaveHol: need => `Leave check: ${need} days of this trip are working days. Book that leave in advance.`,
     nLeaveMiss:()=>'You chose a public holiday, but these dates fall outside every 2027 holiday — this counts as extra leave.',
     nVisa: v=>`Visa and entry: ${v}. Keep six months validity on your passport and save your return ticket and booking offline.`,
     nMoney: a=>`Money: ${a}`,
@@ -6090,8 +6151,10 @@ function buildDays(dest, days, tr, fromName, portName, legText){
   const pool = hl.slice();
   if(pool.length) anchor = pool.shift();
   if(days >= 3 && pool.length) last = pool.pop();
+  else if(days === 2 && pool.length) last = pool.shift();
 
-  out.push({t:`Day 1 · ${t.arrive}`, first:true, slots:[
+  const wk = i => { const dd = parseISO(state.start); dd.setDate(dd.getDate() + i); return t.wd(dd.getDay()); };
+  out.push({t:`Day 1 · ${wk(0)} · ${t.arrive}`, first:true, slots:[
     [t.sOnWay, arriveLine + (lang === 'en' ? '. ' : '。') + (legText || '')],
     [t.sSettle, t.settleIn(v.stay)],
     [t.sEve, t.anchorAfter(anchor || t.anchorFallback)],
@@ -6100,7 +6163,7 @@ function buildDays(dest, days, tr, fromName, portName, legText){
 
   const middle = Math.max(0, days - 2);
   const buckets = Array.from({ length: middle }, () => []);
-  pool.forEach((h, i) => {
+  if(middle > 0) pool.forEach((h, i) => {
     const idx = Math.min(middle - 1, Math.floor(i * middle / Math.max(1, pool.length)));
     buckets[idx].push(h);
   });
@@ -6114,14 +6177,14 @@ function buildDays(dest, days, tr, fromName, portName, legText){
     const theme = t.dayThemes[i % t.dayThemes.length];
     const am = items[0] || nextFree();
     const pm = items[1] || nextFree();
-    out.push({t:`Day ${i+2} · ${blank ? t.dayBlank : theme}`, slots:[
+    out.push({t:`Day ${i+2} · ${wk(i+1)} · ${blank ? t.dayBlank : theme}`, slots:[
       [t.sAm, blank ? t.blankAm : am],
       [t.sPm, blank ? t.blankPm : pm],
       [t.sNight, t.eve[i % t.eve.length]]
     ]});
   }
 
-  out.push({t:`Day ${days} · ${t.dayEnd}`, slots:[
+  out.push({t:`Day ${days} · ${wk(days-1)} · ${t.dayEnd}`, slots:[
     [t.sAm, t.endAmAfter(last || t.endAmFallback)],
     [t.sPm, t.endPm(portName, fromName)],
     [t.sWarn, t.endWarn]
@@ -6179,6 +6242,15 @@ function buildBudget(dest, days, tr, peak){
 }
 
 /* ---------------- 渲染 ---------------- */
+/* 假期这一行的说明：按「日期撞没撞上法定假期」「余额够不够」给出具体天数 */
+function leaveReasonText(lc){
+  const t = S(), lv = leaveLabel(state.leaveType);
+  if(lc.short > 0) return t.leaveShort(lv, lc.leave, lc.balance, lc.short);
+  if(lc.holiday) return t.leavePeakHol(holidayLabel(lc.holiday.name), fmtMD(lc.holiday.s), fmtMD(lc.holiday.e), lc.off);
+  if(state.leaveType === '法定节假日') return lc.leave ? t.leaveMismatch(lc.leave) : t.leaveMismatchWk();
+  if(lc.balance == null) return t.leaveNeed(lv, lc.total, lc.leave);
+  return lc.short > 0 ? t.leaveShort(lv, lc.leave, lc.balance, lc.short) : t.leaveFit(lv, lc.total, lc.leave, lc.balance);
+}
 function renderResult(s){
   const d = s.dest;
   const v = view(d);
@@ -6195,6 +6267,7 @@ function renderResult(s){
   const legText = lang === 'en' ? legEN(d) : legFor(d, port);
   const days = state.days;
   const peak = peakInfo();
+  const lc = leaveCalc();
   const budget = buildBudget(d, days, tr.best, peak);
   const start = parseISO(state.start), end = parseISO(state.end);
   const bearingDeg = bearing(hub, d);
@@ -6217,11 +6290,7 @@ function renderResult(s){
       ? t.themeHit(s.hit.map(tagLabel).join(lang === 'en' ? ', ' : '、'))
       : state.themes.size ? t.themeMiss() : t.themeNone()],
     [t.rBudget, s.parts.budget, t.budgetLine(levelLabel(state.level), money(d.perDay*LEVEL_MULT[state.level]), money(budget.total))],
-    [t.rLeave, peak.factor > 1 ? 0.86 : 0.94, peak.holiday
-      ? t.leavePeak(holidayLabel(peak.holiday.name), fmtMD(peak.holiday.s), fmtMD(peak.holiday.e))
-      : state.leaveType === '法定节假日'
-        ? t.leaveMismatch()
-        : t.leaveQuiet(leaveLabel(state.leaveType), days)],
+    [t.rLeave, lc.short > 0 ? 0.42 : peak.factor > 1 ? 0.86 : 0.94, leaveReasonText(lc)],
     [t.rAccess, s.parts.access, portName
       ? t.accessPort(hubText, Math.round(tr.dist), modeLabelOf(tr.best.mode), hoursText(tr.best.hours), portName)
       : t.access(hubText, Math.round(tr.dist), modeLabelOf(tr.best.mode), hoursText(tr.best.hours))]
@@ -6252,7 +6321,12 @@ function renderResult(s){
   const notes = [];
   if(peak.holiday) notes.push(t.nPeak(holidayLabel(peak.holiday.name), fmtMD(peak.holiday.s), fmtMD(peak.holiday.e), peakPct));
   if(peak.makeup.length) notes.push(t.nMakeup(peak.makeup.map(fmtMD).join(lang === 'en' ? ', ' : '、')));
-  if(state.leaveType === '法定节假日' && !peak.holiday) notes.push(t.nLeaveMiss());
+  if(lc.short > 0){
+    const fx = leaveFix(lc);
+    notes.push(t.nLeaveShort(leaveLabel(state.leaveType), lc.leave, lc.balance, fx ? t.nLeaveFix(fmtMD(fx.s), fmtMD(fx.e), fx.total, fx.leave) : t.nLeaveNoFix()));
+  } else if(peak.holiday && lc.leave > 0){
+    notes.push(t.nLeaveHol(lc.leave));
+  }
   notes.push(v.tip);
   if(d.scope === 'a') notes.push(t.nVisa(visaLabel(d.visa)));
   notes.push(t.nMoney(lang === 'en' ? t.nMoneyA : (d.scope === 'a' ? t.nMoneyA : t.nMoneyD)));
@@ -6577,7 +6651,7 @@ function buildShareCard(dest, tr, budget, score){
     const cells = [
       [t.metaDates, `${shortDate(parseISO(state.start))} – ${shortDate(parseISO(state.end))}`],
       [t.metaFrom, fromName],
-      [lang === 'en' ? 'Length' : '天数', t.days(state.days)],
+      [lang === 'en' ? 'Length' : '天数', t.days(state.days) + (leaveCalc().leave ? ' · ' + t.leaveTag(leaveCalc().leave) : '')],
       [t.metaPer, money(budget.total)]
     ];
     cells.forEach(([k, val], i) => {
@@ -6754,6 +6828,7 @@ function copyPlan(dest, tr, budget, portName){
   L.push('');
   L.push(v.blurb);
   L.push('');
+  { const lc = leaveCalc(); if(lc.total) L.push(t.copyLeave(lc.total, lc.off, lc.leave)); L.push(''); }
   L.push(`${t.secRoute}: ${city}/${hubName} → ${portName} · ${modeLabelOf(tr.mode)} ${hoursText(tr.hours)} · ${legText} · ${money(tr.price)}`);
   L.push(`${t.stay}: ${v.stay}`);
   L.push('');
@@ -6938,6 +7013,119 @@ function setHubByType(type){
   document.querySelectorAll('#hub [data-hub]').forEach((x,i) => x.setAttribute('aria-pressed', String(i === idx)));
 }
 
+/* ---------------- 请假核算 ----------------
+   工作日 = 周一到周五且不在法定假期里，或者是调休上班日。一趟行程要请的假 = 区间内的工作日天数。 */
+const BAL_PRESETS = [2, 3, 5, 7, 10];
+let pendingFix = null;
+
+function isWorkday(iso){
+  if(MAKEUP_WORKDAYS.includes(iso)) return true;
+  if(HOLIDAYS.some(x => iso >= x.s && iso <= x.e)) return false;
+  const wd = parseISO(iso).getDay();
+  return wd >= 1 && wd <= 5;
+}
+function shiftISO(iso, k){ const d = parseISO(iso); d.setDate(d.getDate() + k); return toISO(d); }
+function spanInfo(s, e){
+  const out = { s, e, total:0, leave:0, off:0, makeup:0 };
+  for(let d = parseISO(s); d <= parseISO(e); d.setDate(d.getDate() + 1)){
+    const iso = toISO(d);
+    out.total++;
+    if(MAKEUP_WORKDAYS.includes(iso)) out.makeup++;
+    if(isWorkday(iso)) out.leave++; else out.off++;
+  }
+  out.n = out.total;
+  return out;
+}
+function leaveCalc(){
+  const out = { total:0, leave:0, off:0, makeup:0, holiday:null, balance:state.leaveBal, short:0 };
+  if(!state.start || !state.end || state.end < state.start) return out;
+  Object.assign(out, spanInfo(state.start, state.end));
+  out.holiday = HOLIDAYS.find(x => state.start <= x.e && state.end >= x.s) || null;
+  if(out.balance != null && state.leaveType !== '法定节假日'){
+    out.short = Math.max(0, out.leave - out.balance);
+  }
+  return out;
+}
+/* 余额不够时，找一个仍够用的更短区间：优先保住返程日，其次保住出发日 */
+function leaveFix(lc){
+  if(!(lc.short > 0)) return null;
+  for(let n = lc.total - 1; n >= 1; n--){
+    const k = lc.total - n;
+    const cands = [
+      Object.assign(spanInfo(shiftISO(state.start, k), state.end), { keepEnd:true }),
+      Object.assign(spanInfo(state.start, shiftISO(state.end, -k)), { keepEnd:false })
+    ].filter(x => x.leave <= lc.balance).sort((a, b) => (a.leave - b.leave) || (b.keepEnd - a.keepEnd));
+    if(cands.length) return cands[0];
+  }
+  return null;
+}
+function holidayFix(){
+  return HOLIDAYS.find(x => x.e >= state.start) || HOLIDAYS[HOLIDAYS.length - 1] || null;
+}
+function applyFix(){
+  if(!pendingFix) return;
+  state.start = pendingFix.s; state.end = pendingFix.e;
+  $('#startDate').value = state.start; $('#endDate').value = state.end;
+  syncDays();
+}
+
+function renderLeaveBal(){
+  const box = $('#balChips'); if(!box) return;
+  box.innerHTML = BAL_PRESETS.map(n =>
+    `<button class="chip tone-accent" data-bal="${n}" aria-pressed="${String(state.leaveBal === n)}">${lang === 'en' ? n + 'd' : n + ' 天'}</button>`).join('');
+  const inp = $('#balInput');
+  const custom = state.leaveBal != null && !BAL_PRESETS.includes(state.leaveBal);
+  inp.value = custom ? state.leaveBal : '';
+}
+
+function renderLeaveCalc(){
+  const box = $('#leaveCalc'); if(!box) return;
+  const t = S();
+  const lc = leaveCalc();
+  if(!lc.total){ box.hidden = true; box.innerHTML = ''; return; }
+  const lv = leaveLabel(state.leaveType);
+  const isHol = state.leaveType === '法定节假日';
+  const holName = lc.holiday ? holidayLabel(lc.holiday.name) : '';
+  let cls = '', head = '', sub = '', fix = null;
+
+  if(isHol){
+    if(lc.holiday){
+      cls = lc.leave ? '' : 'ok';
+      head = lc.leave ? t.calHolMixed(lc.total, holName, lc.off, lc.leave) : t.calHoliday(lc.total, holName);
+    } else {
+      const hf = holidayFix();
+      if(hf){
+        const fi = spanInfo(hf.s, hf.e);
+        fix = fi;
+        cls = 'warn';
+        head = lc.leave ? t.leaveMismatch(lc.leave) : t.leaveMismatchWk();
+        sub = t.calFixHol(holidayLabel(hf.name), fmtMD(hf.s), fmtMD(hf.e), fi.total);
+      } else {
+        head = lc.leave ? t.leaveMismatch(lc.leave) : t.leaveMismatchWk();
+      }
+    }
+  } else if(lc.balance == null){
+    head = t.calIntro(lv, lc.total, lc.off, lc.leave);
+    sub = t.calPick;
+  } else if(lc.short > 0){
+    cls = 'warn';
+    head = t.calShort(lv, lc.leave, lc.balance, lc.short);
+    fix = leaveFix(lc);
+    sub = fix ? t.calFix(fmtMD(fix.s), fmtMD(fix.e), fix.total, fix.leave) : t.calNoFix(lc.balance);
+  } else {
+    cls = 'ok';
+    head = t.calOk(lv, lc.total, lc.off, lc.leave, lc.balance);
+  }
+
+  if(lc.makeup) sub += (sub ? ' ' : '') + t.nMakeup(lc.makeup === 1 ? fmtMD(MAKEUP_WORKDAYS.find(x => x >= state.start && x <= state.end)) : MAKEUP_WORKDAYS.filter(x => x >= state.start && x <= state.end).map(fmtMD).join(lang === 'en' ? ', ' : '、'));
+  if(!(state.start.slice(0, 4) === '2027' && state.end.slice(0, 4) === '2027')) sub += (sub ? ' ' : '') + t.calYearLimit;
+
+  pendingFix = fix;
+  box.className = 'leave-calc' + (cls ? ' ' + cls : '');
+  box.hidden = false;
+  box.innerHTML = head + (fix ? ` <button type="button" id="fixBtn">${t.calApply}</button>` : '') + (sub ? `<span class="sub">${sub}</span>` : '');
+}
+
 function renderHolidayChips(){
   const today = toISO(new Date());
   $('#holidayChips').innerHTML = HOLIDAYS.filter(h => h.e >= today).map(h => {
@@ -6951,7 +7139,10 @@ function renderHolidayChips(){
 function renderLeaveHint(){
   $('#leaveHint').textContent = (LEAVE_HINT[lang] || LEAVE_HINT.zh)[state.leaveType] || '';
   $('#holidayChips').hidden = state.leaveType !== '法定节假日';
+  const bal = $('#leaveBal'); if(bal) bal.hidden = state.leaveType === '法定节假日';
   if(state.leaveType === '法定节假日') renderHolidayChips();
+  else renderLeaveBal();
+  renderLeaveCalc();
 }
 
 function applyHoliday(name){
@@ -6972,6 +7163,7 @@ const STATIC = {
     setupTitle:'先说说你的假期', setupHint:'先定条件，再摇',
     leaveLabel:'这是什么假', leaveNote:'决定拥挤程度和价格',
     leaveAnnual:'年假', leaveComp:'调休', leaveHoliday:'法定节假日',
+    leaveBalLabel:'还剩几天假', leaveBalCustom:'自定义', leaveNote:'决定要请几天、拥挤程度和价格',
     datesLabel:'出发与返回', originLabel:'从哪个城市出发', originNote:'具体到机场 / 车站',
     themesLabel:'想去的感觉（可多选，也可以不选）',
     scopeLabel:'范围', scopeAny:'都行', scopeDom:'国内', scopeAbroad:'出境',
@@ -6992,6 +7184,7 @@ const STATIC = {
     setupTitle:'Tell me about the time off', setupHint:'set the terms, then shake',
     leaveLabel:'What kind of leave', leaveNote:'drives crowds and prices',
     leaveAnnual:'Annual leave', leaveComp:'Comp day', leaveHoliday:'Public holiday',
+    leaveBalLabel:'Leave days left', leaveBalCustom:'Custom', leaveNote:'drives leave needed, crowds and prices',
     datesLabel:'Dates', originLabel:'Leaving from', originNote:'airport or station',
     themesLabel:'What you are in the mood for (optional)',
     scopeLabel:'Scope', scopeAny:'Anywhere', scopeDom:'In China', scopeAbroad:'Abroad',
@@ -7023,6 +7216,8 @@ function applyLang(l){
   document.querySelectorAll('#langSwitch [data-lang]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   document.querySelectorAll('[data-days]').forEach(b => b.textContent = S().chip(Number(b.dataset.days)));
+  const bi = $('#balInput'); if(bi) bi.placeholder = D.leaveBalCustom || '';
+  renderLeaveBal();
   document.querySelectorAll('[data-theme]').forEach(b => b.textContent = tagLabel(b.dataset.theme));
 
   relabelHubs();
@@ -7144,6 +7339,7 @@ function syncDays(){
   document.querySelectorAll('[data-days]').forEach(b => {
     b.setAttribute('aria-pressed', String(Number(b.dataset.days) === state.days));
   });
+  renderLeaveCalc();
 }
 
 function init(){
@@ -7209,6 +7405,20 @@ function init(){
       }
     }
   });
+
+  $('#balChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-bal]');
+    if(!b) return;
+    state.leaveBal = Number(b.dataset.bal);
+    $('#balInput').value = '';
+    renderLeaveBal(); renderLeaveCalc();
+  });
+  $('#balInput').addEventListener('input', e => {
+    const n = parseInt(e.target.value, 10);
+    state.leaveBal = isNaN(n) ? null : Math.max(0, Math.min(40, n));
+    renderLeaveBal(); renderLeaveCalc();
+  });
+  $('#leaveCalc').addEventListener('click', e => { if(e.target.closest('#fixBtn')) applyFix(); });
 
   $('#holidayChips').addEventListener('click', e => {
     const b = e.target.closest('[data-hol]');

@@ -71,7 +71,7 @@ const stats = { hot: 0, hidden: 0, d: 0, a: 0 };
 DESTS.forEach(d => { stats[d.tier]++; stats[d.scope]++; });
 
 for (const lang of ['zh', 'en']) {
-  for (const days of [3, 5, 7, 10]) {
+  for (const days of [1, 2, 3, 5, 7, 10]) {
     for (const city of ['深圳', '北京', '成都']) {
       w.eval(`applyLang('${lang}')`);
       const st = w.eval('state');
